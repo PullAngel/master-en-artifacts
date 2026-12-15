@@ -34,3 +34,5 @@ Privacidad: CVflow excluye estructuralmente teléfono, email, expectativa salari
 - Cuando el consumo de tokens debe facturarse a la cuenta del creador: `complete()` factura al espectador autenticado y no permite redirigir la facturación. La única vía es pre-generar los resultados con tu cuenta; el Artifact se convierte entonces en un catálogo pre-generado, no en una app interactiva.
 - Cuando el validador anti-fabricación no puede implementarse en el cliente (necesitas la Base Profesional completa en el navegador para verificar cada tecnología mencionada).
 - Para datos sensibles sin `shared: false` y sin validar que la Base no se filtre al prompt más allá de lo necesario.
+
+Deuda pendiente: esta skill fusiona borradores en bruto sin verificar (incluido el bloque H2). Mejorar con un modelo más potente (Sonnet, esfuerzo alto o superior) antes de darla por buena.

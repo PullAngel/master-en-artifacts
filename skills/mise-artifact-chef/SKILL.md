@@ -25,3 +25,10 @@ Extiende la lógica de Mise Cocina dentro de un Artifact, sin modificar la app A
 
 - Cuando el usuario no tiene una cuenta de Claude autenticada en el navegador donde abre el Artifact: `complete()` fallará o pedirá login.
 - Cuando el esquema `mise.recipe` cambie de versión y no exista un validador local para verificar el JSON generado.
+
+## Pasos adicionales (fusionado de H1)
+
+6. CSP: diálogos propios, sin `alert`, sin descargas, carrusel nativo de pasos (ver `csp-carousel-native`) y botón Copiar.
+7. Facturación: el consumo de `complete()` se factura al espectador, no al creador.
+
+Deuda pendiente: esta skill fusiona borradores en bruto sin verificar. Mejorar con un modelo más potente (Sonnet, esfuerzo alto o superior) antes de darla por buena.

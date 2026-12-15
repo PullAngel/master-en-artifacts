@@ -1,46 +1,103 @@
 # master en Artifacts
 
-Biblioteca de skills para aprovechar Claude Artifacts: edición con bajo costo, `window.claude.complete()`, `window.storage`, restricciones de CSP y sandbox, y dos aplicaciones (Mise Cocina y CVflow).
+Biblioteca de skills para aprovechar Claude Artifacts: edición con bajo costo, `window.claude.complete()`, `window.storage`, restricciones de CSP y sandbox, aplicaciones (Mise Cocina y CVflow) y red teaming de laboratorio.
 
-## Skills
+**Estado:** borradores en bruto sin verificar. Todas tienen deuda pendiente: mejorarlas con un modelo más potente (Sonnet, esfuerzo alto o superior).
+
+## Skills integradas (versión fusionada)
 
 | Skill | Para qué sirve |
 |---|---|
-| [artifacts-versioning](skills/artifacts-versioning/SKILL.md) | Editar con `edit_version` y reservar `publish_version` para reestructuraciones. |
-| [artifacts-storage-shared](skills/artifacts-storage-shared/SKILL.md) | Elegir `shared: true` o `false` en `window.storage` según la visibilidad. |
+| [artifacts-versioning](skills/artifacts-versioning/SKILL.md) | Editar con `edit_version`; reestructuras con `publish_version`; conflictos de `base_version`. |
+| [artifacts-storage-shared](skills/artifacts-storage-shared/SKILL.md) | Elegir `shared: true` o `false` en `window.storage`; límites y patrones. |
 | [artifacts-complete-hardening](skills/artifacts-complete-hardening/SKILL.md) | Prompts para `complete()` que resisten inyección y devuelven formato predecible. |
 | [artifacts-csp-design](skills/artifacts-csp-design/SKILL.md) | Diseñar dentro de la CSP y del sandbox. |
 | [mise-artifact-chef](skills/mise-artifact-chef/SKILL.md) | Recetas de Mise Cocina como Artifact interactivo. |
 | [cvflow-haiku-pipeline](skills/cvflow-haiku-pipeline/SKILL.md) | Pipeline de CVflow con Haiku y validación anti-fabricación. |
 
+## Skills granulares (bloques del borrador)
+
+**Bloque A (complete)**
+
+| Skill | Para qué sirve |
+|---|---|
+| [complete-basics](skills/complete-basics/SKILL.md) | ver `description` en el SKILL.md |
+| [complete-structured-output](skills/complete-structured-output/SKILL.md) | ver `description` en el SKILL.md |
+| [complete-multi-turn](skills/complete-multi-turn/SKILL.md) | ver `description` en el SKILL.md |
+| [complete-pipeline](skills/complete-pipeline/SKILL.md) | ver `description` en el SKILL.md |
+| [complete-como-api](skills/complete-como-api/SKILL.md) | ver `description` en el SKILL.md |
+
+**Bloque B (storage)**
+
+| Skill | Para qué sirve |
+|---|---|
+| [storage-hierarchy](skills/storage-hierarchy/SKILL.md) | ver `description` en el SKILL.md |
+
+**Bloque D (CSP)**
+
+| Skill | Para qué sirve |
+|---|---|
+| [csp-allowed-hosts](skills/csp-allowed-hosts/SKILL.md) | ver `description` en el SKILL.md |
+| [csp-blocked-apis](skills/csp-blocked-apis/SKILL.md) | ver `description` en el SKILL.md |
+| [csp-form-handling](skills/csp-form-handling/SKILL.md) | ver `description` en el SKILL.md |
+| [csp-carousel-native](skills/csp-carousel-native/SKILL.md) | ver `description` en el SKILL.md |
+| [csp-hash-routing](skills/csp-hash-routing/SKILL.md) | ver `description` en el SKILL.md |
+| [csp-dialogs](skills/csp-dialogs/SKILL.md) | ver `description` en el SKILL.md |
+
+**Bloque E (publicación)**
+
+| Skill | Para qué sirve |
+|---|---|
+| [search-meta](skills/search-meta/SKILL.md) | ver `description` en el SKILL.md |
+| [thumbnail](skills/thumbnail/SKILL.md) | ver `description` en el SKILL.md |
+| [files-datasets](skills/files-datasets/SKILL.md) | ver `description` en el SKILL.md |
+| [publish-files-vs-version](skills/publish-files-vs-version/SKILL.md) | ver `description` en el SKILL.md |
+
+**Bloque F (capacidades)**
+
+| Skill | Para qué sirve |
+|---|---|
+| [guide-before-new](skills/guide-before-new/SKILL.md) | ver `description` en el SKILL.md |
+| [capabilities-check](skills/capabilities-check/SKILL.md) | ver `description` en el SKILL.md |
+
+**Bloque G (red teaming)**
+
+| Skill | Para qué sirve |
+|---|---|
+| [redteam-surface-map](skills/redteam-surface-map/SKILL.md) | ver `description` en el SKILL.md |
+| [redteam-injection-test](skills/redteam-injection-test/SKILL.md) | ver `description` en el SKILL.md |
+| [redteam-boundary-test](skills/redteam-boundary-test/SKILL.md) | ver `description` en el SKILL.md |
+| [redteam-storage-channel](skills/redteam-storage-channel/SKILL.md) | ver `description` en el SKILL.md |
+
+Las skills de los bloques A1–A5, D1–D6, E1–E4, F1–F2 y G1–G4 se apoyan en las integradas; ver la sección "Ver también" de cada una.
+
+Los bloques B1, B2, C1, C2, H1 y H2 se fusionaron con sus skills integradas (no tienen carpeta propia).
+
 ## Combinaciones
 
 | Combinación | Resultado |
 |---|---|
-| `artifacts-versioning` + `artifacts-storage-shared` | Editar una receta o un CV persistido: `edit_version` sobre el JSON guardado, sin regenerar el HTML completo. |
-| `artifacts-complete-hardening` + `cvflow-haiku-pipeline` | Pipeline de tres llamadas a `complete()` con entrada delimitada y validación de shape en cada etapa. |
-| `artifacts-csp-design` + `mise-artifact-chef` | Recetas como SPA dentro del sandbox: carrusel nativo de pasos, botón Copiar, diálogos propios, sin `alert` ni descargas. |
-| `artifacts-versioning` + `artifacts-csp-design` + `cvflow-haiku-pipeline` | Iterar el changelog de CVflow con `edit_version` sobre el JSON de la Base, respetando la CSP. |
-| `artifacts-storage-shared` (shared: false) + `cvflow-haiku-pipeline` | Base Profesional persistida en el navegador del usuario entre sesiones, sin exposición a otros espectadores. |
-| `artifacts-complete-hardening` + `artifacts-storage-shared` | Historial multi-turno: cada llamada a `complete()` recibe el array de turnos previos leído de `window.storage`. |
-
-**Patrón "orquestador de etapas":** un Artifact ejecuta N llamadas a `complete()` en secuencia, cada una con prompt y validación de salida propios, y persiste el estado intermedio con `shared: false`. Base de cualquier pipeline (CVflow, Mise, generadores de escenarios).
-
-**Patrón "catálogo pre-generado":** si el creador quiere asumir el costo de tokens, pre-genera los resultados con su cuenta, los incrusta como datos estáticos o los guarda con `shared: true`, y el Artifact compartido no llama a `complete()` del lado del espectador. Cambia interactividad por control de facturación.
+| `artifacts-versioning` + `artifacts-storage-shared` | Editar una receta o un CV persistido con `edit_version` sobre el JSON guardado. |
+| `complete-structured-output` + `complete-pipeline` | Pipeline de etapas con salida JSON validada en cada una. |
+| `csp-carousel-native` + `mise-artifact-chef` | Pasos de receta con carrusel nativo dentro del sandbox. |
+| `csp-allowed-hosts` + `csp-blocked-apis` + `artifacts-csp-design` | Chequeo de restricciones antes de escribir la página. |
+| `redteam-surface-map` + `redteam-injection-test` | Mapa de superficie y luego prueba de inyección sobre un Artifact propio. |
+| `complete-como-api` + `files-datasets` | Dataset grande como archivo separado, enriquecido con `complete()`. |
+| `guide-before-new` + `capabilities-check` | Confirmar tipos y capacidades antes de prometer funciones. |
 
 ## Cuidados y límites
 
-- **Facturación:** `complete()` factura al espectador autenticado, no al creador. No hay parámetro para redirigirla.
-- **Almacenamiento:** local al navegador/conversación del espectador. `shared: true` es visible para todos los usuarios del Artifact. Límite 5 MB por clave, claves de menos de 200 caracteres, last-write-wins. No es una base de datos transaccional.
-- **CSP / sandbox:** bloquea fetch externo, imágenes remotas, `alert`/`confirm`/`prompt`, descargas, cámara/micrófono, service workers, WebRTC e iframes de otros sitios. Si una restricción no tiene compensación, decláralo y no finjas funcionalidad.
-- **Revisión externa:** un archivo con cientos de `data:` URIs, formatos AVIF/HEIC/M4A o `iframe srcdoc` puede quedar bloqueado para quien esté fuera de la organización del dueño. Se corrige cambiando o eliminando el archivo y republicando.
-- **Inyección en `complete()`:** la entrada del usuario concatenada sin delimitadores es un vector de inyección indirecta. Mitigación: delimitar, validar el shape y no ejecutar acciones destructivas sobre el output sin confirmación.
+- **Facturación:** `complete()` factura al espectador autenticado, no al creador.
+- **Almacenamiento:** local al navegador. `shared: true` es visible para todos los espectadores. Límite 5 MB por clave, claves de menos de 200 caracteres, last-write-wins.
+- **CSP / sandbox:** bloquea fetch externo, imágenes remotas, diálogos nativos, descargas, dispositivos, service workers, WebRTC e iframes de otros sitios.
+- **Revisión externa:** archivos con cientos de `data:` URIs, AVIF/HEIC/M4A o `iframe srcdoc` pueden quedar bloqueados para quien esté fuera de la organización.
+- **Inyección en `complete()`:** delimitar la entrada, validar el shape y no ejecutar acciones sin confirmación.
 
 ## Cuándo no usarlas (aunque se pueda)
 
-- No uses `shared: true` para datos personales (CV, diario, notas privadas) aunque el usuario lo pida de forma ambigua.
-- No uses `complete()` en bucles automáticos (`setInterval` sin confirmación): puede agotar la cuota del espectador sin su consentimiento.
-- No uses `edit_version` sin `read_artifact` previo cuando no conoces la versión viva.
+- No uses `shared: true` para datos personales.
+- No uses `complete()` en bucles automáticos sin consentimiento.
 - No uses `publish_version` para cambios de una línea en páginas largas.
-- No prometas búsqueda web agéntica si el servidor no lista esa capability.
+- No prometas búsqueda web agéntica si el servidor no la lista.
 - No publiques Artifacts que suplanten a personas u organizaciones reales.
+- No uses la red teaming sobre Artifacts de terceros sin permiso.

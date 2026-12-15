@@ -37,3 +37,5 @@ Con todas las demás skills de esta biblioteca: es la capa de restricciones que 
 ## Cuándo no usarla
 
 Cuando el Artifact necesita una capacidad que la CSP bloquea y no hay compensación dentro del sandbox (por ejemplo, autenticación real de usuarios o acceso a una API externa que no sea el propio origen). En ese caso, declara explícitamente qué no puede funcionar y no lo finjas.
+
+Deuda pendiente: mejorar con un modelo más potente (Sonnet, esfuerzo alto o superior) antes de darla por buena. Versión fusionada, sin verificar.

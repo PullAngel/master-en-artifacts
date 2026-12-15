@@ -35,3 +35,5 @@ Notas de facturación: `complete()` factura al espectador autenticado, no al cre
 
 - Cuando el Artifact no llama a `complete()` en absoluto (una calculadora, un visualizador de datos estático).
 - Cuando el usuario pide explícitamente una llamada "libre" sin validación: en ese caso documenta el riesgo y ofrece la versión validada como alternativa.
+
+Deuda pendiente: mejorar con un modelo más potente (Sonnet, esfuerzo alto o superior) antes de darla por buena. Versión fusionada, sin verificar.

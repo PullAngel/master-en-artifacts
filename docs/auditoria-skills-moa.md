@@ -61,3 +61,7 @@ Ningún cambio toca el código del Probe, las skills de la v1 ni las filas vieja
 ## Próximo paso
 
 La mejora de mayor impacto que falta es `moa-pruebas`: es la que hace que una app se pruebe sola antes de entregarla. Se escribe junto con EXP-7, que es su primera prueba real.
+
+### Después de la auditoría
+
+`moa-pruebas` quedó escrita en la misma rama, con tres referencias: niveles de prueba, autoprueba en la página y lecturas del servidor. Pasa los validadores estáticos y la auditoría de citas, pero no está probada en una cuenta real. EXP-7 (`evidencia/experimentos/exp-7-tarjetas/`) es su primera prueba: una app de tarjetas de repaso con `db`, `sample` y autoprueba, simulada con `herramientas/simular_tarjetas.mjs` y sin publicar.

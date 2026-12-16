@@ -16,8 +16,9 @@ Proyecto independiente. No es de Anthropic ni está respaldado por Anthropic. Ve
 | [`moa-motor-claude`](skills/moa-motor-claude/SKILL.md) | Usar Claude dentro de la página con `sample`: 11 patrones | Escrita |
 | [`moa-legacy`](skills/moa-legacy/SKILL.md) | Reconocer y migrar artifacts con `window.claude.complete` y `window.storage` | Escrita |
 | [`moa-empaquetado`](skills/moa-empaquetado/SKILL.md) | Exportar un artifact a un paquete que otra persona reconstruye en su cuenta | Escrita, probada en un caso entre cuentas (EXP-6a) |
+| [`moa-pruebas`](skills/moa-pruebas/SKILL.md) | Probar un artifact antes de entregarlo: estática, simulación, autoprueba en la página y lecturas del servidor | Escrita, sin probar; primera prueba real en EXP-7 |
 
-"Escrita" quiere decir revisada con el validador del repo, no probada en cada superficie. Las skills planificadas (`moa-datos`, `moa-seguridad`, `moa-pruebas`, `moa-integraciones`, `moa-diseno`) todavía no existen; la orquestadora avisa cuando un pedido cae en una de ellas.
+"Escrita" quiere decir revisada con el validador del repo, no probada en cada superficie. Las skills planificadas (`moa-datos`, `moa-seguridad`, `moa-integraciones`, `moa-diseno`) todavía no existen; la orquestadora avisa cuando un pedido cae en una de ellas.
 
 ## Compartir una app que usa Claude
 
@@ -73,12 +74,13 @@ python3 -I herramientas/validar_evidencia.py .
 python3 -I herramientas/auditar_skills.py .
 python3 -I herramientas/validar_paquete.py evidencia/experimentos/exp-6-paquete-probe
 node herramientas/simular_probe.mjs
+node herramientas/simular_tarjetas.mjs
 python3 -I herramientas/registro_probe.py REGISTRO.md --origen=claude.ai --json
 ```
 
 `validar_evidencia.py` revisa que el registro sea coherente (ids, fuentes, hashes citados) y que nada público traiga enlaces o ids privados de claude.ai. `auditar_skills.py` cruza cada id citado en las skills `moa-` con su etiqueta y su confianza, cuenta el respaldo por skill y avisa si una cita débil (pendiente, ingeniería inversa o confianza baja) aparece sin decir que es dudosa. `registro_probe.py` convierte el registro en Markdown que arma el Probe en datos y avisa si un veredicto no tiene respaldo en el diagnóstico.
 
-`validar_skills.py` revisa el frontmatter, las referencias, los ids de evidencia, la sintaxis de los ejemplos de JavaScript (si hay Node) y lo que se puede ver sin abrir el MOA Portable Probe. `validar_paquete.py` revisa un paquete de `moa-empaquetado`: manifiesto, hashes, reglas de `db` y reglas de página. `simular_probe.mjs` corre la página del Probe con un DOM mínimo y un `window.claude` falso que imita el contrato: es una simulación. Que pasen no prueba que algo funcione en claude.ai ni en una cuenta Free; eso lo dicen las corridas reales, como EXP-6a.
+`validar_skills.py` revisa el frontmatter, las referencias, los ids de evidencia, la sintaxis de los ejemplos de JavaScript (si hay Node) y lo que se puede ver sin abrir el MOA Portable Probe. `validar_paquete.py` revisa un paquete de `moa-empaquetado`: manifiesto, hashes, reglas de `db` y reglas de página. `simular_probe.mjs` corre la página del Probe con un DOM mínimo y un `window.claude` falso que imita el contrato: es una simulación. `simular_tarjetas.mjs` hace lo mismo con la app de EXP-7. Que pasen no prueba que algo funcione en claude.ai ni en una cuenta Free; eso lo dicen las corridas reales, como EXP-6a.
 
 ## Estructura
 

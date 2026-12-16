@@ -1,0 +1,12 @@
+{
+  "formato": "moa-tarjetas/1",
+  "version": "0.1.0",
+  "titulo": "Ejemplo: ley de Ohm",
+  "creado": "2026-12-16T00:00:00Z",
+  "tarjetas": [
+    { "pregunta": "¿Qué relaciona la ley de Ohm?", "respuesta": "La tensión, la corriente y la resistencia de un conductor.", "cita": "La ley de Ohm relaciona la tensión, la corriente y la resistencia de un conductor." },
+    { "pregunta": "¿Cómo se calcula la tensión según la ley de Ohm?", "respuesta": "Multiplicando la corriente por la resistencia.", "cita": "La tensión es igual a la corriente multiplicada por la resistencia." },
+    { "pregunta": "¿En qué unidad se mide la resistencia?", "respuesta": "En ohmios.", "cita": "La resistencia se mide en ohmios." }
+  ],
+  "sabidas": []
+}

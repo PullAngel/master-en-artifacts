@@ -34,7 +34,7 @@ Cómo actuar:
    - ¿Quién la va a usar: solo tú, tu equipo o gente de afuera?
    - ¿Tiene que recordar algo entre visitas, y de quién es ese dato?
 4. **Deriva** a la skill de la tabla y sigue su procedimiento.
-5. **Antes de entregar un link**, repasa la lista mínima de abajo hasta que exista `moa-pruebas`.
+5. **Antes de entregar un link**, sigue `moa-pruebas` si está habilitada. Si no, repasa la lista mínima de abajo.
 
 ## Tabla de ruteo
 
@@ -46,7 +46,7 @@ Cómo actuar:
 | Código con `window.claude.complete` o `window.storage` | `moa-legacy` | Disponible | No escribas código nuevo con esas APIs |
 | Guardar, compartir, roles, subidas | `moa-datos` | Planificada | Usa `donde-vive-el-estado.md` de `moa-arquitectura` |
 | Revisar seguridad o endurecer | `moa-seguridad` | Planificada | Revisa solo artifacts propios; avisa que la skill no existe todavía |
-| Verificar antes de entregar | `moa-pruebas` | Planificada | Lista mínima de abajo |
+| Verificar antes de entregar | `moa-pruebas` | Disponible, sin probar (EXP-7) | Lista mínima de abajo |
 | Conectores, tiempo real, voz, descargas, escritorio | `moa-integraciones` | Planificada | Declara con `moa-arquitectura` y avisa que el patrón no está documentado |
 | Interfaz, design system, diagramas | `moa-diseno` | Planificada | Avisa que la skill no existe todavía |
 | Compartir una app con Claude con gente de otra cuenta, o sacar un artifact a un repo reconstruible | `moa-empaquetado` | Disponible, probada en un caso entre cuentas (E51) | No exportes datos personales ni configuración de la cuenta; no prometas que la copia funciona en cualquier cuenta |

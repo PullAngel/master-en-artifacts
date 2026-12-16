@@ -54,6 +54,17 @@ with tempfile.TemporaryDirectory() as tmp:
             malo.write_text(t, encoding="utf-8")
             correr("lector del registro del Probe: detecta un veredicto sin respaldo", "entorno",
                    py + [str(H / "registro_probe.py"), str(malo)], contiene="no muestra una respuesta de sample")
+        correr("EXP-7 tarjetas de repaso con window.claude falso", "simulación", [node, str(H / "simular_tarjetas.mjs")])
+        # Prueba negativa: si el validador deja pasar citas que no están en el texto, la simulación tiene que fallar.
+        html = raiz / "evidencia/experimentos/exp-7-tarjetas/archivos/index.html"
+        roto = tmp / "tarjetas-rotas.html"
+        t = html.read_text(encoding="utf-8")
+        if "f.includes(normal(c))" in t:
+            roto.write_text(t.replace("f.includes(normal(c))", "true"), encoding="utf-8")
+            correr("simulación de EXP-7: detecta un validador que acepta citas inventadas", "simulación",
+                   [node, str(H / "simular_tarjetas.mjs")], espera=1, env={"TARJETAS_HTML": str(roto)})
+        else:
+            resultados.append(("negativa de EXP-7: no se encontró el punto a romper", "simulación", False))
     else:
         resultados.append(("simulación del Probe", "simulación", None))
         print("SIN NODE: no se corrió la simulación")

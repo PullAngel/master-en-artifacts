@@ -10,7 +10,7 @@ Todo resultado del repo dice de cuál de estos tipos es. Uno no reemplaza a otro
 |---|---|---|---|
 | Estática | Inspección de archivos sin ejecutar la página | `validar_skills.py`, `validar_evidencia.py`, `auditar_skills.py`, `validar_paquete.py` | Que algo funcione |
 | Entorno | Código que corre de verdad en la máquina de desarrollo (Python, Node) | Lector de registros y pruebas negativas de `probar_todo.py` | Nada de claude.ai |
-| Simulación | La página corre con un `window.claude` falso que imita el contrato documentado | `simular_probe.mjs` | Cómo responde la plataforma |
+| Simulación | La página corre con un `window.claude` falso que imita el contrato documentado | `simular_probe.mjs`, `simular_tarjetas.mjs` | Cómo responde la plataforma |
 | Real en claude.ai | Herramientas del servidor de artifacts o la página abierta en claude.ai, en la cuenta de la sesión | Relectura de la copia de la cuenta A (E53) | Otras cuentas, planes o fechas |
 | Otra cuenta o una persona | Necesita una cuenta independiente, un navegador con sesión o alguien que mire y apriete botones | Cuenta B de EXP-6a | Más allá de ese caso |
 

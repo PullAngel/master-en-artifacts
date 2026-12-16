@@ -125,6 +125,7 @@ Pistas que no cierran nada: E36 (la copia servida en el host propio da `null` en
 | EXP-4 | Compatibilidad del nombre del archivo de skill entre superficies | F-OF2 y F-OF3 escriben `skill.md`; las skills de este repo y Claude Code usan `SKILL.md`. Subir a claude.ai un zip con `SKILL.md` y otro con `skill.md`, e instalar ambos en Claude Code. Anotar cuál acepta cada superficie | Formato de la v2 y guía de instalación pública |
 | EXP-5 | Mover datos de `window.storage` de un legacy a `db` | En un legacy de prueba con datos personales y compartidos, comprobar si la página todavía puede editarse para mostrar un botón Copiar, y si hay otra vía. Anotar qué se pudo recuperar | Paso de datos de `moa-legacy` |
 | EXP-6 | Reconstrucción en una cuenta externa | Procedimiento abajo. Tres casos, EXP-6a a EXP-6c | `moa-empaquetado`; reconstrucción independiente de la tabla de mecanismos |
+| EXP-7 | Construir y probar una app real con las skills `moa-`: tarjetas de repaso con `db`, `sample` y autoprueba | Procedimiento en `experimentos/exp-7-tarjetas/LEEME.md`: simulación, publicación privada en la cuenta A, lecturas del servidor, autoprueba y uso por la persona dueña. El mismo paquete sirve para EXP-6b | E45 para este caso; escritura, lectura, borrado y actualización en `db` desde una página; semilla escrita después de publicar; primera prueba real de `moa-pruebas` |
 
 ### Procedimiento de EXP-1
 
@@ -220,3 +221,4 @@ Conclusiones:
 | 2026-12-16 | Fuente F-EXP6A-L y E53: relectura real de la copia de A desde una sesión de la misma cuenta |
 | 2026-12-16 | EXP-6a corrido en A y B. Nueva etiqueta "experimento propio", fuentes F-EXP6A-A y F-EXP6A-R, afirmaciones E48 a E52, sección de resultados y registro detallado en `experimentos/exp-6a-resultados.md`. La fila de reconstrucción independiente pasa de "sin probar" a un caso corrido, con el texto anterior conservado. E45 a E47 y las filas oficiales no se tocan; E52 dice qué acota EXP-6a de cada una |
 | 2026-12-16 | Fuente F-AUD1 y E54: `list_files` dio tamaño y sha256 en dos artifacts de un solo archivo, contra lo que dice E40. E40 no se cambia |
+| 2026-12-16 | EXP-7 agregado a los experimentos pendientes. Sin resultados todavía: el paquete está simulado, no publicado |

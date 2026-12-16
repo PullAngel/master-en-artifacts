@@ -24,8 +24,9 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 |---|---|---|
 | F-OF1 | Ayuda oficial, "What are artifacts and how do I use them?": https://support.claude.com/en/articles/9487310-what-are-artifacts-and-how-do-i-use-them | 2026-12-16 |
 | F-OF2 | Ayuda oficial, "How to create custom skills": https://support.claude.com/en/articles/12512198-how-to-create-custom-skills | 2026-12-16 |
-| F-OF3 | Ayuda oficial sobre usar skills en Claude (support.claude.com). URL exacta a completar | 2026-12-16 |
-| F-RT1 | Servidor MCP `claude-artifacts` de una sesión de claude.ai: `describe_capabilities`, `guide`, `list_types`. Contrato 0.2.110 | 2026-12-16 |
+| F-OF3 | Ayuda oficial, "Use Skills in Claude": https://support.claude.com/en/articles/12512180-use-skills-in-claude | 2026-12-16 |
+| F-OF4 | Ayuda oficial, "Share artifacts": https://support.claude.com/en/articles/9547008-share-artifacts | 2026-12-16 |
+| F-RT1 | Servidor MCP `claude-artifacts` de una sesión de claude.ai: `describe_capabilities` (con y sin definiciones de tipos), `guide`, `list_types`. Contrato 0.2.110 | 2026-12-16 |
 | F-RT2 | Descripciones de herramientas y subagentes visibles en una sesión de Claude Code de la misma fecha, que nombran las herramientas de artifacts | 2026-12-16 |
 | F-REPO | Este repo, commit 8ed7d50 | 2026-12-16 |
 | F-LEAK | github.com/asgeirtj/system_prompts_leaks, commit 5bb4098 (2026-12-15). Solo se extrajeron diferencias de versión; no se copia texto | 2026-12-16 |
@@ -34,7 +35,7 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 
 | Id | Afirmación | Fuente | Etiqueta | Confianza |
 |---|---|---|---|---|
-| E1 | Los artifacts que usan Claude se comparten sin clave de API, no le cuestan nada al creador y cada persona consume su propio plan. Algunos piden permiso la primera vez, y un dueño de Team o Enterprise puede apagarlos para la organización | F-OF1 | oficial | Alta |
+| E1 | Capacidad: una página puede pedirle respuestas a Claude sin clave de API; el uso cuenta en el plan de quien la usa, no del creador. Algunas piden permiso la primera vez, y un dueño de Team o Enterprise puede apagarlo para la organización. No dice quién puede usarla al compartir: eso es E27 a E31 | F-OF1 | oficial | Alta |
 | E2 | Los artifacts legacy creados antes del 2026-09-16 siguen andando y no se pueden crear nuevos | F-OF1 | oficial, legacy | Alta |
 | E3 | Las páginas actuales piden capacidades con `claude.use()`. El servidor MCP observado expone el contrato 0.2.110. No es una garantía para otras superficies | F-RT1 | runtime-observado | Media, solo para esa superficie |
 | E4 | `sample` no tiene rol de sistema ni memoria entre llamadas; tope de 256 KiB por entrada | F-RT1 | runtime-observado | Media |
@@ -46,13 +47,13 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | E10 | Conectores en artifacts: Pro en adelante, web y escritorio; cada persona usa su propia conexión, salvo al compartir en vivo | F-OF1 | oficial | Alta |
 | E11 | Una skill es una carpeta con nombre igual a la skill y un archivo con frontmatter YAML: `name` hasta 64 caracteres y `description` hasta 200; `dependencies` opcional para paquetes. El zip lleva la carpeta como raíz | F-OF2 | oficial | Alta |
 | E12 | 23 de las 28 descripciones de la v1 pasan los 200 caracteres | F-REPO | verificado | Alta |
-| E13 | Las skills de claude.ai sincronizan con Claude Code desde la versión 2.1.273, en un solo sentido | F-OF3 | oficial | Alta |
+| E13 | Las skills de claude.ai sincronizan con Claude Code desde la versión 2.1.273, en un solo sentido: al iniciar la sesión y luego cada unos 10 minutos. No sincronizan con clave de API ni en proveedores como Bedrock; `syncClaudeAiSkills: false` lo apaga | F-OF3 | oficial | Alta |
 | E14 | La herramienta Artifact de Claude Code declara capacidades al publicar y envuelve la página en un esqueleto, así que la página va sin `<!DOCTYPE>` | F-LEAK | ingeniería inversa | Baja |
 | E15 | La versión 0.2.99 traía `permissions` integrado, no traía `ui` y limitaba `assets` a 20 MiB | F-LEAK | ingeniería inversa | Baja |
 | E16 | Un artifact de tipo design system guarda un índice, tokens, componentes con vista previa y fuentes | F-LEAK, F-RT1 | ingeniería inversa, runtime-observado | Media |
 | E17 | Sheets, Whiteboards y Motion están en beta; Motion es solo para Team y Enterprise | F-OF1 | oficial, experimental | Alta |
 | E18 | `window.storage` limita a 5 MB por clave y 200 caracteres por clave | README de la v1 | sin fuente | Baja |
-| E19 | Cómo responde `sample` cuando alguien de otra cuenta abre un artifact compartido o público | — | pendiente (EXP-1) | Sin verificar |
+| E19 | Qué hace `sample` en la práctica cuando abre la página alguien que no es el dueño, mecanismo por mecanismo. La ayuda oficial describe algunos casos (E27, E29, E31) y calla sobre otros (E30). Ningún caso está probado en runtime | — | pendiente (EXP-1) | Sin verificar |
 | E20 | `claude.use()` devuelve el namespace o `null`, sin distinguir entre no servida, no concedida o fallida; el consentimiento y los límites aparecen en la primera llamada | F-RT1 | runtime-observado | Media |
 | E21 | Cada declaración de capacidades reemplaza entera a la anterior. Orden: página nueva, publicar y declarar; sumar, declarar y publicar; quitar, publicar y declarar | F-RT1 | runtime-observado | Media |
 | E22 | `data/users/<id>/` en `db` es privado incluso para el dueño; la regla `self` no es cifrado y un dueño o editor puede aflojarla | F-RT1 | runtime-observado | Media |
@@ -60,15 +61,84 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | E24 | `list_types` devolvió diez tipos: Android widget, Data, Design, Design System, Docs, Science file, Sheets, Slides, Whiteboard, Widgets (iOS) | F-RT1 | runtime-observado | Media |
 | E25 | En organizaciones Team y Enterprise, algunos miembros ven actividad de visualización y fechas de escritura en `db` | F-RT1 | runtime-observado | Media |
 | E26 | `edit_version` aplica las ediciones en orden y no publica nada si una falla; `publish_version` rechaza artifacts creados desde un tipo | F-RT1 | runtime-observado | Media |
+| E27 | Enlace público ("Anyone with the link"): la mayoría se abre sin cuenta ni sesión. Las partes que usan Claude o conectores no funcionan para quien está fuera de la organización o no inició sesión. Quien entra por enlace solo ve docs y hojas, y no ve ni deja comentarios | F-OF4 | oficial | Alta |
+| E28 | Condiciones del enlace público: Free solo para docs, slides y sheets, con cuenta de 30 días o más; Pro, Max y Ultra sí; Team y Enterprise solo con External sharing activo o permiso del Owner para ese artifact. No se ofrece en artifacts que se conectan a otros sitios, ni con subidas en revisión o rechazadas, ni en configuraciones HIPAA. Docs anteriores al 2026-12-14 (16:00 PT) y todas las hojas piden sesión | F-OF4 | oficial | Alta |
+| E29 | Invitación por email a gente de afuera (beta, Pro, Max, Ultra, Team, Enterprise): las partes que usan Claude o conectores no funcionan para esas personas; en Docs pueden pedirle cambios a su propio Claude. En Pro, Max y Ultra acepta cualquiera con el link de la invitación; en Team y Enterprise, solo la dirección invitada. Hasta 50 personas por artifact; vencen a los 30 días. Viene activa en Team y apagada en Enterprise | F-OF4 | oficial, experimental | Alta |
+| E30 | Compartir dentro de la organización: solo invitados, toda la organización o cualquiera con el link. Roles Viewer, Commenter, Contributor (Team y Enterprise; cambia datos guardados, no el artifact) y Editor. Grupos solo en Enterprise. No se cambia desde iOS ni Android. La ayuda no dice cómo se comportan las partes con Claude para miembros de la organización | F-OF4 | oficial | Alta; el silencio sobre Claude queda en EXP-1 |
+| E31 | Artifacts legacy publicados desde un chat (Free, Pro, Max, Ultra): cualquiera con el link los ve y usa sin cuenta y solo se le pide registrarse para lo que usa Claude, que cuenta en su propio límite. Despublicar es definitivo y borra el almacenamiento personal y compartido. En Team y Enterprise, un link de "Share & copy link" no abre para gente de afuera | F-OF4 | oficial, legacy | Alta |
+| E32 | Un artifact que lee apps conectadas usa las conexiones de quien mira. Excepción: un dashboard de Claude Data compartido en vivo (beta) muestra a la organización resultados de la conexión de quien lo compartió. El almacenamiento compartido lo ve cualquiera que abre el artifact | F-OF4 | oficial | Alta |
+| E33 | Skills en claude.ai: requieren ejecución de código; cada persona las prende o apaga y una apagada no está disponible para Claude. Claude elige una skill propia por su descripción; si no la usa, conviene nombrarla en el pedido. Disponible en Free, Pro, Max, Ultra, Team y Enterprise | F-OF3 | oficial | Alta |
+| E34 | La ayuda de skills no dice si una skill puede referenciar o invocar a otra, ni describe en claude.ai un comando para invocarlas a mano (sí existe "/" en los complementos de Microsoft 365). Tampoco dice que Claude pueda leer archivos de una skill que no está habilitada | F-OF3 | oficial (ausencia) | Alta sobre lo que no dice; nada sobre lo que pasa |
+| E35 | Seguridad de skills: instalar solo de fuentes confiables; los riesgos principales son inyección de prompts y exfiltración de datos; revisar los archivos que trae antes de habilitarla | F-OF3 | oficial | Alta |
+| E36 | En 0.2.110, `window.claude` existe dentro del visor y también en la copia que la plataforma sirve en el host propio del artifact, donde por ahora todo `use()` da `null`. Una copia fuera de esos dos lugares no tiene `window.claude` | F-RT1 | runtime-observado | Media. No dice qué vista usa cada mecanismo de compartir |
+| E37 | La documentación de tipos de `sample` contempla páginas que vienen de fuera de la organización de quien mira (en ese caso solo responde un modelo publicado). Sugiere que existe al menos una vía de uso entre organizaciones; no dice cuál | F-RT1 | runtime-observado | Baja como conclusión; es una pista para EXP-1 |
+| E38 | La forma `sample({prompt})` del contrato 0.2 hoy se rechaza con `invalid_request`: el texto va como primer argumento | F-RT1 | runtime-observado | Media |
+| E39 | Firmas y comportamiento de `window.claude.complete` (texto entra, texto sale, sin memoria) y de `window.storage` (`get`, `set`, `delete`, `list`, marca de compartido, forma de lo que devuelve) | Skills de la v1 marcadas como borrador sin verificar (F-REPO) | sin fuente | Baja |
+
+## Claude en artifacts compartidos: dos afirmaciones distintas
+
+Que una página pueda usar Claude (E1) y que alguien de otra cuenta pueda usar esa parte son afirmaciones separadas. Esta tabla junta lo que dice la ayuda oficial para cada mecanismo y lo que falta probar. La columna de runtime queda vacía hasta correr EXP-1.
+
+| Mecanismo | Quién abre | Partes con Claude, según la ayuda oficial | Evidencia | Probado en runtime |
+|---|---|---|---|---|
+| Dueño en su propia cuenta | El creador | Funcionan; el uso cuenta en su plan | E1 | Sin probar (EXP-1h) |
+| Enlace público, sin sesión | Cualquiera | No funcionan | E27, E28 | Sin probar (EXP-1a) |
+| Enlace público, con sesión de otra cuenta fuera de la organización | Cualquiera con cuenta | No funcionan | E27 | Sin probar (EXP-1b) |
+| Invitación por email externa, Pro, Max o Ultra | Cualquiera con el link de la invitación | No funcionan, salvo pedirle cambios a un Doc con su propio Claude | E29 | Sin probar (EXP-1c) |
+| Invitación por email externa, Team o Enterprise | Solo la dirección invitada | No funcionan, salvo Docs | E29 | Sin probar (EXP-1d) |
+| Compartido dentro de la organización, por rol | Miembros | La ayuda no lo dice | E30 | Sin probar (EXP-1e) |
+| Legacy publicado desde un chat | Cualquiera con el link | Piden registrarse; cuentan en el límite de quien usa | E31 | Sin probar (EXP-1f) |
+| Legacy de Team o Enterprise con "Share & copy link" | Miembros de la organización | La ayuda no lo dice; gente de afuera no lo abre | E31 | Sin probar (EXP-1g) |
+
+Pistas que no cierran nada: E36 (la copia servida en el host propio da `null` en todo `use()`) y E37 (el contrato contempla páginas de otra organización).
 
 ## Experimentos pendientes
 
 | Id | Qué comprobar | Cómo | Cierra |
 |---|---|---|---|
-| EXP-1 | `sample` desde otra cuenta | Abrir un artifact propio que use `sample`, compartido y público, desde otra cuenta. Anotar si pide consentimiento, si responde y contra qué plan cuenta | E19 |
+| EXP-1 | `sample` según el mecanismo de compartir | Procedimiento abajo. Ocho casos, EXP-1a a EXP-1h | E19; confirma o contradice E27 a E31 en runtime |
 | EXP-2 | Tope real de subidas | Subir un archivo de entre 20 y 32 MB a un artifact de prueba | E7 contra E8 |
 | EXP-3 | Contrato de la herramienta Artifact de Claude Code | Leer la descripción de la herramienta en una sesión actual | E14, E15 |
-| EXP-4 | Mayúsculas del archivo de skill | Subir a claude.ai una skill con `SKILL.md`; F-OF2 escribe `skill.md` | Formato de la v2 |
+| EXP-4 | Compatibilidad del nombre del archivo de skill entre superficies | F-OF2 y F-OF3 escriben `skill.md`; las skills de este repo y Claude Code usan `SKILL.md`. Subir a claude.ai un zip con `SKILL.md` y otro con `skill.md`, e instalar ambos en Claude Code. Anotar cuál acepta cada superficie | Formato de la v2 y guía de instalación pública |
+| EXP-5 | Mover datos de `window.storage` de un legacy a `db` | En un legacy de prueba con datos personales y compartidos, comprobar si la página todavía puede editarse para mostrar un botón Copiar, y si hay otra vía. Anotar qué se pudo recuperar | Paso de datos de `moa-legacy` |
+
+### Procedimiento de EXP-1
+
+Regla: ningún caso se marca como resultado sin haberlo corrido. Un caso que no se pudo correr se anota como "no probado" con el motivo (falta una cuenta, un plan o un permiso de organización).
+
+**Preparación**
+
+1. Publica en la cuenta A la sonda `evidencia/experimentos/exp-1-sonda/index.html` y declara `{sample:{}}` (primero publicar, después declarar; confirmar con `read_declaration`).
+2. Consigue las cuentas que pide cada caso. Mínimo: A (dueño, Pro o superior) y B (otra cuenta personal, otra organización). Para EXP-1d, 1e y 1g hace falta una organización Team o Enterprise con dos miembros.
+3. La sonda no guarda nada ni manda datos a otro lado: muestra en pantalla lo que observa.
+
+**Casos**
+
+| Caso | Mecanismo | Quién abre |
+|---|---|---|
+| EXP-1a | Enlace público | Navegador sin sesión de Claude |
+| EXP-1b | Enlace público | Cuenta B con sesión |
+| EXP-1c | Invitación por email externa desde Pro, Max o Ultra | Cuenta B, aceptando la invitación |
+| EXP-1d | Invitación por email externa desde Team o Enterprise | La dirección invitada |
+| EXP-1e | Compartido en la organización | Un miembro con cada rol: Viewer, Commenter, Contributor, Editor |
+| EXP-1f | Legacy publicado desde un chat | Sin sesión y con la cuenta B (requiere un legacy anterior al 2026-09-16) |
+| EXP-1g | Legacy de Team o Enterprise con "Share & copy link" | Un miembro de la organización |
+| EXP-1h | Control | La cuenta A, dueña |
+
+**Qué anotar en cada caso**
+
+| Campo | Cómo se obtiene |
+|---|---|
+| Fecha, app y navegador | A mano |
+| Plan de quien abre y de quien comparte | A mano |
+| `window.claude` presente | La sonda lo muestra al cargar |
+| `use("sample")`: función o `null`, y cuánto tardó | La sonda lo mide |
+| `limits()` | La sonda lo muestra |
+| Diálogo de consentimiento: aparece o no, y su texto en palabras propias | A mano, al apretar "Probar" |
+| Resultado: texto, `modelTierApplied`, o código de error y `reason` | La sonda lo muestra |
+| En qué plan contó el uso | Solo si se puede ver en la pantalla de uso de cada cuenta; si no, "sin determinar" |
+
+**Cierre.** Con los resultados, actualiza E19 y la columna "Probado en runtime" de la tabla de mecanismos. Si un caso contradice a la ayuda oficial, anota las dos cosas con su fecha; no corrijas la fila oficial.
 
 ## Cambios
 
@@ -79,3 +149,7 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | 2026-12-16 | E1 ampliada con el permiso de la primera llamada y el control de organización |
 | 2026-12-16 | E3 acotada a la superficie observada |
 | 2026-12-16 | Nuevas: E19 (pendiente), E20 a E26 (respaldan las skills del paso 1), experimentos EXP-1 a EXP-4 |
+| 2026-12-16 | F-OF3 con su URL; nueva fuente F-OF4 (compartir artifacts) |
+| 2026-12-16 | E1 separada: la capacidad de usar Claude (E1) queda aparte del uso desde otra cuenta (E19, E27 a E31) |
+| 2026-12-16 | E13 ampliada; nuevas E27 a E38; tabla de mecanismos de compartir; EXP-1 dividido en ocho casos con sonda; EXP-4 pasa a compatibilidad entre superficies |
+| 2026-12-16 | E39 y EXP-5 para la skill `moa-legacy` |

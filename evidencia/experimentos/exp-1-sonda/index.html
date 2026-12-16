@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonda EXP-1: sample según el mecanismo de compartir</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; color: CanvasText; background: Canvas; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
+  dt { font-weight: 600; }
+  dd { margin: 0; font-family: ui-monospace, monospace; white-space: pre-wrap; word-break: break-word; }
+  button { font: inherit; padding: .4rem 1rem; }
+  p.nota { opacity: .75; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Sonda EXP-1</h1>
+<p>Esta página solo observa. No guarda nada y no manda datos a ningún otro sitio. Copia los valores de abajo a la tabla de EXP-1.</p>
+
+<dl>
+  <dt>Cargada</dt><dd id="cargada"></dd>
+  <dt>window.claude</dt><dd id="presente"></dd>
+  <dt>use("sample")</dt><dd id="uso">esperando…</dd>
+  <dt>Tardó</dt><dd id="tardo"></dd>
+  <dt>limits()</dt><dd id="limites"></dd>
+  <dt>Resultado</dt><dd id="resultado">Todavía no se probó.</dd>
+</dl>
+
+<p><button id="probar" disabled>Probar una llamada</button></p>
+<p class="nota">La llamada usa el nivel quick, sin caché, y pide una sola palabra. Si aparece un diálogo de permiso, anota que apareció antes de responderlo.</p>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const t0 = performance.now();
+  $("cargada").textContent = new Date().toISOString();
+  $("presente").textContent = typeof window.claude === "object" && window.claude ? "sí" : "no";
+
+  let sample = null;
+
+  async function iniciar() {
+    if (!window.claude || typeof window.claude.use !== "function") {
+      $("uso").textContent = "sin window.claude";
+      return;
+    }
+    sample = await window.claude.use("sample");
+    $("tardo").textContent = Math.round(performance.now() - t0) + " ms";
+    if (!sample) {
+      $("uso").textContent = "null";
+      return;
+    }
+    $("uso").textContent = "función";
+    try {
+      $("limites").textContent = JSON.stringify(await sample.limits());
+    } catch (e) {
+      $("limites").textContent = "rechazó: " + (e && e.code ? e.code : String(e));
+    }
+    $("probar").disabled = false;
+  }
+
+  $("probar").onclick = async () => {
+    $("probar").disabled = true;
+    $("resultado").textContent = "Pensando…";
+    const inicio = performance.now();
+    try {
+      const r = await sample("Responde solo con la palabra: listo", { modelTier: "quick", cache: false });
+      $("resultado").textContent =
+        "texto: " + r.text + "\nmodelTierApplied: " + r.modelTierApplied +
+        "\ntruncated: " + r.truncated + "\ntardó: " + Math.round(performance.now() - inicio) + " ms";
+    } catch (e) {
+      $("resultado").textContent =
+        "código: " + (e && e.code) + (e && e.reason ? "\nreason: " + e.reason : "") +
+        "\nmensaje: " + (e && e.message);
+    } finally {
+      $("probar").disabled = false;
+    }
+  };
+
+  iniciar();
+</script>
+</body>
+</html>

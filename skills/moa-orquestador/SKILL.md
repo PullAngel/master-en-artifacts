@@ -7,14 +7,19 @@ description: Punto de entrada para crear, revisar, migrar o empaquetar un Claude
 
 Punto de entrada de Master of Artifacts v2. Ordena el pedido antes de escribir código y dice qué skill tiene el detalle. No tiene reglas técnicas propias: cada regla vive en una sola skill.
 
-## Cómo se compone con otras skills
+## Cómo se combina con otras skills
 
-- Claude elige una skill por su `description`. Esta skill no puede llamar a otra por código ni garantizar que se cargue.
-- Para usar otra skill de la biblioteca:
-  1. Mira si aparece en la lista de skills disponibles de la sesión.
-  2. Si aparece, cárgala con el mecanismo de tu superficie: en Claude Code, con la herramienta de skills por su nombre; en claude.ai, leyendo su `SKILL.md` en la carpeta de skills que muestra la sesión.
-  3. Si no aparece, no inventes su contenido. Usa la columna "Si no está instalada" de la tabla y avisa qué skill falta.
-- Las referencias de otra skill se leen después de cargarla, con rutas relativas a la carpeta de esa skill.
+Esta skill no carga otras. Solo dice cuál conviene. Hay tres cosas distintas y no hay que confundirlas:
+
+1. **Selección automática.** Claude elige una skill por su `description` cuando el pedido encaja. Nada garantiza que la elija (E33).
+2. **Skills habilitadas.** Solo está disponible una skill instalada y activa en la superficie: en claude.ai, la que la persona subió y dejó encendida en su lista de skills; en Claude Code, la que aparece en la lista de skills de la sesión. Una skill apagada o no instalada no está, aunque sus archivos existan en el repo (E33).
+3. **Lectura manual de archivos.** Leer el `SKILL.md` o una referencia de otra skill como archivo solo es posible donde el entorno expone esos archivos y da una herramienta para leerlos, por ejemplo el sistema de archivos de Claude Code. No supongas que claude.ai puede leer archivos de skills a mano, ni que una skill puede invocar a otra por código: la ayuda oficial no lo dice (E34).
+
+Cómo actuar:
+
+- Si la skill que hace falta aparece entre las disponibles de la sesión, sigue su procedimiento. En Claude Code se carga con la herramienta de skills por su nombre.
+- Si no aparece, sugiere a la persona que la habilite y que la nombre en el pedido ("usa moa-motor-claude para…"). Mientras tanto, no inventes su contenido: usa la columna "Si no está disponible" y di qué skill falta.
+- Lee una referencia de otra skill (`../moa-x/references/…`) solo si esa skill está disponible y el entorno te deja leer sus archivos. Si no, nómbrala y sigue con lo que tienes.
 
 ## Procedimiento
 
@@ -33,27 +38,27 @@ Punto de entrada de Master of Artifacts v2. Ordena el pedido antes de escribir c
 
 ## Tabla de ruteo
 
-| Pedido | Skill | Estado | Si no está instalada |
+| Pedido | Skill | Estado | Si no está disponible |
 |---|---|---|---|
-| App nueva, elegir capacidades, dónde guardar datos, tipo o página | `moa-arquitectura` | Disponible | Pide instalarla; no decidas capacidades de memoria |
-| Publicar, editar, sandbox, CSP, metadatos, miniatura, datasets | `moa-plataforma-paginas` | Planificada | Usa las skills D1–D6 y E1–E4 de la v1 (ver alias) y la guía del servidor antes de publicar |
-| Claude dentro de la página (`sample`) | `moa-motor-claude` | Planificada | Usa la sección `sample` de la referencia de capacidades de `moa-arquitectura` |
-| Código con `window.claude.complete` o `window.storage` | `moa-legacy` | Planificada | Usa las skills A y B de la v1 solo para entender el código viejo; el código nuevo va con `claude.use()` |
+| App nueva, elegir capacidades, dónde guardar datos, tipo o página | `moa-arquitectura` | Disponible | Pide habilitarla; no decidas capacidades de memoria |
+| Publicar, editar, versiones, sandbox, CSP, metadatos, miniatura, datasets | `moa-plataforma-paginas` | Disponible | Consulta la guía de la superficie antes de publicar |
+| Claude como motor de la página (`sample`) | `moa-motor-claude` | Disponible | Llama `describe_capabilities` con `sample` antes de escribir código |
+| Código con `window.claude.complete` o `window.storage` | `moa-legacy` | Disponible | No escribas código nuevo con esas APIs |
 | Guardar, compartir, roles, subidas | `moa-datos` | Planificada | Usa `donde-vive-el-estado.md` de `moa-arquitectura` |
-| Revisar seguridad o endurecer | `moa-seguridad` | Planificada | Usa G1–G4 de la v1, solo sobre artifacts propios |
+| Revisar seguridad o endurecer | `moa-seguridad` | Planificada | Revisa solo artifacts propios; avisa que la skill no existe todavía |
 | Verificar antes de entregar | `moa-pruebas` | Planificada | Lista mínima de abajo |
 | Conectores, tiempo real, voz, descargas, escritorio | `moa-integraciones` | Planificada | Declara con `moa-arquitectura` y avisa que el patrón no está documentado |
-| Interfaz, design system, diagramas | `moa-diseno` | Planificada | Sin respaldo en la v1 más allá de `artifacts-csp-design` |
+| Interfaz, design system, diagramas | `moa-diseno` | Planificada | Avisa que la skill no existe todavía |
 | Sacar un artifact a un repo reconstruible | `moa-empaquetado` | Planificada | Avisa que no existe todavía; no exportes datos personales ni configuración de la cuenta |
 
-Si la persona usa un código de la v1 (A1, D3, G2…), tradúcelo con `references/mapa-de-alias.md`.
+Si la persona nombra una skill de la v1 (por ejemplo `csp-form-handling`), busca su destino en `references/mapa-v1-v2.md`.
 
 ## Lista mínima antes de entregar un link
 
 1. La declaración guardada coincide con lo que la página pide (en el servidor MCP, `read_declaration`).
 2. Nada de `db`, conectores, Claude u otras personas se inserta como HTML.
 3. La página tiene un mensaje para cuando una capacidad devuelve `null`.
-4. Si usa `sample`, la persona sabe que consume el plan de quien mira.
+4. Si usa `sample`, la persona sabe que el uso cuenta en el plan de quien lo usa y que, según la ayuda oficial, esa parte no funciona por enlace público ni por invitación externa (E27, E29).
 
 ## Reglas
 
@@ -64,7 +69,7 @@ Si la persona usa un código de la v1 (A1, D3, G2…), tradúcelo con `reference
 
 ## Dependencias
 
-- **Skills:** `moa-arquitectura`, recomendada siempre. Las demás `moa-` son opcionales y se cargan según la tabla. Las 28 skills de la v1 siguen en el repo como respaldo.
+- **Skills:** `moa-arquitectura`, recomendada siempre. Las demás `moa-` son opcionales. Ninguna se carga sola: cada una tiene que estar habilitada en la superficie.
 - **Herramientas:** ninguna propia; usa las de la superficie.
 - **Paquetes:** ninguno.
 
@@ -72,8 +77,8 @@ Si la persona usa un código de la v1 (A1, D3, G2…), tradúcelo con `reference
 
 | Archivo | Contenido |
 |---|---|
-| `references/mapa-de-alias.md` | Códigos A–H y skills de la v1, con su destino en la v2 |
+| `references/mapa-v1-v2.md` | Skills de la v1 y dónde queda su contenido en la v2 |
 
 ## Procedencia
 
-Auditoría Master of Artifacts v2 (2026-12-16). Los ids de evidencia remiten a `evidencia/registro.md` del repositorio, que no se instala con la skill.
+Master of Artifacts v2, revisión del 2026-12-16. Los ids de evidencia (E33, E34…) remiten a `evidencia/registro.md` del repositorio, que no se instala con la skill.

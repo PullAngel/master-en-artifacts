@@ -1,0 +1,92 @@
+# Plan del repo público
+
+Estado: borrador de planificación, 2026-12-16. No es documentación final. Nada de lo marcado "pendiente de verificar" se convierte en instrucción hasta comprobarlo.
+
+## Dos contextos que no se mezclan
+
+| | Integración personal | Repo público |
+|---|---|---|
+| Para quién | El autor, con su segundo cerebro | Cualquiera que llega desde GitHub |
+| Qué supone | `indice-biblioteca.md`, alias A–H, carpetas propias, instalador propio | Solo lo que está en este repo |
+| Dónde vive | `integracion-personal/` y fuera del repo | `skills/moa-*`, `docs/`, `evidencia/`, `herramientas/` |
+| Quién depende de quién | La capa personal lee el repo | El repo no lee nada de la capa personal |
+
+Principios:
+
+1. **Autocontenido.** Cada skill pública funciona con su carpeta y, como mucho, con otras skills `moa-` que nombra como dependencia opcional.
+2. **Sin rutas locales ni archivos privados.** Ninguna skill pública menciona `indice-biblioteca.md`, alias A–H ni carpetas del autor.
+3. **Cada skill dice lo que necesita:** superficie, herramientas, capacidades, otras skills, y qué hace si faltan.
+4. **Sin compatibilidad no verificada.** Lo que no se probó se marca como pendiente con su experimento.
+5. **La capa personal se conserva.** Los alias A–H no se borran ni se imponen: viven en `integracion-personal/`.
+
+### Estado al 2026-12-16
+
+| Comprobación | Estado |
+|---|---|
+| Skills `moa-` sin referencias a `indice-biblioteca.md` ni códigos A–H | Hecho (validador) |
+| Alias A–H fuera de las skills | Hecho: `integracion-personal/mapa-de-alias.md` |
+| Mapa v1 a v2 por nombre de skill, público | Hecho: `skills/moa-orquestador/references/mapa-v1-v2.md` |
+| Cada SKILL.md con sección de dependencias | Hecho en las 5 `moa-` |
+| README principal | Sigue siendo el de la v1 (ver bloqueos) |
+
+## Documentación pública planificada
+
+| # | Documento | Contenido | Se puede escribir ya | Pendiente de verificar |
+|---|---|---|---|---|
+| 1 | `README.md` | Qué es, para quién, estado de cada skill, enlaces a 2 a 8 | Sí, con el estado real | Que la instalación funcione tal como se describa |
+| 2 | `docs/instalacion.md` | Una sección por entorno, solo con lo verificado | Parcial | Ver tabla de instalación |
+| 3 | `docs/primer-uso.md` | Un recorrido corto: pedir una app simple con la orquestadora | El texto, sí | Que la selección por descripción la elija (E33) |
+| 4 | `docs/catalogo.md` | Las skills `moa-` y las 28 de la v1 con estado: vigente, a actualizar, legacy, ejemplo | Sí | — |
+| 5 | `docs/guia-de-uso.md` | Prompts copiables, cómo nombrar una skill en el pedido, cómo combinarlas | Sí | Que nombrar la skill la active en cada superficie |
+| 6 | `docs/compatibilidad.md` | Superficies, contratos observados, mecanismos de compartir, límites | Sí, con etiquetas | EXP-1, EXP-3, EXP-4 |
+| 7 | `docs/investigacion.md` | Procedencia y método; observado, oficial, experimental, hipótesis | Sí (ver `plan-publicacion-investigacion.md`) | Revisión de material crudo |
+| 8 | `docs/problemas-y-contribuciones.md` | Síntomas frecuentes, cómo reportar, cómo validar una contribución | Sí | — |
+
+### Instalación: qué está verificado
+
+| Entorno | Lo que dice la fuente oficial | Pendiente |
+|---|---|---|
+| claude.ai | Requiere ejecución de código; se sube un zip con la carpeta de la skill como raíz; el nombre de la carpeta tiene que coincidir con el `name`; descripción hasta 200 caracteres; cada skill se enciende o apaga (E11, E33) | Si acepta `SKILL.md` en mayúsculas (EXP-4). Si sube bien una skill que referencia carpetas de otra (`../moa-arquitectura/…`) |
+| Claude Code, vía sincronización | Las skills de claude.ai sincronizan desde la versión 2.1.273 si la sesión no usa clave de API (E13) | Probarlo con estas skills |
+| Claude Code, instalación local de archivos | Sin fuente oficial leída en esta investigación | Leer la documentación de Claude Code y probar |
+| API | La ayuda menciona skills en beta con la herramienta de ejecución de código | Sin procedimiento verificado |
+
+No se escribe un paso de instalación que no esté en esta tabla como verificado.
+
+## Prueba de sala limpia (diseño)
+
+Objetivo: comprobar que alguien que solo tiene el repo público puede instalar y usar la biblioteca sin el segundo cerebro, el índice ni los alias.
+
+**Participante:** una persona o una sesión de Claude sin acceso a nada del autor. Recibe solo la URL del repo.
+
+**Fase 1, estática (se puede hacer ya):**
+
+1. Clonar en una carpeta vacía.
+2. Correr `python3 herramientas/validar_skills.py .`.
+3. Buscar en `skills/moa-*` las cadenas `indice-biblioteca`, rutas absolutas y códigos A–H. Esperado: cero.
+4. Seguir cada referencia de cada SKILL.md y comprobar que existe.
+5. Leer el README y anotar cada paso que no se puede hacer solo con el repo.
+
+**Fase 2, con cuenta externa (requiere cuentas y planes):**
+
+1. Subir `moa-orquestador` y `moa-arquitectura` a claude.ai desde una cuenta que nunca vio el proyecto. Anotar errores de subida (EXP-4).
+2. Pedir "quiero una app que resuma mis notas con Claude" sin nombrar skills. Anotar si alguna se activa (E33).
+3. Repetir nombrando `moa-orquestador`. Anotar qué cambia.
+4. Comprobar si la orquestadora deriva bien cuando `moa-motor-claude` no está habilitada.
+5. Repetir 1 a 4 en Claude Code, por sincronización y por instalación local.
+
+**Criterio:** la prueba pasa si ninguna fase necesita información fuera del repo. Cada paso que falle se anota como error de documentación, no se corrige con conocimiento del autor.
+
+## Bloqueos y decisiones pendientes
+
+| Bloqueo | Por qué afecta | Propuesta |
+|---|---|---|
+| El README es el de la v1 | Presenta `window.claude.complete` y `window.storage` como base y dice "borradores sin verificar" de todo | Reemplazarlo cuando la v2 tenga más skills. Necesita tu decisión: cambia `main` |
+| 23 de 28 descripciones de la v1 pasan los 200 caracteres (E12) | Según la ayuda, no se suben así a claude.ai | Marcarlas en el catálogo como "solo lectura en el repo" o acortarlas en una rama aparte con tu ok |
+| Sin licencia en el repo | Nadie sabe si puede reutilizar las skills | Elegir licencia antes de difundir |
+| Solo en español | Limita el público | Decidir si se agrega inglés y cuándo |
+| `SKILL.md` contra `skill.md` (EXP-4) | La instalación puede fallar en alguna superficie | Correr EXP-4 antes de escribir `instalacion.md` |
+| Referencias entre skills con `../` | Puede no resolverse si las skills se instalan por separado | Probar en la fase 2; si falla, cada skill nombra la otra sin ruta |
+| `integracion-personal/` dentro del repo público | Puede confundir a quien llega de afuera | Dejarla con su README, o moverla fuera del repo. Tu decisión |
+| F-LEAK cita un repositorio de prompts filtrados | Problemas de reputación o de términos al difundir | Ver `plan-publicacion-investigacion.md` |
+| Validador del repo | Antes vivía fuera del repo | Ahora en `herramientas/validar_skills.py` |

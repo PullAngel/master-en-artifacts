@@ -2,7 +2,7 @@
 
 Hay cuatro formas de que exista un artifact. Cada una publica, declara y guarda datos distinto. No mezcles código de dos superficies en una misma página.
 
-Revisado: 2026-12-16. Etiquetas e ids: ver `evidencia/registro.md` del repo (no se instala con la skill).
+Revisado: 2026-12-16. Etiquetas e ids: ver `evidencia/registro.md` del repositorio (no se instala con la skill).
 
 ## Resumen
 
@@ -43,8 +43,8 @@ Todo lo que sigue, salvo los nombres de las herramientas, viene de ingeniería i
 ## Artifact legacy
 
 - Usa `window.claude.complete(prompt)`, que recibe y devuelve texto, y `window.storage` con claves y una marca de compartido.
-- Oficial (E2): los creados antes del 2026-09-16 siguen andando y no se pueden crear nuevos. Solo texto, hasta 20 MB por artifact; el almacenamiento funciona después de publicar y despublicar borra los datos.
-- No escribas código nuevo con estas APIs. Para cambiar uno, migralo a una página actual (skill `moa-legacy`, planificada; mientras tanto, las skills A y B de la v1 sirven para entender el código viejo).
+- Oficial (E2, E31): los creados antes del 2026-09-16 siguen andando y no se pueden crear nuevos. Solo texto, hasta 20 MB por artifact; el almacenamiento funciona después de publicar y despublicar borra los datos.
+- No escribas código nuevo con estas APIs. Para cambiar uno, mígralo a una página actual con la skill `moa-legacy`.
 
 ## Tipo nativo
 

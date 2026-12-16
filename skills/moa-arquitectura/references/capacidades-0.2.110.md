@@ -32,7 +32,7 @@ Este archivo resume con palabras propias lo que se observó. No reproduce la doc
 
 | Capacidad | Para qué | Declaración | Quién paga o decide | Notas |
 |---|---|---|---|---|
-| `sample` | Claude dentro de la página | Sí. Imágenes y búsqueda web se piden aparte | El plan de quien mira, sin clave de API (E1, oficial). Consentimiento en la primera llamada | Comportamiento desde otra cuenta en un artifact compartido o público: pendiente (E19, EXP-1) |
+| `sample` | Claude dentro de la página | Sí. Imágenes y búsqueda web se piden aparte | El plan de quien la usa, sin clave de API (E1, oficial). Consentimiento en la primera llamada | Según la ayuda oficial no funciona por enlace público para gente de afuera o sin sesión, ni por invitación externa (E27, E29). En la organización y en legacy publicados, ver E30 y E31. Nada probado en runtime (E19, EXP-1) |
 | `db` | Documentos y colecciones con reglas por ruta y rol | Sí | Cuota del artifact: 100 MB y 25.000 documentos por defecto (E6, oficial) | Ver sección `db` |
 | `artifact` | Republicar la página entera con su estado | Sí | Solo quien puede editar | Lectores reciben `not_granted` |
 | `assets` | Subir archivos | Sí | Editores; se puede abrir a `interact` | Tope en conflicto: 20 MB oficial (E7) contra 32 MiB observado (E8). Usar 20 MB |
@@ -49,14 +49,14 @@ Este archivo resume con palabras propias lo que se observó. No reproduce la doc
 
 ## `sample`
 
-- **Llamadas:** `await sample(entrada, opciones)` devuelve texto y metadatos (truncado, nivel aplicado). `sample.json(...)` devuelve el valor ya parseado. `sample.limits()` informa topes.
-- **Entrada:** un texto o una lista de turnos que empieza y termina en el usuario. No hay rol de sistema ni memoria entre llamadas. Tope observado: 256 KiB (E4).
-- **JSON:** el parseo es tolerante pero **no** valida contra un esquema (E5). La validación es de la página.
-- **Opciones observadas:** streaming con `onText`; `signal` con un `AbortController` por llamada; herramientas de página (`tools`); imágenes; nivel de modelo (`quick`, `default`, `complex`, `inherit`); modelo concreto solo si el usuario lo nombra; esfuerzo; caché (por defecto repite la respuesta unos minutos; en un chat va desactivada); búsqueda web.
-- **Herramientas de página:** cada llamada con herramientas hace varias rondas pagas y no se cachea. El contenido de los datos puede inducir qué herramienta se llama, así que toda herramienta que borra, envía o cambia algo pide confirmación a la persona.
-- **Búsqueda web:** se declara aparte y no se combina con herramientas.
-- **Errores:** llegan con código (por ejemplo `not_granted`, `rate_limited`, `refused`, `invalid_json`, `prompt_too_large`, `cancelled`). No reintentar en un bucle. Mostrar un mensaje claro cuando el plan de quien mira llegó a su límite.
-- **Tiempos según el servidor:** `quick` en uno o dos segundos; los otros niveles pueden tardar varios segundos antes del primer texto. Sin medir.
+Resumen para decidir la arquitectura. El detalle de la API, los patrones y los ejemplos están en `moa-motor-claude/references/api-sample.md`, que es la fuente detallada; esta sección no la repite.
+
+- Sin rol de sistema ni memoria entre llamadas; entrada de hasta 256 KiB (E4).
+- `sample.json` parsea de forma tolerante y no valida contra un esquema (E5).
+- Imágenes y búsqueda web se declaran aparte. La búsqueda no se combina con herramientas de página.
+- Las herramientas de página hacen varias rondas pagas y nunca se cachean.
+- Fallar es una promesa rechazada con `code`. No reintentar en bucle.
+- Quién puede usarlo al compartir: `moa-motor-claude/references/alcance-al-compartir.md` (E27 a E31). Sin probar en runtime.
 
 ## `db`
 

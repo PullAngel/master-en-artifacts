@@ -34,7 +34,7 @@ Decide cómo se arma un artifact antes de escribir código. Es la fuente única 
 - No combines `window.claude.complete` o `window.storage` con `claude.use()`.
 - Lo que llega de `db`, conectores, Claude, archivos u otras personas se muestra como texto, nunca como HTML.
 - Un dato personal no va en un lugar que otros pueden leer.
-- Si `sample` está en el diseño, aclara que consume el plan de quien mira (E1). No afirmes que funciona o no funciona para alguien de otra cuenta en un artifact compartido o público: está pendiente (E19).
+- Si `sample` está en el diseño, separa dos preguntas. Capacidad: la página puede usar Claude y el uso cuenta en el plan de quien la usa (E1). Alcance: según la ayuda oficial, esa parte no funciona por enlace público para gente de afuera o sin sesión, ni por invitación externa por email (E27, E29); en la organización la ayuda no lo dice (E30). Nada de eso está probado en runtime (E19). Si la app es para gente de afuera, dilo en la decisión y ofrece un camino sin Claude.
 - Lo marcado como ingeniería inversa o pendiente no se presenta como garantía.
 
 ## Referencias
@@ -46,7 +46,7 @@ Decide cómo se arma un artifact antes de escribir código. Es la fuente única 
 | `references/donde-vive-el-estado.md` | Lugares para el estado y cómo elegir | Paso 4 |
 | `references/tipos-nativos.md` | Tipos de artifact, planes, cuándo usar un tipo | Paso 5 |
 
-Otras skills `moa-` que necesiten capacidades leen `capacidades-0.2.110.md` desde esta carpeta (`../moa-arquitectura/references/` si están instaladas juntas) en lugar de copiarlo.
+Otras skills `moa-` no copian `capacidades-0.2.110.md`: lo leen desde esta carpeta (`../moa-arquitectura/references/`) cuando esta skill está habilitada y el entorno deja leer sus archivos. Si no, nombran `moa-arquitectura` y piden habilitarla.
 
 ## Dependencias
 
@@ -56,4 +56,4 @@ Otras skills `moa-` que necesiten capacidades leen `capacidades-0.2.110.md` desd
 
 ## Procedencia
 
-Auditoría Master of Artifacts v2 (2026-12-16). Reemplaza en contenido a `capabilities-check` (F2) sin borrarla. Los ids E1 a E26 remiten a `evidencia/registro.md` del repositorio, que no se instala con la skill.
+Auditoría Master of Artifacts v2 (2026-12-16). Reemplaza en contenido a `capabilities-check` de la v1 sin borrarla. Los ids E1 a E38 remiten a `evidencia/registro.md` del repositorio, que no se instala con la skill.

@@ -89,5 +89,5 @@ Objetivo: comprobar que alguien que solo tiene el repo público puede instalar y
 | Referencias entre skills con `../` | Puede no resolverse si las skills se instalan por separado | Probar en la fase 2; si falla, cada skill nombra la otra sin ruta |
 | `integracion-personal/` en el historial de git (commit ef17cef) | Quien revise el historial de la rama puede verla | Quitarla del historial exige reescribirlo; no se hizo. Decisión del autor antes de integrar en `main` (por ejemplo, integrar con un squash que no incluya ese commit) |
 | F-LEAK cita un repositorio de prompts filtrados | Problemas de reputación o de términos al difundir | Ver `plan-publicacion-investigacion.md` |
-| `moa-empaquetado` sin prueba entre cuentas | Es central para compartir apps con Claude | Correr EXP-6a antes de anunciarla como funcional |
+| `moa-empaquetado` sin prueba entre cuentas | Es central para compartir apps con Claude | EXP-6a corrido el 2026-12-16: un caso funcional en una cuenta Free (E51). Anunciarla como probada en ese caso, no como garantía; EXP-6b sigue pendiente |
 | Validador del repo | Antes vivía fuera del repo | Ahora en `herramientas/validar_skills.py` |

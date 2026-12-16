@@ -2,7 +2,7 @@
 
 Biblioteca de skills para que Claude diseñe, publique y comparta Claude Artifacts con el contrato actual de la plataforma (`claude.use()`), incluidas las apps que usan Claude como motor.
 
-**Estado (2026-12-16):** versión 2 en desarrollo en la rama `v2/paso-1-base`. Seis skills `moa-` escritas y revisadas solo de forma estática. Nada de lo que depende de otra cuenta está probado todavía. Cada afirmación técnica tiene su fuente y su fecha en [`evidencia/registro.md`](evidencia/registro.md).
+**Estado (2026-12-16):** versión 2 en desarrollo en la rama `v2/paso-1-base`. Seis skills `moa-` escritas y revisadas solo de forma estática. Una sola prueba entre cuentas: EXP-6a, donde una cuenta Free reconstruyó el MOA Portable Probe y usó `db` y `sample` en su copia (resultados en [`evidencia/experimentos/exp-6a-resultados.md`](evidencia/experimentos/exp-6a-resultados.md)). Cada afirmación técnica tiene su fuente y su fecha en [`evidencia/registro.md`](evidencia/registro.md).
 
 Proyecto independiente. No es de Anthropic ni está respaldado por Anthropic. Ver [Licencia](#licencia).
 
@@ -15,7 +15,7 @@ Proyecto independiente. No es de Anthropic ni está respaldado por Anthropic. Ve
 | [`moa-plataforma-paginas`](skills/moa-plataforma-paginas/SKILL.md) | Publicar y versionar páginas, sandbox, CSP, metadatos, datasets | Escrita |
 | [`moa-motor-claude`](skills/moa-motor-claude/SKILL.md) | Usar Claude dentro de la página con `sample`: 11 patrones | Escrita |
 | [`moa-legacy`](skills/moa-legacy/SKILL.md) | Reconocer y migrar artifacts con `window.claude.complete` y `window.storage` | Escrita |
-| [`moa-empaquetado`](skills/moa-empaquetado/SKILL.md) | Exportar un artifact a un paquete que otra persona reconstruye en su cuenta | Escrita, sin probar entre cuentas (EXP-6) |
+| [`moa-empaquetado`](skills/moa-empaquetado/SKILL.md) | Exportar un artifact a un paquete que otra persona reconstruye en su cuenta | Escrita, probada en un caso entre cuentas (EXP-6a) |
 
 "Escrita" quiere decir revisada con el validador del repo, no probada en cada superficie. Las skills planificadas (`moa-datos`, `moa-seguridad`, `moa-pruebas`, `moa-integraciones`, `moa-diseno`) todavía no existen; la orquestadora avisa cuando un pedido cae en una de ellas.
 
@@ -25,7 +25,7 @@ Según la ayuda oficial, la parte con Claude de un artifact no funciona para gen
 
 Hay más de una vía, según quién recibe:
 
-- **Gente de otra cuenta que necesita Claude:** cada persona publica su propia copia desde un paquete (`moa-empaquetado`). Es la opción con más respaldo y no está probada entre cuentas (EXP-6).
+- **Gente de otra cuenta que necesita Claude:** cada persona publica su propia copia desde un paquete (`moa-empaquetado`). Es la opción con más respaldo y está probada en un solo caso (EXP-6a, una cuenta Free, E51); no es una garantía para todas las cuentas.
 - **Miembros de la misma organización:** compartir por rol puede alcanzar. Sin dato oficial ni prueba.
 - **Solo para mostrar:** una invitación privada o una versión sin Claude.
 

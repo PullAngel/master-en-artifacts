@@ -2,6 +2,8 @@
 
 Fecha: 2026-12-16. Rama: `v2/paso-1-base`. Ids de evidencia: `evidencia/registro.md`.
 
+**Actualización del 2026-12-16, después del análisis:** EXP-6a se corrió. En una cuenta Free nueva, la reconstrucción independiente (O6) publicó la copia y `db` y `sample` respondieron para la cuenta dueña de la copia (E51); la declaración guardada no se pudo leer (E50). Es un caso, no una garantía. El texto de abajo queda como se escribió antes de esa prueba. Resultados en [`../evidencia/experimentos/exp-6a-resultados.md`](../evidencia/experimentos/exp-6a-resultados.md).
+
 ## Método y sus límites
 
 Se aplicó el método del repo `aiwithremy/claude-skills-llm-council` (fuente F-REF1, leída el 2026-12-16): la pregunta se encuadra de forma neutral, cinco asesores responden cada uno desde su ángulo (Contrarian, First Principles, Expansionist, Outsider, Executor), se revisan entre sí de forma anónima (cuál es la respuesta más fuerte, cuál el mayor punto ciego, qué se les escapó a todas) y un presidente sintetiza bajo cinco títulos.

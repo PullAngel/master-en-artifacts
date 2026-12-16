@@ -15,6 +15,7 @@ Afirmaciones en las que se apoyan las skills `moa-`, con su fuente, su etiqueta 
 | experimental | Funciona hoy pero la fuente lo marca beta o cambiante |
 | legacy | Sigue andando en artifacts viejos, pero ya no se crea |
 | pendiente | Sin fuente todavía; tiene un experimento asignado |
+| experimento propio | Resultado de un experimento de este repo, corrido en una cuenta, un plan y una fecha concretos. Vale para ese caso; no es una afirmación de Anthropic ni una garantía para otras cuentas |
 
 Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; **media** si solo lo muestra una superficie; **baja** si solo aparece en una filtración o sin fuente.
 
@@ -32,6 +33,8 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | F-LEAK | github.com/asgeirtj/system_prompts_leaks, commit 5bb4098 (2026-12-15). Solo se extrajeron diferencias de versión; no se copia texto | 2026-12-16 |
 | F-OBS1 | Documento de instrucciones observado, aportado por el autor (Markdown, unos 18 KB). No se publica ni se cita en fragmentos; su descripción sanitizada está en `docs/investigacion/documento-observado.md` | 2026-12-16 |
 | F-REF1 | github.com/aiwithremy/claude-skills-llm-council (README y SKILL.md, copia almacenada del lector web). Se usó solo su método de consejo; no es fuente sobre artifacts | 2026-12-16 |
+| F-EXP6A-A | EXP-6a, etapa 1 en la cuenta A: resultados de herramientas anotados en el momento por la sesión de Claude que reconstruyó el paquete. Detalle en `experimentos/exp-6a-resultados.md` | 2026-12-16 |
+| F-EXP6A-R | EXP-6a, reporte escrito del autor con el veredicto por etapa en las cuentas A y B y los valores que mostró el Probe. Detalle en `experimentos/exp-6a-resultados.md` | 2026-12-16 |
 
 ## Afirmaciones
 
@@ -84,6 +87,11 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | E45 | `sample` acepta `signal` de un `AbortController` nuevo por llamada. Al abortar, la llamada rechaza con `cancelled` y, según el contrato, se le pide a Claude que deje de escribir; si Claude ya había empezado, parte del uso ya se gastó. Abortar con el diálogo de permiso abierto no gasta nada, pero el diálogo queda abierto. No hay opción de tiempo límite | F-RT1 (`describe_capabilities` de `sample`) | runtime-observado | Media sobre el contrato; el corte real en el servidor, sin probar (EXP-6a) |
 | E46 | `sample.limits()` es local según el contrato: no gasta uso ni le pregunta nada a quien mira; devuelve al menos `maxPromptBytes` | F-RT1 (`describe_capabilities` de `sample`) | runtime-observado | Media sobre el contrato; sin probar en runtime (EXP-6a) |
 | E47 | `use("db")` no pide permiso ni escribe; el almacén se crea con la primera escritura y las lecturas (`get`, `onSnapshot`) no escriben. Un tiempo vencido, un error o "no encontrado" con `fromCache` verdadero no prueban que no haya datos. Una regla de prefijo fija `read` y `write`, con los niveles `view` < `interact` < `admin` < `owner` | F-RT1 (`describe_capabilities` de `db`) | runtime-observado | Media sobre el contrato; sin probar en runtime (EXP-6a) |
+| E48 | EXP-6a, cuenta A (del autor, de pago), etapa 1: hash de `index.html` igual al del manifiesto, calculado sobre el archivo descargado del commit; publicado una vez sin cambios; declaración enviada sin errores con contrato 0.2.110 informado; declaración leída igual al manifiesto. Declarar creó una segunda versión con el mismo contenido. Un intento previo falló antes de publicar porque el archivo estaba bajo `/tmp`. Desvíos del LEEME: canal en lugar de chat nuevo, enlaces en lugar de adjuntos, dos mensajes | F-EXP6A-A | experimento propio | Alta para ese caso |
+| E49 | EXP-6a, cuenta A, etapas 2 a 4: local y persistencia en `db` aprobadas; `use("sample")` disponible y `limits()` respondió, pero la llamada rechazó con `rate_limited` y `reason: "usage_limit"`. Causa concreta sin verificar. Que `limits()` responda no garantiza que una llamada responda | F-EXP6A-R | experimento propio | Media: reporte del autor, sin captura en el repo |
+| E50 | EXP-6a, cuenta B (Free, nueva, sin tarjeta, fuera de la organización de A, navegador incógnito), etapa 1: hash correcto, publicación exitosa y declaración enviada sin errores; la declaración guardada no se pudo recuperar para compararla con el manifiesto. Contrato no registrado | F-EXP6A-R | experimento propio | Media: reporte del autor |
+| E51 | EXP-6a, cuenta B, etapas 2 a 4: local y persistencia en `db` aprobadas; `use("sample")` disponible, `limits()` respondió y una llamada real devolvió `listo`, `modelTierApplied: "quick"` (el nivel pedido), `truncated: false`, en 749 ms. Es verificación funcional de `db` y `sample` para la cuenta dueña de la copia, independiente de E50 | F-EXP6A-R | experimento propio | Media: reporte del autor. Vale para esa cuenta y esa fecha, no para todas las cuentas Free |
+| E52 | Lo que EXP-6a dice de E45 a E47 en runtime. E45: sin probar (no se reportó Detener). E46: `limits()` respondió en A y B; si gastó uso o mostró un diálogo no se registró. E47: lectura, escritura y persistencia tras recargar y reabrir funcionaron para la cuenta dueña en A y B; que leer no cree el almacén y que la regla bloquee a otras personas no se probó | F-EXP6A-R | experimento propio | Media; acota E45 a E47 sin reemplazarlas |
 
 ## Claude en artifacts compartidos: dos afirmaciones distintas
 
@@ -99,7 +107,7 @@ Que una página pueda usar Claude (E1) y que alguien de otra cuenta pueda usar e
 | Compartido dentro de la organización, por rol | Miembros | La ayuda no lo dice | E30 | Sin probar (EXP-1e) |
 | Legacy publicado desde un chat | Cualquiera con el link | Piden registrarse; cuentan en el límite de quien usa | E31 | Sin probar (EXP-1f) |
 | Legacy de Team o Enterprise con "Share & copy link" | Miembros de la organización | La ayuda no lo dice; gente de afuera no lo abre | E31 | Sin probar (EXP-1g) |
-| Reconstrucción independiente desde un paquete | Quien publica la copia en su propia cuenta, sin abrir el artifact original | Deberían funcionar, porque es dueño de su copia (E1); la ayuda no describe este caso | E1, E40 | Sin probar (EXP-6a, 6b) |
+| Reconstrucción independiente desde un paquete | Quien publica la copia en su propia cuenta, sin abrir el artifact original | Deberían funcionar, porque es dueño de su copia (E1); la ayuda no describe este caso | E1, E40, E48 a E51 | Un caso corrido el 2026-12-16 (EXP-6a): en una cuenta Free nueva, `db` y `sample` funcionaron para la cuenta dueña de la copia (E51), sin poder leer la declaración (E50). En la cuenta A, `sample` rechazó por límite de uso (E49). No vale como garantía para otras cuentas. EXP-6b sin correr. Antes del 2026-12-16: sin probar |
 
 Pistas que no cierran nada: E36 (la copia servida en el host propio da `null` en todo `use()`) y E37 (el contrato contempla páginas de otra organización).
 
@@ -164,6 +172,32 @@ Regla: la reconstrucción no se da por funcional hasta correr al menos EXP-6a en
 
 **Cierre.** Con los resultados, actualiza la fila de reconstrucción independiente en la tabla de mecanismos y el estado de `moa-empaquetado`.
 
+### Resultados de EXP-6a (2026-12-16)
+
+Corrido en las cuentas A y B con el paquete del commit `b978053`, sin cambios en el código del Probe. Registro detallado, fuentes y desvíos en `experimentos/exp-6a-resultados.md`. EXP-6b y EXP-6c siguen sin correr.
+
+| Etapa | Cuenta A (control, de pago) | Cuenta B (Free) |
+|---|---|---|
+| 1. Reconstrucción y publicación | Aprobada (E48) | Parcial: declaración enviada, no leída (E50) |
+| 2. Funcionamiento local | Aprobada (E49) | Aprobada (E51) |
+| 3. Persistencia | Aprobada (E49) | Aprobada (E51) |
+| 4. Claude | Parcial: `rate_limited`, `usage_limit` (E49) | Aprobada: `listo`, `quick`, 749 ms (E51) |
+
+| Nivel | Cuenta A | Cuenta B |
+|---|---|---|
+| Declaración enviada | Sí, sin errores | Sí, sin errores |
+| Declaración leída | Sí, igual al manifiesto | No se pudo recuperar |
+| `db` verificado en la página | Sí | Sí |
+| `sample` verificado en la página | Disponible; la llamada rechazó por límite de uso | Sí, con una llamada real |
+
+Conclusiones:
+
+- La reconstrucción independiente funcionó en un caso fuera de la cuenta del autor: una cuenta Free nueva publicó su propia copia y usó `db` y `sample` como dueña. Es un caso, no una garantía para todas las cuentas Free.
+- No poder leer la declaración en B no invalida sus pruebas funcionales. Sí deja sin verificar que la declaración guardada sea idéntica al manifiesto, incluida la regla de `db`.
+- El contrato 0.2.110 se observó en A ese día y es contexto, no un contrato universal. En B no se registró.
+- Que `limits()` responda no garantiza que una llamada a `sample` responda (A).
+- Ninguno de estos resultados es una afirmación de Anthropic. Las filas oficiales (E1, E27 a E31) no cambian.
+
 ## Cambios
 
 | Fecha | Cambio |
@@ -179,3 +213,4 @@ Regla: la reconstrucción no se da por funcional hasta correr al menos EXP-6a en
 | 2026-12-16 | E39 y EXP-5 para la skill `moa-legacy` |
 | 2026-12-16 | Fuentes F-OBS1 y F-REF1; nuevas E40 a E44; fila de reconstrucción independiente en la tabla de mecanismos; EXP-6 con tres casos. Los ocho casos de EXP-1 siguen sin cambios |
 | 2026-12-16 | Nuevas E45 a E47 (contrato de `sample` y `db` leído para el MOA Portable Probe). EXP-6a pasa a usar el paquete del Probe, con control en la cuenta A y prueba en la cuenta B (Free); la sonda queda como referencia. Ids y fechas anteriores sin cambios |
+| 2026-12-16 | EXP-6a corrido en A y B. Nueva etiqueta "experimento propio", fuentes F-EXP6A-A y F-EXP6A-R, afirmaciones E48 a E52, sección de resultados y registro detallado en `experimentos/exp-6a-resultados.md`. La fila de reconstrucción independiente pasa de "sin probar" a un caso corrido, con el texto anterior conservado. E45 a E47 y las filas oficiales no se tocan; E52 dice qué acota EXP-6a de cada una |

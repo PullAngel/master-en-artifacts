@@ -75,7 +75,7 @@ Rechazo: `{code, message, text?, reason?}`. Decide por `code`, nunca por `messag
 | Error de la página | `invalid_request`, `prompt_too_large`, `transform_error`, `queue_overflow` | Corrige el código o pide menos. No reintentes |
 | Esconder la función en esta vista | `not_granted`, `sampling_disabled`, `not_declared`, `capability_disabled`, `capability_removed` | Esconde lo que usa Claude; no vuelvas a preguntar |
 | Esconder solo una parte | `images_unavailable`, `tools_unavailable` | Esconde imágenes o herramientas; el texto sigue |
-| Avisar y dejar el control | `rate_limited` (con `reason: "usage_limit"` si es el límite de la persona), `session_expired`, `image_rejected`, `refused`, `empty_completion`, `invalid_json`, `upstream_error` | Mensaje claro; la persona decide si reintenta. Con `refused`, borra lo que mostraste |
+| Avisar y dejar el control | `rate_limited` (con `reason: "usage_limit"` si es el límite de la persona; visto en EXP-6a con `limits()` respondiendo antes, E49), `session_expired`, `image_rejected`, `refused`, `empty_completion`, `invalid_json`, `upstream_error` | Mensaje claro; la persona decide si reintenta. Con `refused`, borra lo que mostraste |
 
 Un código desconocido se trata como `upstream_error`. Ningún código se reintenta en bucle.
 

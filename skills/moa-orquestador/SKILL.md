@@ -49,7 +49,7 @@ Cómo actuar:
 | Verificar antes de entregar | `moa-pruebas` | Planificada | Lista mínima de abajo |
 | Conectores, tiempo real, voz, descargas, escritorio | `moa-integraciones` | Planificada | Declara con `moa-arquitectura` y avisa que el patrón no está documentado |
 | Interfaz, design system, diagramas | `moa-diseno` | Planificada | Avisa que la skill no existe todavía |
-| Compartir una app con Claude con gente de otra cuenta, o sacar un artifact a un repo reconstruible | `moa-empaquetado` | Disponible, sin probar entre cuentas | No exportes datos personales ni configuración de la cuenta; no prometas que la copia funciona |
+| Compartir una app con Claude con gente de otra cuenta, o sacar un artifact a un repo reconstruible | `moa-empaquetado` | Disponible, probada en un caso entre cuentas (E51) | No exportes datos personales ni configuración de la cuenta; no prometas que la copia funciona en cualquier cuenta |
 
 Si la persona nombra una skill de la v1 (por ejemplo `csp-form-handling`), busca su destino en `references/mapa-v1-v2.md`.
 

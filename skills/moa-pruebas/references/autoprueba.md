@@ -45,7 +45,7 @@ async function probarDb(db) {
 
 - Decide por `code`, nunca por el mensaje.
 - Un `rate_limited` en la llamada a Claude es "parcial": la función existe y la página manejó el error.
-- Detener cuenta como aprobado solo si la llamada rechazó con `cancelled`.
+- Detener cuenta como aprobado solo si la llamada rechazó con `cancelled` y otra llamada respondió en la misma corrida. Si ninguna respondió, por ejemplo con la cuenta sin uso, `cancelled` solo prueba el corte en la página: anótalo como parcial (EXP-7, E58).
 
 ## Formato del registro
 

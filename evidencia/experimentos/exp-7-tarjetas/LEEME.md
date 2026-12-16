@@ -1,6 +1,6 @@
 # EXP-7 · Tarjetas de repaso
 
-Estado: sin probar en claude.ai. Probado solo con la simulación (`herramientas/simular_tarjetas.mjs`) y con los validadores estáticos.
+Estado: probado en parte en claude.ai, cuenta A (E55 a E59). Resultados y lo que falta en `../exp-7-resultados.md`. Versión 0.1.1 en el repo; la cuenta A tiene la 0.1.0.
 
 ## Qué es
 

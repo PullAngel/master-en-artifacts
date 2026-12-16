@@ -70,14 +70,15 @@ Resumen para decidir la arquitectura. El detalle de la API, los patrones y los e
 
 ## Qué se probó en runtime
 
-Todo lo anterior sale del contrato que describe el servidor. Esto es lo único que se vio funcionar en una página real, en copias propias del MOA Portable Probe (EXP-6a, 2026-12-16). Son casos, no garantías.
+Todo lo anterior sale del contrato que describe el servidor. Esto es lo único que se vio funcionar en una página real, en copias propias del MOA Portable Probe (EXP-6a) y de la app de EXP-7, el 2026-12-16. Son casos, no garantías.
 
 | Qué | Resultado | Ids |
 |---|---|---|
 | `use("db")`, escribir, leer y releer tras recargar, con regla `owner`/`owner` | Funcionó en dos cuentas; el servidor muestra el documento escrito | E49, E51, E53 |
-| `use("sample")` y `sample.limits()` | Respondieron en dos cuentas | E49, E51, E52 |
-| Una llamada a `sample` con `modelTier: "quick"` | En una cuenta Free respondió en 749 ms con el nivel pedido; en una de pago rechazó con `rate_limited` y `reason: "usage_limit"` | E51, E49 |
-| Cancelar con `signal` | Sin probar | E45, E52 |
+| `db`: borrar un documento y actualizar uno existente desde la página | Funcionó en una cuenta; el servidor muestra el borrado y la versión nueva | E56, E59 |
+| `use("sample")` y `sample.limits()` | Respondieron en dos cuentas. En una devolvió `maxPromptBytes` 262144 y los niveles `default`, `complex`, `quick` e `inherit` | E49, E51, E52, E56 |
+| Una llamada a `sample` con `modelTier: "quick"` | En una cuenta Free respondió en 749 ms con el nivel pedido; en una de pago rechazó con `rate_limited` y `reason: "usage_limit"`, dos veces | E51, E49, E57 |
+| Cancelar con `signal` | La llamada rechazó con `cancelled` en una cuenta, probablemente antes de que el servidor respondiera. Que el servidor deje de escribir, sin probar | E45, E58 |
 | `user`, `assets`, `mcp`, `room` y el resto | Sin probar | — |
 
 Si una página depende de una capacidad sin probar, la primera prueba en la copia del dueño es parte de la entrega (`moa-orquestador`, lista mínima).

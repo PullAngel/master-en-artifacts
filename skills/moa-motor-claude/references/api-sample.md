@@ -20,7 +20,7 @@ const sample = await claude.use("sample"); // función, o null
 |---|---|
 | `sample(entrada, opciones?)` | `{text, truncated, modelTierApplied, modelApplied?}`; con búsqueda web, también `sources` |
 | `sample.json(entrada, opciones?)` | El valor parseado (no el texto) |
-| `sample.limits()` | `{maxPromptBytes, images?, tools?, modelTiers?}`. Según el contrato, local, gratis y sin preguntas (E46). Respondió en dos cuentas; si gastó uso no se midió (E52) |
+| `sample.limits()` | `{maxPromptBytes, images?, tools?, modelTiers?}`. Según el contrato, local, gratis y sin preguntas (E46). Respondió en dos cuentas; si gastó uso no se midió (E52). Una devolvió `maxPromptBytes` 262144 y `modelTiers` con `inherit` (E56) |
 
 Nunca lanza de forma síncrona: todo error es una promesa rechazada.
 

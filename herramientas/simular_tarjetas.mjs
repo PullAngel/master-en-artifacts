@@ -294,6 +294,20 @@ await escenario("9. Autoprueba", async () => {
   comprobar("el registro empieza con su encabezado", reg().startsWith("# EXP-7 · Tarjetas de repaso"));
 });
 
+await escenario("11. Detener sin una llamada que haya respondido", async () => {
+  // EXP-7 real (E57, E58): la cuenta estaba sin uso y Detener cortó antes de cualquier respuesta.
+  const s = crearSample((tipo, entrada, op) => (op.modelTier === "quick" ? { code: "rate_limited", reason: "usage_limit", message: "x" } : "esperar-aborto"));
+  const p = crearPagina({ claude: claudeCon({ db: crearDb(), sample: s }) });
+  await p.listo();
+  await p.clic("probarClaude");
+  const reg = () => p.$("registro").value;
+  comprobar("Probar Claude queda parcial con rate_limited", reg().includes("| llamada a Claude (quick) | parcial | código: rate_limited"), reg());
+  const pend = p.$("probarDetener").onclick();
+  await p.avanzar(300);
+  await pend;
+  comprobar("Detener queda parcial, no aprobado", reg().includes("| Detener | parcial | código: cancelled") && reg().includes("no se sabe si Claude había empezado"), reg());
+});
+
 await escenario("10. Validador directo", async () => {
   const p = crearPagina({ claude: claudeCon({}) });
   await p.listo();

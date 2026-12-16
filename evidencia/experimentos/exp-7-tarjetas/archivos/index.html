@@ -72,7 +72,7 @@
 
 <script>
 "use strict";
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const FORMATO = "moa-tarjetas/1";
 const COLECCION = "mazos";
 const DOC_PRUEBA = "mazos/_autoprueba";
@@ -356,7 +356,11 @@ async function probarDetener() {
     await sample("Escribe una lista larga de veinte frases sobre circuitos eléctricos.", { signal: propio.signal, cache: false });
     anotar("Detener", "parcial", "la llamada terminó antes de cortarla, " + Math.round(performance.now() - inicio) + " ms");
   } catch (e) {
-    anotar("Detener", e && e.code === "cancelled" ? "aprobado" : "fallido", "código: " + describir(e) + ", " + Math.round(performance.now() - inicio) + " ms");
+    // Si ninguna llamada respondió en esta corrida, cancelled solo prueba el corte en la página (EXP-7, E58).
+    const respondio = pruebas.get("llamada a Claude (quick)")?.resultado === "aprobado";
+    const ms = Math.round(performance.now() - inicio);
+    if (e && e.code === "cancelled") anotar("Detener", respondio ? "aprobado" : "parcial", "código: cancelled, " + ms + " ms" + (respondio ? "" : "; ninguna llamada respondió en esta corrida, así que no se sabe si Claude había empezado"));
+    else anotar("Detener", "fallido", "código: " + describir(e) + ", " + ms + " ms");
   } finally { ctrl = null; actualizarBotones(); }
 }
 

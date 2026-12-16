@@ -31,6 +31,7 @@ Cómo comprobar que un artifact funciona antes de entregar el link, con la menor
 - Una simulación o una revisión estática nunca se presenta como prueba real.
 - Separa siempre tres cosas: declaración enviada, declaración leída y capacidad que respondió en la página (E50, E51).
 - Que `limits()` responda no prueba que una llamada responda (E49). Prueba una llamada.
+- Detener solo se puede juzgar si otra llamada respondió en la misma corrida. Con la cuenta sin uso, `cancelled` prueba el corte en la página y nada más (E58).
 - Lo que gasta uso o escribe va detrás de un botón, nunca al cargar.
 - La prueba de `db` usa un documento propio con un nombre de prueba y lo borra. Nunca toca datos de personas.
 - Un resultado vale para esa cuenta, ese plan y esa fecha. No digas "funciona" sin decir dónde.

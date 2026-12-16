@@ -1,7 +1,7 @@
 {
   "formato": "moa-paquete/0.1",
   "nombre": "tarjetas-de-repaso",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "titulo": "Tarjetas de repaso",
   "descripcion": "App de estudio: Claude propone tarjetas de pregunta y respuesta a partir de un texto pegado, cada una con una cita del texto que la página verifica, y los mazos se guardan en db para repasar. Trae una autoprueba que arma un registro.",
   "licencia": "MIT",
@@ -13,8 +13,8 @@
   "archivos": [
     {
       "ruta": "index.html",
-      "sha256": "e914619c3edf1a884581b4e79679645709a1b08525a15f0bafad83aa3d29c311",
-      "bytes": 22016
+      "sha256": "a1fdddd2c46659a8db480b8a363a22092c97ac381d2c7d4594d54044df0278e5",
+      "bytes": 22443
     }
   ],
   "capacidades": {

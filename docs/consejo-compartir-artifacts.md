@@ -79,7 +79,7 @@ O9 no responde la pregunta, pero sirve cuando la parte con Claude es un extra.
 
 El empaquetado inverso no es la única forma de distribuir una app con Claude; es la que hoy tiene respaldo para gente de afuera sin exponer el artifact propio.
 
-**Lo primero que hay que hacer.** EXP-6a: reconstruir la sonda en la cuenta B desde su paquete y anotar qué herramientas tuvo, qué pidió confirmar y qué devolvió `sample`.
+**Lo primero que hay que hacer.** EXP-6a: reconstruir la sonda en la cuenta B desde su paquete (desde el 2026-12-16, con el MOA Portable Probe en lugar de la sonda; ver `evidencia/registro.md`) y anotar qué herramientas tuvo, qué pidió confirmar y qué devolvió `sample`.
 
 ## Qué queda sin probar
 

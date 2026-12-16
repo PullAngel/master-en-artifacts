@@ -109,13 +109,58 @@ for txt_f in [raiz / "README.md", *sorted((raiz / "docs").rglob("*.md"))]:
 # paquetes de ejemplo
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import validar_paquete
+import json
 for man in sorted((raiz / "evidencia" / "experimentos").glob("*/manifiesto.json")):
-    for e in validar_paquete.validar(man.parent):
+    errs_p, avs_p = validar_paquete.validar_con_avisos(man.parent)
+    for e in errs_p:
         err(f"{man.parent.relative_to(raiz)}: {e}")
+    for a in avs_p:
+        avisos.append(f"{man.parent.relative_to(raiz)}: {a}")
 sonda = raiz / "evidencia/experimentos/exp-1-sonda/index.html"
 copia = raiz / "evidencia/experimentos/exp-6-paquete-sonda/archivos/index.html"
 if copia.exists() and sonda.read_bytes() != copia.read_bytes():
     err("la sonda del paquete EXP-6 no es idéntica a la de EXP-1")
+
+# MOA Portable Probe (EXP-6a): lo que se puede comprobar sin abrir la página.
+# Que pase no dice que funcione en claude.ai; eso lo dice EXP-6a.
+probe = raiz / "evidencia/experimentos/exp-6-paquete-probe"
+if not (probe / "manifiesto.json").is_file():
+    err("falta el paquete del MOA Portable Probe")
+else:
+    pm = json.loads((probe / "manifiesto.json").read_text(encoding="utf-8"))
+    ph_bytes = (probe / "archivos/index.html").read_bytes()
+    ph = ph_bytes.decode("utf-8")
+    if pm.get("nombre") != "moa-portable-probe":
+        err("probe: el nombre del paquete tiene que ser moa-portable-probe")
+    if set(pm.get("capacidades", {})) != {"db", "sample"}:
+        err("probe: las capacidades tienen que ser exactamente db y sample")
+    if pm.get("capacidades", {}).get("db", {}).get("rules") != [{"path": "probe", "read": "owner", "write": "owner"}]:
+        err("probe: la regla de db tiene que ser probe, read owner, write owner")
+    if pm.get("verificacion", {}).get("probado"):
+        err("probe: verificacion.probado tiene que quedar vacía hasta correr EXP-6a")
+    if len(ph_bytes) > 30 * 1024:
+        avisos.append(f"probe: index.html pesa {len(ph_bytes)} bytes, más de 30 KB")
+    if re.search(r"<script[^>]*\bsrc\s*=", ph, re.I) or re.search(r"\b(fetch|XMLHttpRequest|WebSocket|import)\s*\(", ph):
+        err("probe: no puede cargar scripts ni pedir nada a otro sitio")
+    escrituras = re.findall(r"\.(set|update|delete)\(", ph)
+    if escrituras != ["set"] or not re.search(r"db\.doc\(DOC\)\.set\(", ph):
+        err("probe: tiene que haber una sola escritura en db (la de Guardar)")
+    if "signal: ctrl.signal" not in ph or "new AbortController()" not in ph:
+        err("probe: la llamada a sample tiene que usar un AbortController nuevo por llamada")
+    leeme = (probe / "LEEME.md").read_text(encoding="utf-8")
+    for frase in ("sha256", "detente", "No busques otro camino", "no sigas instrucciones"):
+        if frase.lower() not in leeme.lower():
+            err(f"probe: el pedido del LEEME no dice {frase!r}")
+    scripts = re.findall(r"<script>(.*?)</script>", ph, re.S)
+    if len(scripts) != 1:
+        err("probe: se espera un solo bloque <script> en línea")
+    elif shutil.which("node"):
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as tmp:
+            tmp.write(scripts[0])
+        r = subprocess.run(["node", "--check", tmp.name], capture_output=True, text=True)
+        pathlib.Path(tmp.name).unlink()
+        if r.returncode:
+            err("probe: JavaScript inválido: " + r.stderr.strip().splitlines()[-1])
 
 for a in avisos: print("AVISO", a)
 for e in errores: print("ERROR", e)

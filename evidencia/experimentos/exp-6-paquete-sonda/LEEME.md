@@ -2,7 +2,7 @@
 
 Paquete en formato `moa-paquete/0.1` para correr EXP-6a (ver `evidencia/registro.md`). Contiene la misma sonda que `evidencia/experimentos/exp-1-sonda/`. La copia de `archivos/index.html` tiene que ser idéntica a esa sonda; el validador del repo lo comprueba.
 
-**Estado:** sin probar en ninguna cuenta. Este paquete existe para probarlo.
+**Estado:** sin probar en ninguna cuenta. Desde el 2026-12-16, EXP-6a usa el paquete del MOA Portable Probe (`../exp-6-paquete-probe/`); este queda como referencia y no se borra.
 
 ## Qué hace la app
 

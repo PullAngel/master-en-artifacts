@@ -1,0 +1,36 @@
+{
+  "formato": "moa-paquete/0.1",
+  "nombre": "moa-portable-probe",
+  "version": "0.1.0",
+  "titulo": "MOA Portable Probe",
+  "descripcion": "Página de prueba para EXP-6a: diagnóstico de carga, lista de pasos con resultado por etapa, una prueba de guardado en db y una llamada opcional de una palabra a Claude. No llama a Claude ni escribe en db al cargar.",
+  "licencia": "MIT",
+  "origen": {
+    "contrato": "0.2.110",
+    "superficie": "servidor de artifacts de claude.ai",
+    "exportado": "2026-12-16"
+  },
+  "archivos": [
+    {
+      "ruta": "index.html",
+      "sha256": "135bad2e49c15e9207f20dabdfccf331dcd06778f2a09923df1fb99a774b556f",
+      "bytes": 23712
+    }
+  ],
+  "capacidades": {
+    "db": {
+      "rules": [
+        {
+          "path": "probe",
+          "read": "owner",
+          "write": "owner"
+        }
+      ]
+    },
+    "sample": {}
+  },
+  "verificacion": {
+    "ruta_diagnostico": null,
+    "probado": []
+  }
+}

@@ -3,8 +3,9 @@
 
 Uso: python3 -I herramientas/validar_paquete.py <carpeta-del-paquete>
 
-Revisa el manifiesto, los hashes, los archivos de más y algunas señales de datos
-que no deberían viajar. Que pase no dice que la app funcione en otra cuenta:
+Revisa el manifiesto, los hashes, los archivos de más, las reglas de db, algunas
+reglas de página que se ven sin abrirla y algunas señales de datos que no deberían
+viajar. Que pase no dice que la app funcione en otra cuenta:
 eso solo lo dice una reconstrucción real (EXP-6).
 """
 import hashlib, json, re, sys
@@ -20,18 +21,70 @@ SOSPECHOSOS = [
 ]
 
 
+NIVELES = ["view", "interact", "admin", "owner"]
+LLAMADAS_BLOQUEADAS = re.compile(r"(?<![\w$.])(?:window\.)?(alert|confirm|prompt|print)\s*\(")
+EXTERNOS = re.compile(r"""<(?:script|link|img|iframe)\b[^>]*\b(?:src|href)\s*=\s*["']?(?:https?:)?//""", re.I)
+
+
+def revisar_html(nombre, texto, err, aviso):
+    """Reglas de página de moa-plataforma-paginas que se pueden ver sin abrirla."""
+    if not re.match(r"\ufeff?\s*<!DOCTYPE html>", texto, re.I):
+        err(f"{nombre}: no empieza con <!DOCTYPE html>")
+    if not re.search(r"<title>[^<]+</title>", texto, re.I):
+        err(f"{nombre}: falta <title>")
+    if not re.search(r"<meta\s+name=[\"']claude:search[\"']", texto, re.I):
+        aviso(f"{nombre}: falta <meta name=\"claude:search\">")
+    for hit in LLAMADAS_BLOQUEADAS.findall(texto):
+        err(f"{nombre}: usa {hit}(), que el marco bloquea")
+    if EXTERNOS.search(texto):
+        aviso(f"{nombre}: carga recursos de otro sitio (dependencia externa)")
+    if re.search(r"\bfetch\s*\(\s*[\"'`]https?:", texto):
+        err(f"{nombre}: fetch a otro sitio, que la CSP bloquea")
+    if ".innerHTML" in texto:
+        aviso(f"{nombre}: usa innerHTML; los valores de afuera van con textContent")
+
+
+def revisar_reglas(caps, err):
+    db = caps.get("db")
+    if db is None:
+        return
+    if not isinstance(db, dict):
+        err("capacidades.db tiene que ser un objeto")
+        return
+    reglas = db.get("rules", [])
+    if not isinstance(reglas, list):
+        err("capacidades.db.rules tiene que ser una lista")
+        return
+    for r in reglas:
+        if not isinstance(r, dict) or not isinstance(r.get("path"), str) or not r["path"] or r["path"].startswith("/"):
+            err(f"regla de db sin path válido: {r!r}")
+            continue
+        for k in ("read", "write"):
+            if k in r and r[k] not in NIVELES + ["self"]:
+                err(f"regla {r['path']!r}: nivel {k} desconocido {r[k]!r}")
+        if "{self}" not in r["path"] and not ("read" in r and "write" in r):
+            err(f"regla {r['path']!r}: una regla de prefijo tiene que fijar read y write")
+        lr, lw = r.get("read"), r.get("write")
+        if lr in NIVELES and lw in NIVELES and NIVELES.index(lw) < NIVELES.index(lr):
+            err(f"regla {r['path']!r}: write no puede ser menor que read")
+
+
 def validar(carpeta: Path):
-    errores = []
+    return validar_con_avisos(carpeta)[0]
+
+
+def validar_con_avisos(carpeta: Path):
+    errores, avisos = [], []
     err = errores.append
     man_p = carpeta / "manifiesto.json"
     if not man_p.is_file():
-        return [f"falta {man_p.name}"]
+        return [f"falta {man_p.name}"], avisos
     try:
         m = json.loads(man_p.read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
-        return [f"manifiesto.json no es JSON válido: {e}"]
+        return [f"manifiesto.json no es JSON válido: {e}"], avisos
     if not isinstance(m, dict):
-        return ["manifiesto.json no es un objeto"]
+        return ["manifiesto.json no es un objeto"], avisos
 
     for k in OBLIGATORIOS:
         if k not in m:
@@ -48,8 +101,10 @@ def validar(carpeta: Path):
     caps = m.get("capacidades")
     if not isinstance(caps, dict):
         err("capacidades tiene que ser un objeto")
-    elif "files" in caps:
-        err("capacidades: 'files' apunta a un proyecto de otra cuenta; quítala")
+    else:
+        if "files" in caps:
+            err("capacidades: 'files' apunta a un proyecto de otra cuenta; quítala")
+        revisar_reglas(caps, err)
 
     verif = m.get("verificacion", {})
     if not isinstance(verif, dict) or "probado" not in verif or not isinstance(verif.get("probado"), list):
@@ -72,6 +127,10 @@ def validar(carpeta: Path):
             err(f"sha256 no coincide: {ruta}")
         if a.get("bytes") is not None and a.get("bytes") != len(datos):
             err(f"bytes no coincide: {ruta}")
+        if len(datos) > 16 * 1024 * 1024:
+            err(f"{ruta}: pasa de 16 MiB")
+        if ruta.endswith(".html"):
+            revisar_html(ruta, datos.decode("utf-8", errors="replace"), err, avisos.append)
     if "index.html" not in listados:
         err("falta index.html en archivos")
     if base.is_dir():
@@ -107,14 +166,16 @@ def validar(carpeta: Path):
             for pat, motivo in SOSPECHOSOS:
                 for hit in pat.findall(texto):
                     err(f"{f.relative_to(carpeta).as_posix()}: {motivo}: {hit}")
-    return errores
+    return errores, avisos
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         print(__doc__.strip().splitlines()[2])
         sys.exit(2)
-    errs = validar(Path(sys.argv[1]))
+    errs, avs = validar_con_avisos(Path(sys.argv[1]))
+    for a in avs:
+        print("AVISO", a)
     for e in errs:
         print("ERROR", e)
     print("OK (estático; no prueba que funcione)" if not errs else f"{len(errs)} errores")

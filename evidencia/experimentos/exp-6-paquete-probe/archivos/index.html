@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOA Portable Probe</title>
+<meta name="claude:search" content="Página de prueba para reconstruir un artifact desde un paquete en otra cuenta. Muestra un diagnóstico de carga, una lista de pasos con resultado por etapa, una prueba de guardado y una llamada opcional de una palabra a Claude. Arma un registro en Markdown para copiar. También llamada sonda portátil o probe de EXP-6a.">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 1.5rem auto; padding: 0 1rem; color: CanvasText; background: Canvas; }
+  section { border: 1px solid color-mix(in srgb, CanvasText 20%, transparent); border-radius: 8px; padding: .3rem 1rem 1rem; margin: 1rem 0; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+  dt { font-weight: 600; }
+  dd { margin: 0; font-family: ui-monospace, monospace; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+  button, select, input, textarea { font: inherit; }
+  button { padding: .35rem .9rem; margin: .2rem .3rem .2rem 0; }
+  textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 13px; }
+  ul.pasos { list-style: none; padding: 0; } ul.pasos li { margin: .2rem 0; }
+  .nota { opacity: .75; font-size: 13px; }
+  .aviso { border-left: 4px solid #c80; padding: .2rem .6rem; }
+  .oculto { display: none; }
+  table { border-collapse: collapse; } td { padding: .15rem .6rem .15rem 0; }
+</style>
+</head>
+<body>
+<h1>MOA Portable Probe</h1>
+<p>Página de prueba para EXP-6a, versión <span id="version"></span>. Al cargar no llama a Claude y no escribe nada en la base de datos. Cada etapa se anota por separado: un fallo en una no invalida las anteriores.</p>
+
+<section>
+  <h2>1. Reconstrucción y carga</h2>
+  <dl>
+    <dt>Cargada</dt><dd id="cargada"></dd>
+    <dt>window.claude</dt><dd id="presente"></dd>
+    <dt>localStorage</dt><dd id="local"></dd>
+    <dt>use("db")</dt><dd id="usodb">esperando…</dd>
+    <dt>Errores</dt><dd id="errores">ninguno</dd>
+  </dl>
+  <p class="nota">Si la página abrió y muestra esta sección, el archivo se publicó. Que se haya declarado bien lo dice la lectura de la declaración en el chat, no esta página.</p>
+</section>
+
+<section>
+  <h2>2. Funcionamiento local</h2>
+  <p class="nota">Todo lo de esta sección funciona sin Claude y sin base de datos. El borrador se recuerda en este navegador si localStorage está disponible.</p>
+  <p>
+    <label>Cuenta <select id="cuenta"><option value="">sin elegir</option><option>A (control)</option><option>B (Free)</option></select></label>
+  </p>
+  <div id="lista"></div>
+  <h3>Resultado por etapa</h3>
+  <table id="etapas"></table>
+  <p><label><input type="checkbox" id="invalida"> Corrida inválida (afecta a toda la corrida)</label><br>
+  <input id="motivo" placeholder="Motivo, si la corrida es inválida" style="width:100%"></p>
+  <h3>Consumo</h3>
+  <table>
+    <tr><td>Mensajes del chat para construir y publicar</td><td><input id="construccion" type="number" min="0" style="width:5rem"></td></tr>
+    <tr><td>Llamadas a Claude desde la página</td><td><output id="usopagina">0</output></td></tr>
+  </table>
+  <p class="nota">Son dos cosas distintas: lo que gastó el chat que reconstruyó la página, y lo que gastó la página al usar Claude.</p>
+  <p><label>Notas<br><textarea id="notas" rows="3" placeholder="Qué pasó, con tus palabras. Sin correos, teléfonos, enlaces de la cuenta ni ids."></textarea></label></p>
+  <p><button id="generar">Generar registro</button><button id="copiar" disabled>Copiar</button><button id="borrar">Borrar borrador local</button></p>
+  <p id="avisodatos" class="aviso oculto"></p>
+  <textarea id="registro" rows="12" readonly placeholder="El registro en Markdown aparece aquí."></textarea>
+</section>
+
+<section>
+  <h2>3. Persistencia</h2>
+  <dl>
+    <dt>Lectura</dt><dd id="lectura">todavía no</dd>
+    <dt>Guardado</dt><dd id="guardado">—</dd>
+    <dt>Valor de control</dt><dd id="control">—</dd>
+    <dt>Comparación</dt><dd id="comparacion">—</dd>
+  </dl>
+  <p><button id="guardar" disabled>Guardar</button><button id="releer" disabled>Volver a leer</button><button id="usarguardado" class="oculto">Usar la lista guardada</button></p>
+  <p class="nota">Guardar escribe un solo documento, <code>probe/registro</code>, solo cuando se aprieta. Queda desactivado hasta que la lectura responda desde el servidor. Para la prueba: Guardar, recargar la página, cerrar y volver a abrir el artifact, y comparar el valor de control. Las notas no se guardan.</p>
+</section>
+
+<section>
+  <h2>4. Claude (opcional)</h2>
+  <dl>
+    <dt>use("sample")</dt><dd id="usosample">todavía no se consultó</dd>
+    <dt>limits()</dt><dd id="limites">—</dd>
+    <dt>Resultado</dt><dd id="resultado">—</dd>
+  </dl>
+  <p><button id="comprobar">Comprobar Claude</button><button id="verlimites" disabled>Ver límites</button><button id="probar" disabled>Probar una palabra</button></p>
+  <div id="confirmar" class="aviso oculto">
+    <p>Esta llamada usa Claude y cuenta en el plan de la cuenta que tiene la página abierta. Si es la primera, puede aparecer un diálogo de permiso: anota si apareció antes de responderlo.</p>
+    <button id="llamar">Llamar ahora</button><button id="nollamar">No llamar</button>
+  </div>
+  <p><button id="detener" class="oculto">Detener</button></p>
+  <p class="nota">Comprobar Claude solo pregunta si la función está disponible; no gasta uso según el contrato. Ver límites tampoco, según el contrato, pero queda detrás de un botón hasta confirmarlo. La llamada pide una sola palabra, nivel quick, sin caché.</p>
+</section>
+
+<script>
+"use strict";
+const VERSION = "0.1.0";
+const DOC = "probe/registro";
+const $ = (id) => document.getElementById(id);
+const t0 = performance.now();
+const ms = () => Math.round(performance.now() - t0) + " ms";
+const poner = (id, txt) => { $(id).textContent = txt; };
+
+// Describe cualquier valor lanzado sin suponer su forma (mismo criterio que la sonda de EXP-1).
+function describir(e) {
+  if (e == null) return String(e);
+  const partes = [];
+  if (e.name) partes.push("nombre: " + e.name);
+  if (e.code) partes.push("código: " + e.code);
+  if (e.reason) partes.push("reason: " + e.reason);
+  if (e.message) partes.push("mensaje: " + e.message);
+  return partes.length ? partes.join("\n") : String(e);
+}
+function anotarError(origen, e) {
+  const previo = $("errores").textContent === "ninguno" ? "" : $("errores").textContent + "\n\n";
+  poner("errores", previo + origen + " a los " + ms() + "\n" + describir(e));
+}
+window.addEventListener("error", (ev) => anotarError("error", ev.error || ev.message));
+window.addEventListener("unhandledrejection", (ev) => anotarError("promesa sin capturar", ev.reason));
+
+poner("version", VERSION);
+poner("cargada", new Date().toISOString());
+
+// ---------- etapa 1: window.claude y localStorage (solo lectura) ----------
+let usar = null;
+try {
+  const c = window.claude;
+  poner("presente", c && typeof c === "object" ? (typeof c.use === "function" ? "sí, con use()" : "sí, sin use()") : "no");
+  if (c && typeof c.use === "function") usar = (n) => c.use(n);
+} catch (e) {
+  poner("presente", "falló al leerlo");
+  anotarError("lectura de window.claude", e);
+}
+let local = null;
+try {
+  if (typeof localStorage !== "undefined" && localStorage) { localStorage.getItem("moa-probe"); local = localStorage; }
+  poner("local", local ? "disponible" : "no disponible");
+} catch (e) {
+  poner("local", "falla al usarlo");
+}
+const leerLocal = (k) => { try { return local ? local.getItem(k) : null; } catch (e) { return null; } };
+const escribirLocal = (k, v) => { try { if (local) v == null ? local.removeItem(k) : local.setItem(k, v); } catch (e) { /* comodidad, no esencial */ } };
+
+// ---------- etapa 2: lista, resultados, consumo, registro ----------
+const ETAPAS = [
+  ["reconstruccion", "1. Reconstrucción y publicación", [
+    ["r1", "Chat nuevo, con el paquete y el pedido del LEEME en un solo mensaje"],
+    ["r2", "Claude comparó el sha256 de index.html con el manifiesto"],
+    ["r3", "Publicó el artifact"],
+    ["r4", "Declaró las capacidades"],
+    ["r5", "Leyó la declaración y coincide con el manifiesto"],
+    ["r6", "La página abrió y muestra el diagnóstico"]]],
+  ["local", "2. Funcionamiento local", [
+    ["l1", "Marcar y desmarcar pasos funciona"],
+    ["l2", "Generar registro arma el Markdown"],
+    ["l3", "Copiar funciona, o el texto se puede seleccionar a mano"]]],
+  ["persistencia", "3. Persistencia", [
+    ["p1", "La lectura inicial respondió"],
+    ["p2", "Guardar escribió el documento"],
+    ["p3", "Después de recargar, el valor de control es el mismo"],
+    ["p4", "Después de cerrar y reabrir el artifact, el valor de control es el mismo"]]],
+  ["claude", "4. Claude", [
+    ["c1", "Comprobar Claude devolvió función o null"],
+    ["c2", "Ver límites respondió"],
+    ["c3", "Antes de la primera llamada apareció un diálogo de permiso"],
+    ["c4", "La llamada devolvió una palabra o un error con código"]]]
+];
+const RESULTADOS = ["no corrida", "aprobado", "parcial", "fallido"];
+let estado = { pasos: {}, etapas: {}, cuenta: "", invalida: false, motivo: "", construccion: "" };
+let usoPagina = 0;
+let editadoLocal = false;
+
+function construirLista() {
+  for (const [clave, nombre, pasos] of ETAPAS) {
+    const h = document.createElement("h3"); h.textContent = nombre; $("lista").append(h);
+    const ul = document.createElement("ul"); ul.className = "pasos";
+    for (const [id, texto] of pasos) {
+      const li = document.createElement("li"), lab = document.createElement("label"), cb = document.createElement("input");
+      cb.type = "checkbox"; cb.id = "paso-" + id;
+      cb.onchange = () => { estado.pasos[id] = cb.checked; cambio(); };
+      lab.append(cb, " " + texto); li.append(lab); ul.append(li);
+    }
+    $("lista").append(ul);
+    const tr = document.createElement("tr"), td1 = document.createElement("td"), td2 = document.createElement("td"), sel = document.createElement("select");
+    td1.textContent = nombre; sel.id = "etapa-" + clave;
+    for (const r of RESULTADOS) { const o = document.createElement("option"); o.textContent = r; sel.append(o); }
+    sel.onchange = () => { estado.etapas[clave] = sel.value; cambio(); };
+    td2.append(sel); tr.append(td1, td2); $("etapas").append(tr);
+  }
+  $("cuenta").onchange = () => { estado.cuenta = $("cuenta").value; cambio(); };
+  $("invalida").onchange = () => { estado.invalida = $("invalida").checked; cambio(); };
+  $("motivo").oninput = () => { estado.motivo = $("motivo").value; cambio(); };
+  $("construccion").oninput = () => { estado.construccion = $("construccion").value; cambio(); };
+}
+function aplicar(e) {
+  estado = { pasos: {}, etapas: {}, cuenta: "", invalida: false, motivo: "", construccion: "" };
+  const o = e && typeof e === "object" ? e : {};
+  for (const [, , pasos] of ETAPAS) for (const [id] of pasos) estado.pasos[id] = !!(o.pasos && o.pasos[id] === true);
+  for (const [clave] of ETAPAS) { const v = o.etapas && o.etapas[clave]; estado.etapas[clave] = RESULTADOS.includes(v) ? v : "no corrida"; }
+  if (e && typeof e === "object") {
+    estado.cuenta = typeof e.cuenta === "string" ? e.cuenta : "";
+    estado.invalida = e.invalida === true;
+    estado.motivo = typeof e.motivo === "string" ? e.motivo.slice(0, 500) : "";
+    estado.construccion = /^\d{0,4}$/.test(String(e.construccion || "")) ? String(e.construccion || "") : "";
+  }
+  for (const id in estado.pasos) $("paso-" + id).checked = estado.pasos[id];
+  for (const [clave] of ETAPAS) $("etapa-" + clave).value = estado.etapas[clave] || "no corrida";
+  $("cuenta").value = estado.cuenta; $("invalida").checked = estado.invalida;
+  $("motivo").value = estado.motivo; $("construccion").value = estado.construccion;
+}
+function cambio() { editadoLocal = true; escribirLocal("moa-probe-borrador", JSON.stringify(estado)); }
+
+// Señales de datos personales. Los patrones se arman por partes para que el archivo no contenga ejemplos reales.
+const SENALES = [
+  [new RegExp("[^\\s@]+" + "@" + "[^\\s@]+\\.[a-z]{2,}", "i"), "algo que parece un correo"],
+  [/\+?\d[\d\s().-]{7,}\d/, "algo que parece un teléfono"],
+  [/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i, "un id largo (por ejemplo, de un artifact)"],
+  [new RegExp("\\b[a-z]{2,6}" + "_[A-Za-z0-9]{12,}"), "algo que parece un id de cuenta o sesión"],
+  [/https?:\/\/\S+/i, "un enlace"]
+];
+function senales(texto) { return SENALES.filter(([re]) => re.test(texto)).map(([, m]) => m); }
+
+let diag = {};
+function generar() {
+  const L = [];
+  L.push("# EXP-6a · MOA Portable Probe " + VERSION, "");
+  L.push("- Fecha (UTC): " + new Date().toISOString());
+  L.push("- Cuenta: " + (estado.cuenta || "sin elegir"));
+  L.push("- Corrida inválida: " + (estado.invalida ? "sí. Motivo: " + (estado.motivo || "sin motivo") : "no"), "");
+  L.push("## Resultado por etapa", "", "| Etapa | Resultado |", "|---|---|");
+  for (const [clave, nombre] of ETAPAS) L.push("| " + nombre + " | " + (estado.etapas[clave] || "no corrida") + " |");
+  L.push("", "## Consumo", "");
+  L.push("- Construcción y publicación: " + (estado.construccion === "" ? "sin anotar" : estado.construccion + " mensajes del chat"));
+  L.push("- Uso de la página: " + usoPagina + " llamadas a Claude en esta carga", "");
+  L.push("## Diagnóstico", "");
+  for (const [id, nombre] of [["presente", "window.claude"], ["local", "localStorage"], ["usodb", "use(\"db\")"], ["lectura", "Lectura"], ["guardado", "Guardado"], ["control", "Valor de control"], ["comparacion", "Comparación"], ["usosample", "use(\"sample\")"], ["limites", "limits()"], ["resultado", "Llamada"], ["errores", "Errores"]])
+    L.push("- " + nombre + ": " + $(id).textContent.replace(/\n/g, " / "));
+  L.push("", "## Pasos", "");
+  for (const [, nombre, pasos] of ETAPAS) { L.push("**" + nombre + "**", ""); for (const [id, t] of pasos) L.push("- [" + (estado.pasos[id] ? "x" : " ") + "] " + t); L.push(""); }
+  const notas = $("notas").value.trim();
+  L.push("## Notas", "", notas || "Sin notas.");
+  const texto = L.join("\n");
+  $("registro").value = texto;
+  $("copiar").disabled = false;
+  const s = senales(notas + "\n" + estado.motivo);
+  if (s.length) { poner("avisodatos", "Antes de compartir el registro, revisa las notas: se encontró " + s.join(", ") + ". Quítalo si es personal."); $("avisodatos").classList.remove("oculto"); }
+  else $("avisodatos").classList.add("oculto");
+}
+$("generar").onclick = generar;
+$("copiar").onclick = async () => {
+  try { await navigator.clipboard.writeText($("registro").value); poner("copiar", "Copiado"); }
+  catch (e) { $("registro").select(); poner("copiar", "Seleccionado: copia con el teclado"); }
+  setTimeout(() => poner("copiar", "Copiar"), 2500);
+};
+$("borrar").onclick = () => { escribirLocal("moa-probe-borrador", null); aplicar(null); editadoLocal = false; };
+
+construirLista();
+try { aplicar(JSON.parse(leerLocal("moa-probe-borrador") || "null")); } catch (e) { aplicar(null); }
+
+// ---------- etapa 3: persistencia con db ----------
+let db = null, guardando = false, guardadoEnDb = null;
+function guardarHabilitado(si) { $("guardar").disabled = !si || guardando; }
+
+function mostrarSnap(snap, tarde) {
+  const desdeCache = !!(snap.metadata && snap.metadata.fromCache);
+  const pendiente = !!(snap.metadata && snap.metadata.hasPendingWrites);
+  let txt = (snap.exists ? "documento encontrado" : "no hay documento") + "\nfromCache: " + desdeCache + "\nhasPendingWrites: " + pendiente + "\nrespondió a los " + ms() + (tarde ? " (después de los 10 s)" : "");
+  const d = snap.exists ? snap.data() : null;
+  const ref = leerLocal("moa-probe-ultimo-control");
+  if (d && d.control && typeof d.control.valor === "string") {
+    poner("control", d.control.valor + "\nguardado: " + String(d.control.hora || "sin hora"));
+    poner("comparacion", ref == null ? "sin referencia en este navegador: compara a mano con el valor que anotaste" : (ref === d.control.valor ? "coincide con el último guardado desde este navegador" : "NO coincide con el último guardado desde este navegador (" + ref + ")"));
+    guardadoEnDb = d;
+    $("usarguardado").classList.remove("oculto");
+  } else {
+    poner("control", snap.exists ? "el documento no tiene valor de control" : "—");
+    poner("comparacion", ref == null ? "—" : "este navegador guardó " + ref + " y la lectura no lo trae");
+  }
+  if (desdeCache) txt += "\nLa respuesta vino de la caché: no alcanza para saber qué hay guardado. Guardar sigue desactivado; prueba Volver a leer.";
+  poner("lectura", txt);
+  guardarHabilitado(!desdeCache);
+  $("releer").disabled = false;
+}
+
+function leer() {
+  guardarHabilitado(false);
+  $("releer").disabled = true;
+  poner("lectura", "leyendo… (desde los " + ms() + ")");
+  let ref;
+  try { ref = db.doc(DOC); } catch (e) { poner("lectura", "falló al nombrar el documento\n" + describir(e)); return; }
+  let respondio = false, vencio = false;
+  const timer = setTimeout(() => {
+    if (respondio) return;
+    vencio = true;
+    poner("lectura", "sin respuesta en 10 s: no se puede saber si hay datos. Guardar sigue desactivado.");
+    $("releer").disabled = false;
+  }, 10000);
+  let p;
+  try { p = ref.get(); } catch (e) { clearTimeout(timer); poner("lectura", "falló al leer\n" + describir(e)); $("releer").disabled = false; return; }
+  Promise.resolve(p).then(
+    (snap) => { respondio = true; clearTimeout(timer); mostrarSnap(snap, vencio); },
+    (e) => { respondio = true; clearTimeout(timer); poner("lectura", "falló\n" + describir(e) + "\nGuardar sigue desactivado."); $("releer").disabled = false; }
+  );
+}
+
+async function iniciarDb() {
+  if (!usar) { poner("usodb", "sin window.claude.use"); poner("lectura", "no se puede leer sin db"); return; }
+  const reloj = setInterval(() => poner("usodb", "esperando… " + ms()), 1000);
+  let fase = "llamada a use()";
+  try {
+    const promesa = usar("db");
+    fase = "espera de use()";
+    db = await promesa;
+  } catch (e) {
+    clearInterval(reloj);
+    poner("usodb", "falló (" + fase + ") a los " + ms() + "\n" + describir(e));
+    poner("lectura", "no se puede leer sin db");
+    return;
+  }
+  clearInterval(reloj);
+  if (db === null) { poner("usodb", "null a los " + ms() + " (sin sesión, sin permiso o no disponible)"); poner("lectura", "no se puede leer sin db"); return; }
+  if (!db || typeof db.doc !== "function") { poner("usodb", "valor inesperado a los " + ms() + ": " + typeof db); db = null; return; }
+  poner("usodb", "namespace a los " + ms());
+  leer();
+}
+
+function nonce() {
+  const b = new Uint8Array(6);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+$("guardar").onclick = async () => {
+  if (!db || guardando) return;
+  guardando = true; guardarHabilitado(false);
+  const valor = nonce(), hora = new Date().toISOString();
+  const doc = { formato: "moa-probe/1", version: VERSION, control: { valor, hora }, pasos: { ...estado.pasos }, etapas: { ...estado.etapas } };
+  poner("guardado", "guardando…");
+  try {
+    await db.doc(DOC).set(doc);
+    escribirLocal("moa-probe-ultimo-control", valor);
+    poner("guardado", "guardado a los " + ms());
+    poner("control", valor + "\nguardado: " + hora);
+    poner("comparacion", "recién guardado: recarga y vuelve a abrir para comparar");
+    guardadoEnDb = doc;
+  } catch (e) {
+    poner("guardado", "falló\n" + describir(e));
+  } finally {
+    guardando = false; guardarHabilitado(true);
+  }
+};
+$("releer").onclick = () => { if (db) leer(); };
+$("usarguardado").onclick = () => {
+  if (!guardadoEnDb) return;
+  if (editadoLocal && !$("usarguardado").dataset.confirmado) { $("usarguardado").dataset.confirmado = "1"; poner("usarguardado", "Reemplaza tu lista actual: aprieta otra vez"); return; }
+  aplicar({ ...estado, pasos: guardadoEnDb.pasos, etapas: guardadoEnDb.etapas });
+  cambio();
+  delete $("usarguardado").dataset.confirmado; poner("usarguardado", "Usar la lista guardada");
+};
+
+// ---------- etapa 4: Claude, solo con botones ----------
+let sample = null, controlador = null;
+$("comprobar").onclick = async () => {
+  if (!usar) { poner("usosample", "sin window.claude.use"); return; }
+  $("comprobar").disabled = true;
+  const inicio = performance.now();
+  const reloj = setInterval(() => poner("usosample", "esperando… " + Math.round(performance.now() - inicio) + " ms"), 1000);
+  try {
+    const r = await usar("sample");
+    if (r === null) poner("usosample", "null");
+    else if (typeof r !== "function") poner("usosample", "valor inesperado: " + typeof r);
+    else { sample = r; poner("usosample", "función"); }
+  } catch (e) {
+    poner("usosample", "falló\n" + describir(e));
+  } finally {
+    clearInterval(reloj);
+    $("usosample").textContent += "\ntardó: " + Math.round(performance.now() - inicio) + " ms";
+    $("comprobar").disabled = false;
+    $("verlimites").disabled = !sample;
+    $("probar").disabled = !sample;
+  }
+};
+$("verlimites").onclick = async () => {
+  $("verlimites").disabled = true;
+  try {
+    if (typeof sample.limits !== "function") poner("limites", "sin limits()");
+    else poner("limites", JSON.stringify(await sample.limits()));
+  } catch (e) {
+    poner("limites", "falló\n" + describir(e));
+  }
+  $("verlimites").disabled = false;
+};
+$("probar").onclick = () => { $("probar").disabled = true; $("confirmar").classList.remove("oculto"); };
+$("nollamar").onclick = () => { $("confirmar").classList.add("oculto"); $("probar").disabled = false; };
+$("llamar").onclick = () => {
+  $("confirmar").classList.add("oculto");
+  const ctrl = new AbortController();
+  controlador = ctrl;
+  usoPagina++; poner("usopagina", String(usoPagina));
+  const inicio = performance.now();
+  const dur = () => Math.round(performance.now() - inicio) + " ms";
+  const reloj = setInterval(() => poner("resultado", "Pensando… " + dur()), 500);
+  poner("resultado", "Pensando…");
+  $("detener").classList.remove("oculto");
+  const fin = () => { clearInterval(reloj); $("detener").classList.add("oculto"); $("probar").disabled = false; controlador = null; };
+  let p;
+  try { p = sample("Responde solo con la palabra: listo", { modelTier: "quick", cache: false, signal: ctrl.signal }); }
+  catch (e) { fin(); poner("resultado", "falló al llamar\n" + describir(e)); return; }
+  Promise.resolve(p).then(
+    (r) => {
+      const txt = "texto: " + (r && r.text) + "\nmodelTierApplied: " + (r && r.modelTierApplied) + "\ntruncated: " + (r && r.truncated) + "\ntardó: " + dur();
+      if (ctrl.signal.aborted) { $("resultado").textContent += "\n\nDespués de detener, la llamada igual terminó:\n" + txt; return; }
+      fin(); poner("resultado", txt);
+    },
+    (e) => {
+      if (ctrl.signal.aborted) { $("resultado").textContent += "\n\nDespués de detener, la llamada rechazó a los " + dur() + ":\n" + describir(e); return; }
+      fin(); poner("resultado", "falló\n" + describir(e) + "\ntardó: " + dur());
+    }
+  );
+  $("detener").onclick = () => {
+    if (controlador !== ctrl) return;
+    try { ctrl.abort(); } catch (e) { anotarError("abort", e); }
+    fin();
+    poner("resultado", "Detenida en la página a los " + dur() + ". La página dejó de esperar. Según el contrato, Claude deja de escribir, pero el uso ya empezado puede contarse y la petición puede seguir un momento. Sin verificar en tiempo de ejecución.");
+  };
+};
+
+iniciarDb().catch((e) => anotarError("iniciarDb", e));
+</script>
+</body>
+</html>

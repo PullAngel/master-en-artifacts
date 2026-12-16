@@ -106,3 +106,26 @@ En B, que la declaración no se haya podido leer no invalida las pruebas funcion
 - El registro en Markdown que arma el Probe en cada cuenta.
 
 Si aparecen, se agregan acá con su fecha, sin cambiar lo anterior.
+
+## Tipo de prueba de cada resultado
+
+| Resultado | Tipo (ver `docs/entorno-y-pruebas.md`) |
+|---|---|
+| Etapa 1 de A | Real en claude.ai, hecha por una sesión de Claude en la cuenta A |
+| Etapas 2 a 4 de A | Real en claude.ai, hecha por una persona en la página |
+| Etapas 1 a 4 de B | Otra cuenta, hecha por una persona |
+| Relectura de A (abajo) | Real en claude.ai, solo lectura |
+| Validadores y simulación del paquete | Estática y simulación; no cuentan como resultado de EXP-6a |
+
+## Relectura de la copia de A (2026-12-16, hacia las 17:45 UTC)
+
+Agregado después del cierre, sin cambiar lo anterior. Fuente F-EXP6A-L, afirmación E53. Una sesión de Claude en la cuenta A leyó la copia con el servidor de artifacts, sin escribir nada:
+
+| Herramienta | Resultado |
+|---|---|
+| `read_declaration` | `db` con la regla `probe` (`owner`, `owner`) y `sample` vacío; contrato 0.2.110; solo el dueño la ve |
+| `list_files` | `index.html`, 22767 bytes, sha256 `51e426f5ab437bdceeb721446c61bb33a36c29b60aa799fe89d6f556f5eed7f7` |
+| `db_rules_get` | La misma regla, tal como se declaró |
+| `db_list` en `probe` | Un documento, `registro`, escrito a las 16:57:39 UTC, formato `moa-probe/1`, con valor de control y hora. Los resultados por etapa guardados en él dicen "no corrida": se apretó Guardar antes de marcar la lista |
+
+Corrobora desde el servidor que Guardar escribió en `db` en la cuenta A. No dice nada sobre la recarga ni sobre la cuenta B, cuya copia esta sesión no puede leer.

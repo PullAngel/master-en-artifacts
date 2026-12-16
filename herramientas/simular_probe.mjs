@@ -300,6 +300,24 @@ let datosGuardados;
   comprobar("local falla: el registro igual se arma", p.$("registro").value.startsWith("# EXP-6a"));
 }
 
+// 12. Recorrido completo con un registro de punta a punta, para probar herramientas/registro_probe.py.
+// PROBE_REGISTRO_OUT guarda ese registro en un archivo. Sigue siendo una simulación.
+{
+  const f = claudeFalso();
+  const p = crearPagina({ claude: f.claude });
+  await p.avanzar(1000);
+  await click(p, "guardar");
+  await click(p, "comprobar"); await click(p, "verlimites"); await click(p, "probar"); await click(p, "llamar");
+  p.$("cuenta").value = "B (Free)"; p.$("cuenta").onchange();
+  for (const id of ["l1", "l2", "p1", "p2", "c1", "c2", "c4"]) { const c = p.$("paso-" + id); c.checked = true; c.onchange(); }
+  for (const e of ["local", "persistencia", "claude"]) { p.$("etapa-" + e).value = "aprobado"; p.$("etapa-" + e).onchange(); }
+  p.$("etapa-reconstruccion").value = "parcial"; p.$("etapa-reconstruccion").onchange();
+  p.$("generar").onclick();
+  const r = p.$("registro").value;
+  comprobar("recorrido: registro con las cuatro etapas y la llamada", r.includes("| 4. Claude | aprobado |") && r.includes("- Llamada: texto: listo"));
+  if (process.env.PROBE_REGISTRO_OUT) (await import("node:fs")).writeFileSync(process.env.PROBE_REGISTRO_OUT, r);
+}
+
 comprobar("ninguna escritura en localStorage en toda la simulación", escriturasLocales === 0, String(escriturasLocales));
 
 console.log(`\nSimulación: ${n - fallos} de ${n} comprobaciones pasaron.`);

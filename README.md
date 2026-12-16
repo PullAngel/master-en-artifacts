@@ -62,12 +62,22 @@ Qué parte de cada una pasó a la v2: [`mapa-v1-v2.md`](skills/moa-orquestador/r
 ## Validar
 
 ```bash
-python3 -I herramientas/validar_skills.py .
-python3 -I herramientas/validar_paquete.py evidencia/experimentos/exp-6-paquete-probe
-node herramientas/simular_probe.mjs
+python3 -I herramientas/probar_todo.py .
 ```
 
-El primero revisa el frontmatter, las referencias, los ids de evidencia, la sintaxis de los ejemplos de JavaScript (si hay Node) y lo que se puede ver sin abrir el MOA Portable Probe. El segundo revisa un paquete de `moa-empaquetado`: manifiesto, hashes, reglas de `db` y reglas de página. El tercero corre la página del Probe con un DOM mínimo y un `window.claude` falso que imita el contrato: es una simulación. Que pasen no prueba que algo funcione en claude.ai ni en una cuenta Free; eso lo dice EXP-6a.
+Corre todo lo de abajo y las pruebas negativas, y marca cada resultado como estático, de entorno o simulación. Qué cubre cada tipo de prueba y qué queda para claude.ai o para otra cuenta: [`docs/entorno-y-pruebas.md`](docs/entorno-y-pruebas.md).
+
+```bash
+python3 -I herramientas/validar_skills.py .
+python3 -I herramientas/validar_evidencia.py .
+python3 -I herramientas/validar_paquete.py evidencia/experimentos/exp-6-paquete-probe
+node herramientas/simular_probe.mjs
+python3 -I herramientas/registro_probe.py REGISTRO.md --origen=claude.ai --json
+```
+
+`validar_evidencia.py` revisa que el registro sea coherente (ids, fuentes, hashes citados) y que nada público traiga enlaces o ids privados de claude.ai. `registro_probe.py` convierte el registro en Markdown que arma el Probe en datos y avisa si un veredicto no tiene respaldo en el diagnóstico.
+
+`validar_skills.py` revisa el frontmatter, las referencias, los ids de evidencia, la sintaxis de los ejemplos de JavaScript (si hay Node) y lo que se puede ver sin abrir el MOA Portable Probe. `validar_paquete.py` revisa un paquete de `moa-empaquetado`: manifiesto, hashes, reglas de `db` y reglas de página. `simular_probe.mjs` corre la página del Probe con un DOM mínimo y un `window.claude` falso que imita el contrato: es una simulación. Que pasen no prueba que algo funcione en claude.ai ni en una cuenta Free; eso lo dicen las corridas reales, como EXP-6a.
 
 ## Estructura
 
@@ -76,7 +86,7 @@ skills/moa-*/          skills de la v2
 skills/<otras>/        skills de la v1 (histórico)
 evidencia/             registro de evidencia y experimentos
 docs/                  planes, análisis, investigación e histórico
-herramientas/          validadores
+herramientas/          validadores, simulación y lector de registros
 ```
 
 ## Licencia

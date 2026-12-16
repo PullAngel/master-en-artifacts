@@ -44,8 +44,9 @@ function crearPagina({ claude, almacen = new Map(), localRompe = false } = {}) {
   }
   const ls = {
     getItem(k) { if (localRompe) throw new Error("SecurityError"); return almacen.has(k) ? almacen.get(k) : null; },
-    setItem(k, v) { if (localRompe) throw new Error("SecurityError"); almacen.set(k, String(v)); },
-    removeItem(k) { almacen.delete(k); },
+    setItem(k, v) { escriturasLocales++; if (localRompe) throw new Error("SecurityError"); almacen.set(k, String(v)); },
+    removeItem(k) { escriturasLocales++; almacen.delete(k); },
+    clear() { escriturasLocales++; almacen.clear(); },
   };
   const errores = [];
   const ventana = { addEventListener: (tipo, fn) => errores.push([tipo, fn]) };
@@ -83,6 +84,8 @@ function crearPagina({ claude, almacen = new Map(), localRompe = false } = {}) {
     },
   };
 }
+// Cuenta toda escritura en localStorage de todas las páginas simuladas: tiene que quedar en 0.
+let escriturasLocales = 0;
 const esperar = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };
 
 // window.claude falso: registra cada llamada a use() y a la base de datos.
@@ -149,9 +152,7 @@ const click = async (p, id) => { await p.$(id).onclick(); await esperar(); };
   const r = p.$("registro").value;
   comprobar("sin claude: registro con paso marcado", r.includes("- [x] Marcar y desmarcar pasos funciona"));
   comprobar("sin claude: registro con resultado por etapa", r.includes("| 2. Funcionamiento local | aprobado |"));
-  comprobar("sin claude: borrador en localStorage", p.almacen.has("moa-probe-borrador"));
-  p.$("borrar").onclick();
-  comprobar("sin claude: Borrar desmarca", p.$("paso-l1").checked === false && !p.almacen.has("moa-probe-borrador"));
+  comprobar("sin claude: la lista no se guarda en localStorage", p.almacen.size === 0);
 }
 
 // 2. Carga con db sin documento: solo use("db") y una lectura; nada de sample ni escrituras.
@@ -170,7 +171,8 @@ let datosGuardados;
   comprobar("guardar: una escritura", f.reg.set.length === 1);
   const d = f.reg.set[0];
   comprobar("guardar: documento con control y sin notas", d.control && typeof d.control.valor === "string" && !("notas" in d));
-  comprobar("guardar: referencia local", almacen.get("moa-probe-ultimo-control") === d?.control?.valor);
+  comprobar("guardar: muestra el valor de control", p.$("control").textContent.startsWith(d?.control?.valor));
+  comprobar("guardar: no escribe en localStorage", almacen.size === 0);
   datosGuardados = d;
 }
 
@@ -179,7 +181,9 @@ let datosGuardados;
   const f = claudeFalso({ lectura: { fromCache: false, datos: datosGuardados } });
   const p = crearPagina({ claude: f.claude, almacen });
   await p.avanzar(1000);
-  comprobar("recarga: coincide", p.$("comparacion").textContent.startsWith("coincide"));
+  comprobar("recarga: muestra el valor guardado", p.$("control").textContent.startsWith(datosGuardados.control.valor));
+  comprobar("recarga: la comparación es a mano", p.$("comparacion").textContent.startsWith("compara a mano"));
+  comprobar("recarga: la lista empieza vacía", p.$("paso-l1").checked === false);
   comprobar("recarga: ninguna escritura", f.reg.set.length === 0);
 }
 
@@ -214,6 +218,8 @@ let datosGuardados;
   const q = crearPagina({ claude: g.claude });
   await q.avanzar(1000);
   comprobar("db null: lo muestra", q.$("usodb").textContent.startsWith("null"));
+  const cq = q.$("paso-p1"); cq.checked = true; cq.onchange(); q.$("generar").onclick();
+  comprobar("db null: la lista y el registro funcionan", q.$("registro").value.includes("- [x] La lectura inicial respondió") && q.$("guardar").disabled === true);
   const h = claudeFalso({ db: "falla" });
   const r = crearPagina({ claude: h.claude });
   await r.avanzar(1000);
@@ -293,6 +299,8 @@ let datosGuardados;
   p.$("generar").onclick();
   comprobar("local falla: el registro igual se arma", p.$("registro").value.startsWith("# EXP-6a"));
 }
+
+comprobar("ninguna escritura en localStorage en toda la simulación", escriturasLocales === 0, String(escriturasLocales));
 
 console.log(`\nSimulación: ${n - fallos} de ${n} comprobaciones pasaron.`);
 process.exit(fallos ? 1 : 0);

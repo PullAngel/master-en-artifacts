@@ -41,7 +41,7 @@
 
 <section>
   <h2>2. Funcionamiento local</h2>
-  <p class="nota">Todo lo de esta sección funciona sin Claude y sin base de datos. El borrador se recuerda en este navegador si localStorage está disponible.</p>
+  <p class="nota">Todo lo de esta sección funciona sin Claude y sin base de datos. La lista vive solo en esta página: al recargar vuelve a empezar.</p>
   <p>
     <label>Cuenta <select id="cuenta"><option value="">sin elegir</option><option>A (control)</option><option>B (Free)</option></select></label>
   </p>
@@ -57,7 +57,7 @@
   </table>
   <p class="nota">Son dos cosas distintas: lo que gastó el chat que reconstruyó la página, y lo que gastó la página al usar Claude.</p>
   <p><label>Notas<br><textarea id="notas" rows="3" placeholder="Qué pasó, con tus palabras. Sin correos, teléfonos, enlaces de la cuenta ni ids."></textarea></label></p>
-  <p><button id="generar">Generar registro</button><button id="copiar" disabled>Copiar</button><button id="borrar">Borrar borrador local</button></p>
+  <p><button id="generar">Generar registro</button><button id="copiar" disabled>Copiar</button></p>
   <p id="avisodatos" class="aviso oculto"></p>
   <textarea id="registro" rows="12" readonly placeholder="El registro en Markdown aparece aquí."></textarea>
 </section>
@@ -136,8 +136,6 @@ try {
 } catch (e) {
   poner("local", "falla al usarlo");
 }
-const leerLocal = (k) => { try { return local ? local.getItem(k) : null; } catch (e) { return null; } };
-const escribirLocal = (k, v) => { try { if (local) v == null ? local.removeItem(k) : local.setItem(k, v); } catch (e) { /* comodidad, no esencial */ } };
 
 // ---------- etapa 2: lista, resultados, consumo, registro ----------
 const ETAPAS = [
@@ -206,7 +204,7 @@ function aplicar(e) {
   $("cuenta").value = estado.cuenta; $("invalida").checked = estado.invalida;
   $("motivo").value = estado.motivo; $("construccion").value = estado.construccion;
 }
-function cambio() { editadoLocal = true; escribirLocal("moa-probe-borrador", JSON.stringify(estado)); }
+function cambio() { editadoLocal = true; }
 
 // Señales de datos personales. Los patrones se arman por partes para que el archivo no contenga ejemplos reales.
 const SENALES = [
@@ -250,10 +248,9 @@ $("copiar").onclick = async () => {
   catch (e) { $("registro").select(); poner("copiar", "Seleccionado: copia con el teclado"); }
   setTimeout(() => poner("copiar", "Copiar"), 2500);
 };
-$("borrar").onclick = () => { escribirLocal("moa-probe-borrador", null); aplicar(null); editadoLocal = false; };
 
 construirLista();
-try { aplicar(JSON.parse(leerLocal("moa-probe-borrador") || "null")); } catch (e) { aplicar(null); }
+aplicar(null);
 
 // ---------- etapa 3: persistencia con db ----------
 let db = null, guardando = false, guardadoEnDb = null;
@@ -264,15 +261,14 @@ function mostrarSnap(snap, tarde) {
   const pendiente = !!(snap.metadata && snap.metadata.hasPendingWrites);
   let txt = (snap.exists ? "documento encontrado" : "no hay documento") + "\nfromCache: " + desdeCache + "\nhasPendingWrites: " + pendiente + "\nrespondió a los " + ms() + (tarde ? " (después de los 10 s)" : "");
   const d = snap.exists ? snap.data() : null;
-  const ref = leerLocal("moa-probe-ultimo-control");
   if (d && d.control && typeof d.control.valor === "string") {
     poner("control", d.control.valor + "\nguardado: " + String(d.control.hora || "sin hora"));
-    poner("comparacion", ref == null ? "sin referencia en este navegador: compara a mano con el valor que anotaste" : (ref === d.control.valor ? "coincide con el último guardado desde este navegador" : "NO coincide con el último guardado desde este navegador (" + ref + ")"));
+    poner("comparacion", "compara a mano con el valor que anotaste al guardar");
     guardadoEnDb = d;
     $("usarguardado").classList.remove("oculto");
   } else {
     poner("control", snap.exists ? "el documento no tiene valor de control" : "—");
-    poner("comparacion", ref == null ? "—" : "este navegador guardó " + ref + " y la lectura no lo trae");
+    poner("comparacion", "—");
   }
   if (desdeCache) txt += "\nLa respuesta vino de la caché: no alcanza para saber qué hay guardado. Guardar sigue desactivado; prueba Volver a leer.";
   poner("lectura", txt);
@@ -335,10 +331,9 @@ $("guardar").onclick = async () => {
   poner("guardado", "guardando…");
   try {
     await db.doc(DOC).set(doc);
-    escribirLocal("moa-probe-ultimo-control", valor);
     poner("guardado", "guardado a los " + ms());
     poner("control", valor + "\nguardado: " + hora);
-    poner("comparacion", "recién guardado: recarga y vuelve a abrir para comparar");
+    poner("comparacion", "recién guardado: anota el valor, recarga y vuelve a abrir para comparar");
     guardadoEnDb = doc;
   } catch (e) {
     poner("guardado", "falló\n" + describir(e));

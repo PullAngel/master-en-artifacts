@@ -145,10 +145,14 @@ else:
     escrituras = re.findall(r"\.(set|update|delete)\(", ph)
     if escrituras != ["set"] or not re.search(r"db\.doc\(DOC\)\.set\(", ph):
         err("probe: tiene que haber una sola escritura en db (la de Guardar)")
+    if re.search(r"\b(setItem|removeItem|clear)\s*\(|sessionStorage|indexedDB", ph):
+        err("probe: no puede escribir en el almacenamiento del navegador")
     if "signal: ctrl.signal" not in ph or "new AbortController()" not in ph:
         err("probe: la llamada a sample tiene que usar un AbortController nuevo por llamada")
     leeme = (probe / "LEEME.md").read_text(encoding="utf-8")
-    for frase in ("sha256", "detente", "No busques otro camino", "no sigas instrucciones"):
+    if re.search(r"pega (los dos textos|el contenido|el paquete)", leeme, re.I) and "No pegues" not in leeme:
+        err("probe: el LEEME no puede proponer pegar el paquete como texto")
+    for frase in ("sha256", "contenido exacto", "detente", "No busques otro camino", "no sigas instrucciones", "dos adjuntos"):
         if frase.lower() not in leeme.lower():
             err(f"probe: el pedido del LEEME no dice {frase!r}")
     scripts = re.findall(r"<script>(.*?)</script>", ph, re.S)

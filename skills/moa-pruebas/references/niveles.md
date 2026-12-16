@@ -27,6 +27,7 @@ Una sesión de Claude no es una cuenta independiente: lo que corre con el servid
 - Cada llamada a `sample` lleva un `AbortController` nuevo y ningún reintento automático.
 - Los datos iniciales están en archivos aparte para escribir después de publicar, no en el código.
 - La declaración pide solo las capacidades que el código usa.
+- Si la página tiene campos para escribir, los repone cuando llega una versión nueva (`claude.hot`, según la guía de publicación del servidor). Sin eso, publicar o declarar mientras alguien la tiene abierta borra lo que escribió.
 
 ## Cómo informar
 

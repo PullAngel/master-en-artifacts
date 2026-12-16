@@ -24,35 +24,90 @@
   <dt>Tardó</dt><dd id="tardo"></dd>
   <dt>limits()</dt><dd id="limites"></dd>
   <dt>Resultado</dt><dd id="resultado">Todavía no se probó.</dd>
+  <dt>Errores de la página</dt><dd id="errores">ninguno</dd>
 </dl>
 
 <p><button id="probar" disabled>Probar una llamada</button></p>
-<p class="nota">La llamada usa el nivel quick, sin caché, y pide una sola palabra. Si aparece un diálogo de permiso, anota que apareció antes de responderlo.</p>
+<p class="nota">La llamada usa el nivel quick, sin caché, y pide una sola palabra. Si aparece un diálogo de permiso, anota que apareció antes de responderlo. Si <code>use("sample")</code> falla o tarda, la sonda lo muestra igual: "falló" no es lo mismo que <code>null</code>.</p>
 
 <script>
   const $ = (id) => document.getElementById(id);
   const t0 = performance.now();
+  const ms = () => Math.round(performance.now() - t0) + " ms";
+
+  // Describe cualquier valor lanzado sin suponer su forma.
+  function describir(e) {
+    if (e == null) return String(e);
+    const partes = [];
+    if (e.name) partes.push("nombre: " + e.name);
+    if (e.code) partes.push("código: " + e.code);
+    if (e.reason) partes.push("reason: " + e.reason);
+    if (e.message) partes.push("mensaje: " + e.message);
+    return partes.length ? partes.join("\n") : String(e);
+  }
+
+  function anotarError(origen, e) {
+    const previo = $("errores").textContent === "ninguno" ? "" : $("errores").textContent + "\n\n";
+    $("errores").textContent = previo + origen + " a los " + ms() + "\n" + describir(e);
+  }
+
+  // Errores fuera de los try/catch, por ejemplo dentro del propio runtime.
+  window.addEventListener("error", (ev) => anotarError("error", ev.error || ev.message));
+  window.addEventListener("unhandledrejection", (ev) => anotarError("promesa sin capturar", ev.reason));
+
   $("cargada").textContent = new Date().toISOString();
-  $("presente").textContent = typeof window.claude === "object" && window.claude ? "sí" : "no";
 
   let sample = null;
 
   async function iniciar() {
-    if (!window.claude || typeof window.claude.use !== "function") {
-      $("uso").textContent = "sin window.claude";
+    let tieneUse = false;
+    try {
+      $("presente").textContent = typeof window.claude === "object" && window.claude ? "sí" : "no";
+      tieneUse = !!(window.claude && typeof window.claude.use === "function");
+    } catch (e) {
+      $("presente").textContent = "falló al leerlo";
+      anotarError("lectura de window.claude", e);
       return;
     }
-    sample = await window.claude.use("sample");
-    $("tardo").textContent = Math.round(performance.now() - t0) + " ms";
-    if (!sample) {
+    if (!tieneUse) {
+      $("uso").textContent = "sin window.claude.use";
+      return;
+    }
+
+    // Muestra el tiempo de espera mientras use() no termina (puede pasar de un minuto).
+    const reloj = setInterval(() => { $("uso").textContent = "esperando… " + ms(); }, 1000);
+    let fase = "llamada a use()";
+    try {
+      const promesa = window.claude.use("sample");
+      fase = "espera de use()";
+      sample = await promesa;
+    } catch (e) {
+      clearInterval(reloj);
+      $("tardo").textContent = ms();
+      $("uso").textContent = "falló (" + fase + ")\n" + describir(e);
+      return;
+    }
+    clearInterval(reloj);
+    $("tardo").textContent = ms();
+
+    if (sample === null) {
       $("uso").textContent = "null";
       return;
     }
+    if (typeof sample !== "function") {
+      $("uso").textContent = "valor inesperado: " + typeof sample;
+      return;
+    }
     $("uso").textContent = "función";
+
     try {
-      $("limites").textContent = JSON.stringify(await sample.limits());
+      if (typeof sample.limits !== "function") {
+        $("limites").textContent = "sin limits()";
+      } else {
+        $("limites").textContent = JSON.stringify(await sample.limits());
+      }
     } catch (e) {
-      $("limites").textContent = "rechazó: " + (e && e.code ? e.code : String(e));
+      $("limites").textContent = "falló\n" + describir(e);
     }
     $("probar").disabled = false;
   }
@@ -67,15 +122,14 @@
         "texto: " + r.text + "\nmodelTierApplied: " + r.modelTierApplied +
         "\ntruncated: " + r.truncated + "\ntardó: " + Math.round(performance.now() - inicio) + " ms";
     } catch (e) {
-      $("resultado").textContent =
-        "código: " + (e && e.code) + (e && e.reason ? "\nreason: " + e.reason : "") +
-        "\nmensaje: " + (e && e.message);
+      $("resultado").textContent = "falló\n" + describir(e) +
+        "\ntardó: " + Math.round(performance.now() - inicio) + " ms";
     } finally {
       $("probar").disabled = false;
     }
   };
 
-  iniciar();
+  iniciar().catch((e) => anotarError("iniciar", e));
 </script>
 </body>
 </html>

@@ -30,4 +30,4 @@ Dónde guarda cada uno su contenido no está en esta referencia: pídelo con `de
 - Crea el artifact desde el tipo y llena su contenido con las herramientas que indica `describe_type`. `publish_version` los rechaza (E26).
 - No conviertas un tipo a HTML para editarlo. Un tipo no es una página.
 - La beta "Ask Claude from inside an artifact" no está en Docs, Sheets, Whiteboards, Motion ni Data (E9). Es la beta de edición asistida, no una limitación de `sample`.
-- Para empaquetar o portar un tipo se usan sus propios archivos, no una captura en HTML (skill `moa-empaquetado`, planificada).
+- Para portar un tipo se usan sus propios archivos, no una captura en HTML. El formato de `moa-empaquetado` todavía no cubre tipos (E40).

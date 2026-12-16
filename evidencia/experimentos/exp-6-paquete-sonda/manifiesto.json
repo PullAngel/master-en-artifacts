@@ -1,0 +1,27 @@
+{
+  "formato": "moa-paquete/0.1",
+  "nombre": "sonda-exp-1",
+  "version": "0.1.0",
+  "titulo": "Sonda EXP-1",
+  "descripcion": "Muestra si la página puede usar Claude en la cuenta donde se publicó. No guarda nada.",
+  "licencia": "MIT",
+  "origen": {
+    "contrato": "0.2.110",
+    "superficie": "servidor de artifacts de claude.ai",
+    "exportado": "2026-12-16"
+  },
+  "archivos": [
+    {
+      "ruta": "index.html",
+      "sha256": "ec58577907f992b9e4134ebaf08c967a0a6a21c905fca739cd0884a6aef8d5c5",
+      "bytes": 5129
+    }
+  ],
+  "capacidades": {
+    "sample": {}
+  },
+  "verificacion": {
+    "ruta_diagnostico": null,
+    "probado": []
+  }
+}

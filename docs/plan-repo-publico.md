@@ -8,7 +8,7 @@ Estado: borrador de planificación, 2026-12-16. No es documentación final. Nada
 |---|---|---|
 | Para quién | El autor, con su segundo cerebro | Cualquiera que llega desde GitHub |
 | Qué supone | `indice-biblioteca.md`, alias A–H, carpetas propias, instalador propio | Solo lo que está en este repo |
-| Dónde vive | `integracion-personal/` y fuera del repo | `skills/moa-*`, `docs/`, `evidencia/`, `herramientas/` |
+| Dónde vive | Fuera del repo, en el segundo cerebro del autor | `skills/moa-*`, `docs/`, `evidencia/`, `herramientas/`, `LICENSE` |
 | Quién depende de quién | La capa personal lee el repo | El repo no lee nada de la capa personal |
 
 Principios:
@@ -17,17 +17,18 @@ Principios:
 2. **Sin rutas locales ni archivos privados.** Ninguna skill pública menciona `indice-biblioteca.md`, alias A–H ni carpetas del autor.
 3. **Cada skill dice lo que necesita:** superficie, herramientas, capacidades, otras skills, y qué hace si faltan.
 4. **Sin compatibilidad no verificada.** Lo que no se probó se marca como pendiente con su experimento.
-5. **La capa personal se conserva.** Los alias A–H no se borran ni se imponen: viven en `integracion-personal/`.
+5. **La capa personal se conserva fuera del repo.** Los alias A–H no se borran ni se imponen: el autor los guarda en su segundo cerebro. Desde el 2026-12-16 la carpeta `integracion-personal/` ya no está en la rama, aunque sigue en el historial de git del commit ef17cef.
 
 ### Estado al 2026-12-16
 
 | Comprobación | Estado |
 |---|---|
 | Skills `moa-` sin referencias a `indice-biblioteca.md` ni códigos A–H | Hecho (validador) |
-| Alias A–H fuera de las skills | Hecho: `integracion-personal/mapa-de-alias.md` |
+| Alias A–H fuera del repo | Hecho: carpeta quitada de la rama; copia entregada al autor |
 | Mapa v1 a v2 por nombre de skill, público | Hecho: `skills/moa-orquestador/references/mapa-v1-v2.md` |
-| Cada SKILL.md con sección de dependencias | Hecho en las 5 `moa-` |
-| README principal | Sigue siendo el de la v1 (ver bloqueos) |
+| Cada SKILL.md con sección de dependencias | Hecho en las 6 `moa-` |
+| Licencia | Hecho: MIT en `LICENSE`, alcance en `AVISO-TERCEROS.md` |
+| README principal | Preparado en la rama para la v2; el de la v1 queda en `docs/historico/README-v1.md`. Entra a `main` junto con la v2, nunca después |
 
 ## Documentación pública planificada
 
@@ -38,7 +39,7 @@ Principios:
 | 3 | `docs/primer-uso.md` | Un recorrido corto: pedir una app simple con la orquestadora | El texto, sí | Que la selección por descripción la elija (E33) |
 | 4 | `docs/catalogo.md` | Las skills `moa-` y las 28 de la v1 con estado: vigente, a actualizar, legacy, ejemplo | Sí | — |
 | 5 | `docs/guia-de-uso.md` | Prompts copiables, cómo nombrar una skill en el pedido, cómo combinarlas | Sí | Que nombrar la skill la active en cada superficie |
-| 6 | `docs/compatibilidad.md` | Superficies, contratos observados, mecanismos de compartir, límites | Sí, con etiquetas | EXP-1, EXP-3, EXP-4 |
+| 6 | `docs/compatibilidad.md` | Superficies, contratos observados, mecanismos de compartir, límites | Sí, con etiquetas | EXP-1, EXP-3, EXP-4, EXP-6 |
 | 7 | `docs/investigacion.md` | Procedencia y método; observado, oficial, experimental, hipótesis | Sí (ver `plan-publicacion-investigacion.md`) | Revisión de material crudo |
 | 8 | `docs/problemas-y-contribuciones.md` | Síntomas frecuentes, cómo reportar, cómo validar una contribución | Sí | — |
 
@@ -81,12 +82,12 @@ Objetivo: comprobar que alguien que solo tiene el repo público puede instalar y
 
 | Bloqueo | Por qué afecta | Propuesta |
 |---|---|---|
-| El README es el de la v1 | Presenta `window.claude.complete` y `window.storage` como base y dice "borradores sin verificar" de todo | Reemplazarlo cuando la v2 tenga más skills. Necesita tu decisión: cambia `main` |
-| 23 de 28 descripciones de la v1 pasan los 200 caracteres (E12) | Según la ayuda, no se suben así a claude.ai | Marcarlas en el catálogo como "solo lectura en el repo" o acortarlas en una rama aparte con tu ok |
-| Sin licencia en el repo | Nadie sabe si puede reutilizar las skills | Elegir licencia antes de difundir |
+| README de `main` sigue siendo el de la v1 | Quien llega a `main` hoy ve la v1 como base | Decidido: el README nuevo está en la rama y entra con la v2 |
+| 23 de 28 descripciones de la v1 pasan los 200 caracteres (E12) | Según la ayuda, no se suben así a claude.ai | Decidido: no se reescriben ahora. El README las presenta como material histórico |
 | Solo en español | Limita el público | Decidir si se agrega inglés y cuándo |
 | `SKILL.md` contra `skill.md` (EXP-4) | La instalación puede fallar en alguna superficie | Correr EXP-4 antes de escribir `instalacion.md` |
 | Referencias entre skills con `../` | Puede no resolverse si las skills se instalan por separado | Probar en la fase 2; si falla, cada skill nombra la otra sin ruta |
-| `integracion-personal/` dentro del repo público | Puede confundir a quien llega de afuera | Dejarla con su README, o moverla fuera del repo. Tu decisión |
+| `integracion-personal/` en el historial de git (commit ef17cef) | Quien revise el historial de la rama puede verla | Quitarla del historial exige reescribirlo; no se hizo. Decisión del autor antes de integrar en `main` (por ejemplo, integrar con un squash que no incluya ese commit) |
 | F-LEAK cita un repositorio de prompts filtrados | Problemas de reputación o de términos al difundir | Ver `plan-publicacion-investigacion.md` |
+| `moa-empaquetado` sin prueba entre cuentas | Es central para compartir apps con Claude | Correr EXP-6a antes de anunciarla como funcional |
 | Validador del repo | Antes vivía fuera del repo | Ahora en `herramientas/validar_skills.py` |

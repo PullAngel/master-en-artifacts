@@ -14,7 +14,7 @@ Cada pieza lleva una de estas clases. Nunca se presenta una clase como otra.
 |---|---|---|
 | Oficial | Artículos de support.claude.com | Enlace y fecha de lectura |
 | Observado directamente | Respuestas de `describe_capabilities` o `guide` en una sesión | Superficie, contrato, fecha. Resumen propio |
-| Experimento | Resultados de EXP-1 a EXP-5 | Procedimiento, cuentas y planes usados, fecha, resultado tal cual |
+| Experimento | Resultados de EXP-1 a EXP-6 | Procedimiento, cuentas y planes usados, fecha, resultado tal cual |
 | Inferencia | "El contrato contempla páginas de otra organización" (E37) | Marcada como inferencia, con la evidencia de la que sale |
 | Reconstrucción o ingeniería inversa | Diferencias con 0.2.99 tomadas de una filtración | Marcada como tal; nunca como documentación |
 | Anotación del autor | Opiniones, conclusiones, decisiones de diseño | Separada visualmente del material citado |
@@ -39,27 +39,28 @@ El material crudo (transcripciones de sesiones, respuestas completas de herramie
 2. **Identificadores privados:** ids de cuenta, organización, sesión, proyecto, artifact, slugs, ids de mensaje, correos.
 3. **Datos de sesión:** URLs firmadas, rutas internas, nombres de host internos, marcas que el entorno usa para sí.
 4. **Información sensible:** datos de personas, contenido de conversaciones ajenas al tema.
-5. **Documentación de terceros:** el texto completo de instrucciones o guías del servidor de Anthropic no se publica. Se publican hallazgos resumidos con palabras propias y, si hace falta, citas breves identificadas como tales.
+5. **Documentación de terceros:** el texto de instrucciones o guías del servidor de Anthropic no se publica, ni completo ni en fragmentos extensos. Se publican hallazgos resumidos con palabras propias. El documento observado tiene su representación pública en `docs/investigacion/documento-observado.md`, sin texto original.
 
 Cada pieza revisada se guarda con dos partes separadas: el fragmento original (marcado como cita, con fecha y superficie) y la anotación del autor. Así se puede distinguir siempre qué es del entorno y qué es conclusión.
 
 Estructura propuesta, cuando haya material revisado:
 
 ```
-investigacion/
-  README.md            método, clases de material, cómo leer
-  fuentes/             solo fragmentos revisados, uno por archivo, con encabezado de procedencia
-  anotaciones/         notas del autor, enlazadas a fragmentos por id
-  experimentos/        resultados de EXP-1 a EXP-5 con fecha y cuentas usadas (sin ids privados)
+docs/investigacion/
+  documento-observado.md  hecho: procedencia, método, estructura y hallazgos, sin texto original
+  README.md               método, clases de material, cómo leer
+  fuentes/                fichas de procedencia por fuente, sin material original de terceros
+  anotaciones/            notas del autor, enlazadas a las fichas por id
+  experimentos/           resultados de EXP-1 a EXP-6 con fecha y cuentas usadas (sin ids privados)
 ```
 
 ## Decisiones que necesitan al autor
 
 | Decisión | Por qué importa |
 |---|---|
-| Si se publican citas textuales del documento de instrucciones, y cuánto | Riesgo de reproducir documentación privada de Anthropic. Propuesta: solo resúmenes y citas breves |
+| Citas del documento de instrucciones | Decidido el 2026-12-16: ni el documento ni fragmentos extensos. Representación sanitizada en `docs/investigacion/documento-observado.md` |
 | Si se mantiene F-LEAK como fuente citada | Enlaza a material filtrado de terceros. Propuesta: mencionarlo como pista de versión sin enlazar, o quitarlo de la versión pública del registro |
-| Si el artículo describe el método de obtención del documento observado | Tiene que quedar claro que se obtuvo de herramientas disponibles en la propia sesión, sin eludir protecciones |
+| Si el artículo describe el método de obtención del documento observado | Hoy el repo solo tiene la descripción del autor. Si el artículo la amplía, tiene que quedar claro que se obtuvo de herramientas disponibles en la propia sesión, sin eludir protecciones |
 | Fecha de corte | Todo lo observado vale para esa fecha; el contrato cambia |
 
 ## Lo que hoy puede trabar la publicación

@@ -8,6 +8,7 @@ ids de evidencia citados, ausencia de dependencias personales y sintaxis de
 los bloques de JavaScript (si hay `node` instalado). No modifica nada.
 """
 import pathlib, re, shutil, subprocess, sys, tempfile
+sys.dont_write_bytecode = True
 
 raiz = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
 skills = sorted(p for p in (raiz / "skills").glob("moa-*") if p.is_dir())
@@ -81,6 +82,40 @@ if node:
     print(f"bloques js revisados: {n_bloques}")
 else:
     avisos.append("sin node: no se revisó la sintaxis de JavaScript")
+
+# comprobaciones del repo público
+lic = raiz / "LICENSE"
+if not lic.is_file() or not lic.read_text(encoding="utf-8").startswith("MIT License"):
+    err("LICENSE: falta o no es MIT")
+if not (raiz / "AVISO-TERCEROS.md").is_file():
+    err("falta AVISO-TERCEROS.md")
+if (raiz / "integracion-personal").exists():
+    err("integracion-personal/ no va en el repo público")
+for f in [raiz / "README.md", *sorted((raiz / "docs").rglob("*.md"))]:
+    if not f.is_file():
+        err(f"falta {f.relative_to(raiz)}"); continue
+    for destino in re.findall(r"\]\(([^)#\s]+)(?:#[^)]*)?\)", f.read_text(encoding="utf-8")):
+        if re.match(r"[a-z]+:", destino):
+            continue
+        if not (f.parent / destino).resolve().exists():
+            err(f"{f.relative_to(raiz)}: enlace roto {destino}")
+for txt_f in [raiz / "README.md", *sorted((raiz / "docs").rglob("*.md"))]:
+    for hit in re.findall(r"\b(E\d+|EXP-\d+)\b", txt_f.read_text(encoding="utf-8")):
+        if hit.startswith("EXP-") and hit not in ids_exp:
+            err(f"{txt_f.relative_to(raiz)}: experimento inexistente {hit}")
+        elif hit.startswith("E") and not hit.startswith("EXP") and hit not in ids_e:
+            err(f"{txt_f.relative_to(raiz)}: id inexistente {hit}")
+
+# paquetes de ejemplo
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import validar_paquete
+for man in sorted((raiz / "evidencia" / "experimentos").glob("*/manifiesto.json")):
+    for e in validar_paquete.validar(man.parent):
+        err(f"{man.parent.relative_to(raiz)}: {e}")
+sonda = raiz / "evidencia/experimentos/exp-1-sonda/index.html"
+copia = raiz / "evidencia/experimentos/exp-6-paquete-sonda/archivos/index.html"
+if copia.exists() and sonda.read_bytes() != copia.read_bytes():
+    err("la sonda del paquete EXP-6 no es idéntica a la de EXP-1")
 
 for a in avisos: print("AVISO", a)
 for e in errores: print("ERROR", e)

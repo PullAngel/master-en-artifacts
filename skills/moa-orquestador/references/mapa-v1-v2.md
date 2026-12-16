@@ -2,7 +2,7 @@
 
 Las 28 skills de la v1 siguen en este repo y no se borran. Esta tabla dice en qué skill `moa-` queda su contenido. Sirve para quien ya usaba la v1 o encuentra una de sus skills en el repo.
 
-Estado al 2026-12-16: existen `moa-orquestador`, `moa-arquitectura`, `moa-plataforma-paginas`, `moa-motor-claude` y `moa-legacy`. El resto está planificado.
+Estado al 2026-12-16: existen `moa-orquestador`, `moa-arquitectura`, `moa-plataforma-paginas`, `moa-motor-claude`, `moa-legacy` y `moa-empaquetado`. El resto está planificado.
 
 ## Skills de un tema
 

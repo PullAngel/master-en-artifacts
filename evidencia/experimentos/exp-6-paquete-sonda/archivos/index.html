@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonda EXP-1: sample según el mecanismo de compartir</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; color: CanvasText; background: Canvas; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
+  dt { font-weight: 600; }
+  dd { margin: 0; font-family: ui-monospace, monospace; white-space: pre-wrap; word-break: break-word; }
+  button { font: inherit; padding: .4rem 1rem; }
+  p.nota { opacity: .75; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Sonda EXP-1</h1>
+<p>Esta página solo observa. No guarda nada y no manda datos a ningún otro sitio. Copia los valores de abajo a la tabla de EXP-1.</p>
+
+<dl>
+  <dt>Cargada</dt><dd id="cargada"></dd>
+  <dt>window.claude</dt><dd id="presente"></dd>
+  <dt>use("sample")</dt><dd id="uso">esperando…</dd>
+  <dt>Tardó</dt><dd id="tardo"></dd>
+  <dt>limits()</dt><dd id="limites"></dd>
+  <dt>Resultado</dt><dd id="resultado">Todavía no se probó.</dd>
+  <dt>Errores de la página</dt><dd id="errores">ninguno</dd>
+</dl>
+
+<p><button id="probar" disabled>Probar una llamada</button></p>
+<p class="nota">La llamada usa el nivel quick, sin caché, y pide una sola palabra. Si aparece un diálogo de permiso, anota que apareció antes de responderlo. Si <code>use("sample")</code> falla o tarda, la sonda lo muestra igual: "falló" no es lo mismo que <code>null</code>.</p>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const t0 = performance.now();
+  const ms = () => Math.round(performance.now() - t0) + " ms";
+
+  // Describe cualquier valor lanzado sin suponer su forma.
+  function describir(e) {
+    if (e == null) return String(e);
+    const partes = [];
+    if (e.name) partes.push("nombre: " + e.name);
+    if (e.code) partes.push("código: " + e.code);
+    if (e.reason) partes.push("reason: " + e.reason);
+    if (e.message) partes.push("mensaje: " + e.message);
+    return partes.length ? partes.join("\n") : String(e);
+  }
+
+  function anotarError(origen, e) {
+    const previo = $("errores").textContent === "ninguno" ? "" : $("errores").textContent + "\n\n";
+    $("errores").textContent = previo + origen + " a los " + ms() + "\n" + describir(e);
+  }
+
+  // Errores fuera de los try/catch, por ejemplo dentro del propio runtime.
+  window.addEventListener("error", (ev) => anotarError("error", ev.error || ev.message));
+  window.addEventListener("unhandledrejection", (ev) => anotarError("promesa sin capturar", ev.reason));
+
+  $("cargada").textContent = new Date().toISOString();
+
+  let sample = null;
+
+  async function iniciar() {
+    let tieneUse = false;
+    try {
+      $("presente").textContent = typeof window.claude === "object" && window.claude ? "sí" : "no";
+      tieneUse = !!(window.claude && typeof window.claude.use === "function");
+    } catch (e) {
+      $("presente").textContent = "falló al leerlo";
+      anotarError("lectura de window.claude", e);
+      return;
+    }
+    if (!tieneUse) {
+      $("uso").textContent = "sin window.claude.use";
+      return;
+    }
+
+    // Muestra el tiempo de espera mientras use() no termina (puede pasar de un minuto).
+    const reloj = setInterval(() => { $("uso").textContent = "esperando… " + ms(); }, 1000);
+    let fase = "llamada a use()";
+    try {
+      const promesa = window.claude.use("sample");
+      fase = "espera de use()";
+      sample = await promesa;
+    } catch (e) {
+      clearInterval(reloj);
+      $("tardo").textContent = ms();
+      $("uso").textContent = "falló (" + fase + ")\n" + describir(e);
+      return;
+    }
+    clearInterval(reloj);
+    $("tardo").textContent = ms();
+
+    if (sample === null) {
+      $("uso").textContent = "null";
+      return;
+    }
+    if (typeof sample !== "function") {
+      $("uso").textContent = "valor inesperado: " + typeof sample;
+      return;
+    }
+    $("uso").textContent = "función";
+
+    try {
+      if (typeof sample.limits !== "function") {
+        $("limites").textContent = "sin limits()";
+      } else {
+        $("limites").textContent = JSON.stringify(await sample.limits());
+      }
+    } catch (e) {
+      $("limites").textContent = "falló\n" + describir(e);
+    }
+    $("probar").disabled = false;
+  }
+
+  $("probar").onclick = async () => {
+    $("probar").disabled = true;
+    $("resultado").textContent = "Pensando…";
+    const inicio = performance.now();
+    try {
+      const r = await sample("Responde solo con la palabra: listo", { modelTier: "quick", cache: false });
+      $("resultado").textContent =
+        "texto: " + r.text + "\nmodelTierApplied: " + r.modelTierApplied +
+        "\ntruncated: " + r.truncated + "\ntardó: " + Math.round(performance.now() - inicio) + " ms";
+    } catch (e) {
+      $("resultado").textContent = "falló\n" + describir(e) +
+        "\ntardó: " + Math.round(performance.now() - inicio) + " ms";
+    } finally {
+      $("probar").disabled = false;
+    }
+  };
+
+  iniciar().catch((e) => anotarError("iniciar", e));
+</script>
+</body>
+</html>

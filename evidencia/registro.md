@@ -30,6 +30,8 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | F-RT2 | Descripciones de herramientas y subagentes visibles en una sesión de Claude Code de la misma fecha, que nombran las herramientas de artifacts | 2026-12-16 |
 | F-REPO | Este repo, commit 8ed7d50 | 2026-12-16 |
 | F-LEAK | github.com/asgeirtj/system_prompts_leaks, commit 5bb4098 (2026-12-15). Solo se extrajeron diferencias de versión; no se copia texto | 2026-12-16 |
+| F-OBS1 | Documento de instrucciones observado, aportado por el autor (Markdown, unos 18 KB). No se publica ni se cita en fragmentos; su descripción sanitizada está en `docs/investigacion/documento-observado.md` | 2026-12-16 |
+| F-REF1 | github.com/aiwithremy/claude-skills-llm-council (README y SKILL.md, copia almacenada del lector web). Se usó solo su método de consejo; no es fuente sobre artifacts | 2026-12-16 |
 
 ## Afirmaciones
 
@@ -74,6 +76,11 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | E37 | La documentación de tipos de `sample` contempla páginas que vienen de fuera de la organización de quien mira (en ese caso solo responde un modelo publicado). Sugiere que existe al menos una vía de uso entre organizaciones; no dice cuál | F-RT1 | runtime-observado | Baja como conclusión; es una pista para EXP-1 |
 | E38 | La forma `sample({prompt})` del contrato 0.2 hoy se rechaza con `invalid_request`: el texto va como primer argumento | F-RT1 | runtime-observado | Media |
 | E39 | Firmas y comportamiento de `window.claude.complete` (texto entra, texto sale, sin memoria) y de `window.storage` (`get`, `set`, `delete`, `list`, marca de compartido, forma de lo que devuelve) | Skills de la v1 marcadas como borrador sin verificar (F-REPO) | sin fuente | Baja |
+| E40 | Herramientas del servidor MCP para exportar y reconstruir: `list_files` da ruta, tamaño, tipo y sha256 de cada archivo (un artifact de un solo archivo lista solo `index.html`, sin tamaño ni sha256); `read_file` con `paths` devuelve archivos enteros; `read_declaration` da contrato, capacidades y con quién está compartido, y no sirve para artifacts hechos desde un tipo; `db_rules_get` es solo para editores; `db_write_files` solo escribe en artifacts propios que no son públicos (256 KiB por documento, 50 archivos por llamada); `upload_asset` exige la capacidad `assets` declarada; `list_assets` y `read_asset` solo para el dueño, y nada si alguien de fuera de la organización escribió | F-RT1 (descripciones de herramientas) | runtime-observado | Media, solo para esa superficie |
+| E41 | `copy_file` copia archivos publicados desde otro artifact de varios archivos que la persona puede abrir, de su organización o de otra que la invitó; nunca `index.html`, nunca desde el artifact público de un desconocido, y marca para siempre el destino como escrito desde afuera si la copia viene de otra organización | F-RT1 (descripciones de herramientas) | runtime-observado | Media; sin probar (EXP-6c) |
+| E42 | `list_files` puede mostrar archivos que vienen de otro artifact por referencia y que siguen su "versión exportada"; `read_file` no los lee. La ayuda oficial no describe el mecanismo | F-RT1 (descripciones de herramientas) | runtime-observado | Baja como mecanismo de distribución |
+| E43 | La segunda parte de F-OBS1 coincide casi palabra por palabra con lo que devolvió `guide` (tema `pages`) del servidor MCP en la misma fecha. La primera parte es un resumen en castellano escrito por el autor | F-OBS1 comparado con F-RT1 | runtime-observado | Media sobre la coincidencia; no dice nada sobre otros modelos o fechas |
+| E44 | Las reglas de `db` van dentro de la declaración (`db:{rules:[...]}`) y `db_rules_get` las devuelve "como el artifact las declara". Los datos iniciales no se escriben desde el código al cargar: se escriben con la herramienta de escritura después de publicar. `data/users/<id>/` es privado incluso para el dueño | F-RT1 (`describe_capabilities` de `db` y descripciones de herramientas) | runtime-observado | Media, solo para esa superficie |
 
 ## Claude en artifacts compartidos: dos afirmaciones distintas
 
@@ -89,6 +96,7 @@ Que una página pueda usar Claude (E1) y que alguien de otra cuenta pueda usar e
 | Compartido dentro de la organización, por rol | Miembros | La ayuda no lo dice | E30 | Sin probar (EXP-1e) |
 | Legacy publicado desde un chat | Cualquiera con el link | Piden registrarse; cuentan en el límite de quien usa | E31 | Sin probar (EXP-1f) |
 | Legacy de Team o Enterprise con "Share & copy link" | Miembros de la organización | La ayuda no lo dice; gente de afuera no lo abre | E31 | Sin probar (EXP-1g) |
+| Reconstrucción independiente desde un paquete | Quien publica la copia en su propia cuenta, sin abrir el artifact original | Deberían funcionar, porque es dueño de su copia (E1); la ayuda no describe este caso | E1, E40 | Sin probar (EXP-6a, 6b) |
 
 Pistas que no cierran nada: E36 (la copia servida en el host propio da `null` en todo `use()`) y E37 (el contrato contempla páginas de otra organización).
 
@@ -101,6 +109,7 @@ Pistas que no cierran nada: E36 (la copia servida en el host propio da `null` en
 | EXP-3 | Contrato de la herramienta Artifact de Claude Code | Leer la descripción de la herramienta en una sesión actual | E14, E15 |
 | EXP-4 | Compatibilidad del nombre del archivo de skill entre superficies | F-OF2 y F-OF3 escriben `skill.md`; las skills de este repo y Claude Code usan `SKILL.md`. Subir a claude.ai un zip con `SKILL.md` y otro con `skill.md`, e instalar ambos en Claude Code. Anotar cuál acepta cada superficie | Formato de la v2 y guía de instalación pública |
 | EXP-5 | Mover datos de `window.storage` de un legacy a `db` | En un legacy de prueba con datos personales y compartidos, comprobar si la página todavía puede editarse para mostrar un botón Copiar, y si hay otra vía. Anotar qué se pudo recuperar | Paso de datos de `moa-legacy` |
+| EXP-6 | Reconstrucción en una cuenta externa | Procedimiento abajo. Tres casos, EXP-6a a EXP-6c | `moa-empaquetado`; reconstrucción independiente de la tabla de mecanismos |
 
 ### Procedimiento de EXP-1
 
@@ -140,6 +149,18 @@ Regla: ningún caso se marca como resultado sin haberlo corrido. Un caso que no 
 
 **Cierre.** Con los resultados, actualiza E19 y la columna "Probado en runtime" de la tabla de mecanismos. Si un caso contradice a la ayuda oficial, anota las dos cosas con su fecha; no corrijas la fila oficial.
 
+### Procedimiento de EXP-6
+
+Regla: la reconstrucción no se da por funcional hasta correr al menos EXP-6a en una cuenta que no sea la del autor. Un caso que no se pudo correr se anota como "no probado" con el motivo.
+
+| Caso | Qué se reconstruye | Quién | Qué anotar |
+|---|---|---|---|
+| EXP-6a | El paquete de la sonda de EXP-1 (`evidencia/experimentos/exp-6-paquete-sonda/`) | Cuenta B, en su propio chat, pegando el pedido de reconstrucción | Superficie y plan; herramientas que tuvo su Claude; qué le pidió confirmar; si los hashes coinciden; `read_declaration`; lo que muestra la sonda (`use`, `limits`, una llamada) |
+| EXP-6b | Una app con `db`, reglas y semillas no personales | Cuenta B | Lo mismo, más: reglas leídas con `db_rules_get`, semillas escritas después de publicar, ningún dato personal del autor en el paquete |
+| EXP-6c | Copia con `copy_file` desde un artifact de otra organización que invitó a la cuenta B | Cuenta B invitada | Qué archivos se copiaron, qué faltó (`index.html`), qué quedó marcado como escrito desde afuera |
+
+**Cierre.** Con los resultados, actualiza la fila de reconstrucción independiente en la tabla de mecanismos y el estado de `moa-empaquetado`.
+
 ## Cambios
 
 | Fecha | Cambio |
@@ -153,3 +174,4 @@ Regla: ningún caso se marca como resultado sin haberlo corrido. Un caso que no 
 | 2026-12-16 | E1 separada: la capacidad de usar Claude (E1) queda aparte del uso desde otra cuenta (E19, E27 a E31) |
 | 2026-12-16 | E13 ampliada; nuevas E27 a E38; tabla de mecanismos de compartir; EXP-1 dividido en ocho casos con sonda; EXP-4 pasa a compatibilidad entre superficies |
 | 2026-12-16 | E39 y EXP-5 para la skill `moa-legacy` |
+| 2026-12-16 | Fuentes F-OBS1 y F-REF1; nuevas E40 a E44; fila de reconstrucción independiente en la tabla de mecanismos; EXP-6 con tres casos. Los ocho casos de EXP-1 siguen sin cambios |

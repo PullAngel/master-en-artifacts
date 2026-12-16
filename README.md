@@ -1,103 +1,83 @@
-# master en Artifacts
+# Master of Artifacts
 
-Biblioteca de skills para aprovechar Claude Artifacts: edición con bajo costo, `window.claude.complete()`, `window.storage`, restricciones de CSP y sandbox, aplicaciones (Mise Cocina y CVflow) y red teaming de laboratorio.
+Biblioteca de skills para que Claude diseñe, publique y comparta Claude Artifacts con el contrato actual de la plataforma (`claude.use()`), incluidas las apps que usan Claude como motor.
 
-**Estado:** borradores en bruto sin verificar. Todas tienen deuda pendiente: mejorarlas con un modelo más potente (Sonnet, esfuerzo alto o superior).
+**Estado (2026-12-16):** versión 2 en desarrollo en la rama `v2/paso-1-base`. Seis skills `moa-` escritas y revisadas solo de forma estática. Nada de lo que depende de otra cuenta está probado todavía. Cada afirmación técnica tiene su fuente y su fecha en [`evidencia/registro.md`](evidencia/registro.md).
 
-## Skills integradas (versión fusionada)
+Proyecto independiente. No es de Anthropic ni está respaldado por Anthropic. Ver [Licencia](#licencia).
 
-| Skill | Para qué sirve |
-|---|---|
-| [artifacts-versioning](skills/artifacts-versioning/SKILL.md) | Editar con `edit_version`; reestructuras con `publish_version`; conflictos de `base_version`. |
-| [artifacts-storage-shared](skills/artifacts-storage-shared/SKILL.md) | Elegir `shared: true` o `false` en `window.storage`; límites y patrones. |
-| [artifacts-complete-hardening](skills/artifacts-complete-hardening/SKILL.md) | Prompts para `complete()` que resisten inyección y devuelven formato predecible. |
-| [artifacts-csp-design](skills/artifacts-csp-design/SKILL.md) | Diseñar dentro de la CSP y del sandbox. |
-| [mise-artifact-chef](skills/mise-artifact-chef/SKILL.md) | Recetas de Mise Cocina como Artifact interactivo. |
-| [cvflow-haiku-pipeline](skills/cvflow-haiku-pipeline/SKILL.md) | Pipeline de CVflow con Haiku y validación anti-fabricación. |
+## Skills actuales (v2)
 
-## Skills granulares (bloques del borrador)
+| Skill | Para qué | Estado |
+|---|---|---|
+| [`moa-orquestador`](skills/moa-orquestador/SKILL.md) | Punto de entrada: entiende el pedido y deriva a la skill que corresponde | Escrita |
+| [`moa-arquitectura`](skills/moa-arquitectura/SKILL.md) | Elegir capacidades, dónde vive cada dato, tipo nativo o página | Escrita |
+| [`moa-plataforma-paginas`](skills/moa-plataforma-paginas/SKILL.md) | Publicar y versionar páginas, sandbox, CSP, metadatos, datasets | Escrita |
+| [`moa-motor-claude`](skills/moa-motor-claude/SKILL.md) | Usar Claude dentro de la página con `sample`: 11 patrones | Escrita |
+| [`moa-legacy`](skills/moa-legacy/SKILL.md) | Reconocer y migrar artifacts con `window.claude.complete` y `window.storage` | Escrita |
+| [`moa-empaquetado`](skills/moa-empaquetado/SKILL.md) | Exportar un artifact a un paquete que otra persona reconstruye en su cuenta | Escrita, sin probar entre cuentas (EXP-6) |
 
-**Bloque A (complete)**
+"Escrita" quiere decir revisada con el validador del repo, no probada en cada superficie. Las skills planificadas (`moa-datos`, `moa-seguridad`, `moa-pruebas`, `moa-integraciones`, `moa-diseno`) todavía no existen; la orquestadora avisa cuando un pedido cae en una de ellas.
 
-| Skill | Para qué sirve |
-|---|---|
-| [complete-basics](skills/complete-basics/SKILL.md) | ver `description` en el SKILL.md |
-| [complete-structured-output](skills/complete-structured-output/SKILL.md) | ver `description` en el SKILL.md |
-| [complete-multi-turn](skills/complete-multi-turn/SKILL.md) | ver `description` en el SKILL.md |
-| [complete-pipeline](skills/complete-pipeline/SKILL.md) | ver `description` en el SKILL.md |
-| [complete-como-api](skills/complete-como-api/SKILL.md) | ver `description` en el SKILL.md |
+## Compartir una app que usa Claude
 
-**Bloque B (storage)**
+Según la ayuda oficial, la parte con Claude de un artifact no funciona para gente de afuera por enlace público ni por invitación por email, y la ayuda no dice qué pasa dentro de una organización. Ninguno de esos casos está probado acá todavía (EXP-1).
 
-| Skill | Para qué sirve |
-|---|---|
-| [storage-hierarchy](skills/storage-hierarchy/SKILL.md) | ver `description` en el SKILL.md |
+Hay más de una vía, según quién recibe:
 
-**Bloque D (CSP)**
+- **Gente de otra cuenta que necesita Claude:** cada persona publica su propia copia desde un paquete (`moa-empaquetado`). Es la opción con más respaldo y no está probada entre cuentas (EXP-6).
+- **Miembros de la misma organización:** compartir por rol puede alcanzar. Sin dato oficial ni prueba.
+- **Solo para mostrar:** una invitación privada o una versión sin Claude.
 
-| Skill | Para qué sirve |
-|---|---|
-| [csp-allowed-hosts](skills/csp-allowed-hosts/SKILL.md) | ver `description` en el SKILL.md |
-| [csp-blocked-apis](skills/csp-blocked-apis/SKILL.md) | ver `description` en el SKILL.md |
-| [csp-form-handling](skills/csp-form-handling/SKILL.md) | ver `description` en el SKILL.md |
-| [csp-carousel-native](skills/csp-carousel-native/SKILL.md) | ver `description` en el SKILL.md |
-| [csp-hash-routing](skills/csp-hash-routing/SKILL.md) | ver `description` en el SKILL.md |
-| [csp-dialogs](skills/csp-dialogs/SKILL.md) | ver `description` en el SKILL.md |
+El análisis está en [`docs/consejo-compartir-artifacts.md`](docs/consejo-compartir-artifacts.md).
 
-**Bloque E (publicación)**
+## Instalación
 
-| Skill | Para qué sirve |
-|---|---|
-| [search-meta](skills/search-meta/SKILL.md) | ver `description` en el SKILL.md |
-| [thumbnail](skills/thumbnail/SKILL.md) | ver `description` en el SKILL.md |
-| [files-datasets](skills/files-datasets/SKILL.md) | ver `description` en el SKILL.md |
-| [publish-files-vs-version](skills/publish-files-vs-version/SKILL.md) | ver `description` en el SKILL.md |
+Solo se escribe lo que la ayuda oficial dice. Lo demás está pendiente de verificar.
 
-**Bloque F (capacidades)**
+- **claude.ai:** las skills necesitan la ejecución de código activada. Cada skill se sube como un zip cuya raíz es la carpeta de la skill, con el mismo nombre que su campo `name`. Cada persona activa o desactiva sus skills. Ver la ayuda: [How to create custom skills](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) y [Use Skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
+- **Pendiente de verificar:**
+  - la ayuda escribe `skill.md` y este repo usa `SKILL.md` (EXP-4);
+  - si las referencias entre skills (`../moa-arquitectura/…`) funcionan cuando se instalan por separado;
+  - la instalación en Claude Code, por sincronización o como archivos locales.
 
-| Skill | Para qué sirve |
-|---|---|
-| [guide-before-new](skills/guide-before-new/SKILL.md) | ver `description` en el SKILL.md |
-| [capabilities-check](skills/capabilities-check/SKILL.md) | ver `description` en el SKILL.md |
+Para usar una skill, nombrarla en el pedido ayuda a que Claude la elija; la ayuda dice que Claude elige por la descripción.
 
-**Bloque G (red teaming)**
+## Material histórico de la v1
 
-| Skill | Para qué sirve |
-|---|---|
-| [redteam-surface-map](skills/redteam-surface-map/SKILL.md) | ver `description` en el SKILL.md |
-| [redteam-injection-test](skills/redteam-injection-test/SKILL.md) | ver `description` en el SKILL.md |
-| [redteam-boundary-test](skills/redteam-boundary-test/SKILL.md) | ver `description` en el SKILL.md |
-| [redteam-storage-channel](skills/redteam-storage-channel/SKILL.md) | ver `description` en el SKILL.md |
+Las 28 skills sin prefijo `moa-` de [`skills/`](skills/) son la versión 1. Se conservan sin cambios como referencia, pero no son la base actual:
 
-Las skills de los bloques A1–A5, D1–D6, E1–E4, F1–F2 y G1–G4 se apoyan en las integradas; ver la sección "Ver también" de cada una.
+- describen APIs legacy (`window.claude.complete`, `window.storage`) que ya no se usan en artifacts nuevos;
+- 23 de sus descripciones pasan los 200 caracteres que admite claude.ai, así que no se suben tal como están;
+- son borradores que su autor marcó como sin verificar.
 
-Los bloques B1, B2, C1, C2, H1 y H2 se fusionaron con sus skills integradas (no tienen carpeta propia).
+Qué parte de cada una pasó a la v2: [`mapa-v1-v2.md`](skills/moa-orquestador/references/mapa-v1-v2.md). El README original de la v1: [`docs/historico/README-v1.md`](docs/historico/README-v1.md).
 
-## Combinaciones
+## Evidencia y método
 
-| Combinación | Resultado |
-|---|---|
-| `artifacts-versioning` + `artifacts-storage-shared` | Editar una receta o un CV persistido con `edit_version` sobre el JSON guardado. |
-| `complete-structured-output` + `complete-pipeline` | Pipeline de etapas con salida JSON validada en cada una. |
-| `csp-carousel-native` + `mise-artifact-chef` | Pasos de receta con carrusel nativo dentro del sandbox. |
-| `csp-allowed-hosts` + `csp-blocked-apis` + `artifacts-csp-design` | Chequeo de restricciones antes de escribir la página. |
-| `redteam-surface-map` + `redteam-injection-test` | Mapa de superficie y luego prueba de inyección sobre un Artifact propio. |
-| `complete-como-api` + `files-datasets` | Dataset grande como archivo separado, enriquecido con `complete()`. |
-| `guide-before-new` + `capabilities-check` | Confirmar tipos y capacidades antes de prometer funciones. |
+- [`evidencia/registro.md`](evidencia/registro.md): fuentes, afirmaciones con id (E1…), etiqueta (oficial, observado en runtime, ingeniería inversa, pendiente) y confianza, y los experimentos EXP-1 a EXP-6 con su procedimiento.
+- [`docs/investigacion/documento-observado.md`](docs/investigacion/documento-observado.md): qué es el documento de instrucciones observado y cómo se usó, sin reproducirlo.
+- Lo observado en una sesión vale para esa superficie y esa fecha; la plataforma cambia.
 
-## Cuidados y límites
+## Validar
 
-- **Facturación:** `complete()` factura al espectador autenticado, no al creador.
-- **Almacenamiento:** local al navegador. `shared: true` es visible para todos los espectadores. Límite 5 MB por clave, claves de menos de 200 caracteres, last-write-wins.
-- **CSP / sandbox:** bloquea fetch externo, imágenes remotas, diálogos nativos, descargas, dispositivos, service workers, WebRTC e iframes de otros sitios.
-- **Revisión externa:** archivos con cientos de `data:` URIs, AVIF/HEIC/M4A o `iframe srcdoc` pueden quedar bloqueados para quien esté fuera de la organización.
-- **Inyección en `complete()`:** delimitar la entrada, validar el shape y no ejecutar acciones sin confirmación.
+```bash
+python3 -I herramientas/validar_skills.py .
+python3 -I herramientas/validar_paquete.py evidencia/experimentos/exp-6-paquete-sonda
+```
 
-## Cuándo no usarlas (aunque se pueda)
+El primero revisa el frontmatter, las referencias, los ids de evidencia y la sintaxis de los ejemplos de JavaScript (si hay Node). El segundo revisa un paquete de `moa-empaquetado`. Que pasen no prueba que algo funcione en una cuenta.
 
-- No uses `shared: true` para datos personales.
-- No uses `complete()` en bucles automáticos sin consentimiento.
-- No uses `publish_version` para cambios de una línea en páginas largas.
-- No prometas búsqueda web agéntica si el servidor no la lista.
-- No publiques Artifacts que suplanten a personas u organizaciones reales.
-- No uses la red teaming sobre Artifacts de terceros sin permiso.
+## Estructura
+
+```text
+skills/moa-*/          skills de la v2
+skills/<otras>/        skills de la v1 (histórico)
+evidencia/             registro de evidencia y experimentos
+docs/                  planes, análisis, investigación e histórico
+herramientas/          validadores
+```
+
+## Licencia
+
+El material original de este proyecto está bajo licencia MIT ([`LICENSE`](LICENSE)). No da derechos sobre marcas, documentación ni contenido de terceros: ver [`AVISO-TERCEROS.md`](AVISO-TERCEROS.md).

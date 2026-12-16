@@ -77,7 +77,7 @@ Todo lo anterior sale del contrato que describe el servidor. Esto es lo único q
 | `use("db")`, escribir, leer y releer tras recargar, con regla `owner`/`owner` | Funcionó en dos cuentas; el servidor muestra el documento escrito | E49, E51, E53 |
 | `db`: borrar un documento y actualizar uno existente desde la página | Funcionó en una cuenta; el servidor muestra el borrado y la versión nueva | E56, E59 |
 | `use("sample")` y `sample.limits()` | Respondieron en dos cuentas. En una devolvió `maxPromptBytes` 262144 y los niveles `default`, `complex`, `quick` e `inherit` | E49, E51, E52, E56 |
-| Una llamada a `sample` con `modelTier: "quick"` | En una cuenta Free respondió en 749 ms con el nivel pedido; en una de pago rechazó con `rate_limited` y `reason: "usage_limit"`, dos veces | E51, E49, E57 |
+| Una llamada a `sample` con `modelTier: "quick"` | En una cuenta Free respondió dos veces con el nivel pedido, en 749 y 1129 ms, con dos páginas distintas; en una de pago rechazó con `rate_limited` y `reason: "usage_limit"`, dos veces | E51, E61, E49, E57 |
 | Cancelar con `signal` | La llamada rechazó con `cancelled` en una cuenta, probablemente antes de que el servidor respondiera. Que el servidor deje de escribir, sin probar | E45, E58 |
 | `user`, `assets`, `mcp`, `room` y el resto | Sin probar | — |
 

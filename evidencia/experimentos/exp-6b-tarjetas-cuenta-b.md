@@ -1,6 +1,6 @@
 # EXP-6b · Tarjetas de repaso en la cuenta B
 
-Preparado el 2026-12-16. Estado: sin correr.
+Preparado el 2026-12-16. Estado: corrido en parte el mismo día; resultados y lo que falta en `exp-6b-resultados.md`.
 
 Reconstruye en la cuenta B (Free) la app de EXP-7 desde su paquete, sin abrir el artifact de la cuenta A, y la usa de punta a punta. Son observaciones de un experimento propio, en una cuenta y una fecha. No son afirmaciones de Anthropic.
 

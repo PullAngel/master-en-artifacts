@@ -16,6 +16,8 @@ Lecturas que Claude hace sin abrir la página. Son pruebas reales en claude.ai, 
 
 ## Cuidado
 
+- Estas lecturas son las del servidor MCP de artifacts. En un chat normal de claude.ai, la herramienta de artifacts puede no tener una acción para leer la declaración o las reglas, y aceptar archivos solo desde su propia carpeta de salida (E60). Ahí: compara el hash del archivo publicado, anota la declaración y las reglas como "no leídas" sin inventar el resultado, y prueba las capacidades desde la página.
+
 - Declarar crea una versión nueva (E48). Usa esa versión para cualquier edición siguiente.
 - Lee estructura y marcas, no contenido de personas. Si la persona escribió texto propio, comprueba que el documento existe y su forma, sin copiar el texto.
 - `db_write` solo escribe en artifacts propios que no son públicos (E40).

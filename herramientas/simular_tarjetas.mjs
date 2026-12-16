@@ -199,8 +199,9 @@ await escenario("3. Flujo completo: semilla, generar, guardar, repasar", async (
   comprobar("descarta la cita inventada y acepta 4", p.$("estadoGen").textContent.startsWith("4 tarjetas listas, 1 descartadas (la cita no está en el texto)"), p.$("estadoGen").textContent);
   comprobar("el marcado llega como texto", p.$("propuestas").textContent.includes("<img src=x onerror=alert(1)>"));
   await p.clic("guardar");
-  const sets = d.llamadas.filter(([t]) => t === "set");
-  comprobar("una sola escritura al guardar", sets.length === 1);
+  const sets = d.llamadas.filter(([t, r]) => t === "set" && !r.startsWith("mazos/_"));
+  comprobar("una sola escritura de mazo al guardar", sets.length === 1);
+  comprobar("el registro se guarda aparte, en mazos/_registro", d.almacen.get("mazos/_registro")?.filas.some((f) => f[0] === "guardar mazo" && f[1] === "aprobado"));
   const [, ruta, cuerpo] = sets[0];
   comprobar("guarda bajo mazos/ con el formato", /^mazos\/m[0-9a-f]{12}$/.test(ruta) && cuerpo.formato === "moa-tarjetas/1" && cuerpo.tarjetas.length === 4 && cuerpo.titulo === "Ohm", ruta);
   comprobar("la lista muestra el mazo nuevo", p.$("lista").children.length === 2);
@@ -286,10 +287,17 @@ await escenario("9. Autoprueba", async () => {
   comprobar("la autoprueba no llama a Claude", s.llamadas.length === 0);
   await p.clic("probarClaude");
   comprobar("Probar Claude: una llamada quick validada", reg().includes("| llamada a Claude (quick) | aprobado | texto recibido, modelTierApplied quick, truncated false") && reg().includes("tarjetas válidas 1"), reg());
+  comprobar("Probar Claude pide sin caché", s.llamadas[0].opciones.cache === false);
+  comprobar("Probar Detener se habilita después de una respuesta", !p.$("probarDetener").disabled);
   const pend = p.$("probarDetener").onclick();
-  await p.avanzar(300);
+  await p.avanzar(2000);
+  comprobar("a los 2000 ms la llamada larga sigue en curso", !p.$("detener").disabled && !reg().includes("Detener: llamada en curso"));
+  await p.avanzar(500);
   await pend;
-  comprobar("Probar Detener: rechaza con cancelled", reg().includes("| Detener | aprobado | código: cancelled"), reg());
+  comprobar("Detener: en curso al cortar, a los 2500 ms", reg().includes("| Detener: llamada en curso al cortar | aprobado | seguía sin respuesta a los 2500 ms"), reg());
+  comprobar("Detener: corte en la página aprobado", reg().includes("| Detener: corte en la página | aprobado | rechazó con cancelled"), reg());
+  comprobar("Detener: corte en el servidor no observable", reg().includes("| Detener: corte en el servidor | no observable |"), reg());
+  comprobar("la llamada larga va sin caché y sin nivel", s.llamadas[1].opciones.cache === false && !("modelTier" in s.llamadas[1].opciones));
   comprobar("dos llamadas en total", s.llamadas.length === 2);
   comprobar("el registro empieza con su encabezado", reg().startsWith("# EXP-7 · Tarjetas de repaso"));
 });
@@ -302,10 +310,43 @@ await escenario("11. Detener sin una llamada que haya respondido", async () => {
   await p.clic("probarClaude");
   const reg = () => p.$("registro").value;
   comprobar("Probar Claude queda parcial con rate_limited", reg().includes("| llamada a Claude (quick) | parcial | código: rate_limited"), reg());
-  const pend = p.$("probarDetener").onclick();
-  await p.avanzar(300);
-  await pend;
-  comprobar("Detener queda parcial, no aprobado", reg().includes("| Detener | parcial | código: cancelled") && reg().includes("no se sabe si Claude había empezado"), reg());
+  comprobar("Probar Detener sigue apagado", p.$("probarDetener").disabled);
+  await p.$("probarDetener").onclick();
+  comprobar("si igual se llama, no corre y lo anota", reg().includes("| Detener: validez | sin correr | ninguna llamada respondió"), reg());
+  comprobar("no gasta otra llamada", s.llamadas.length === 1);
+});
+
+await escenario("12. Detener cuando la llamada termina antes del corte", async () => {
+  const s = crearSample((tipo, entrada, op) => (op.modelTier === "quick" ? { text: "[]", truncated: false, modelTierApplied: "quick" } : { text: "corta", truncated: false }));
+  const p = crearPagina({ claude: claudeCon({ db: crearDb(), sample: s }) });
+  await p.listo();
+  await p.clic("probarClaude");
+  await p.clic("probarDetener");
+  const reg = p.$("registro").value;
+  comprobar("queda parcial: no hubo nada que cortar", reg.includes("| Detener: llamada en curso al cortar | parcial | la llamada terminó") && !reg.includes("corte en la página"), reg);
+});
+
+await escenario("13. Persistencia tras recargar, con el registro guardado", async () => {
+  const d = crearDb({ docs: { "mazos/ejemplo": semilla } });
+  const s = crearSample(TARJETAS);
+  const p1 = crearPagina({ claude: claudeCon({ db: d, sample: s }) });
+  await p1.listo();
+  p1.$("fuente").value = FUENTE;
+  await p1.clic("generar");
+  await p1.clic("guardar");
+  await p1.clic("correrPrueba");
+  comprobar("en la misma carga, la persistencia queda pendiente", p1.$("registro").value.includes("| persistencia tras recargar | pendiente |"), p1.$("registro").value);
+  comprobar("Generar se anota", p1.$("registro").value.includes("| generar mazo (sample.json) | aprobado |"));
+  const escriturasAntes = d.llamadas.filter(([t]) => ["set", "update", "delete"].includes(t)).length;
+  const p2 = crearPagina({ claude: claudeCon({ db: d, sample: s }) });
+  await p2.listo();
+  comprobar("recargar no escribe nada", d.llamadas.filter(([t]) => ["set", "update", "delete"].includes(t)).length === escriturasAntes);
+  comprobar("recupera las filas de la carga 1", p2.$("registro").value.includes("| guardar mazo | aprobado |") && p2.$("registro").value.includes("- Carga actual de la página: 2"), p2.$("registro").value);
+  comprobar("la lista no muestra los documentos internos", p2.$("lista").children.length === 2, p2.$("lista").textContent);
+  await p2.clic("correrPrueba");
+  comprobar("persistencia aprobada en la carga 2", /\| persistencia tras recargar \| aprobado \| mazo m[0-9a-f]{12} guardado en la carga 1: presente en la carga 2, fromCache false \| 2 \|/.test(p2.$("registro").value), p2.$("registro").value);
+  await p2.clic("registroNuevo");
+  comprobar("Empezar registro nuevo borra el registro guardado", !d.almacen.has("mazos/_registro") && !p2.$("registro").value.includes("guardar mazo"));
 });
 
 await escenario("10. Validador directo", async () => {

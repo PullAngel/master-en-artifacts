@@ -73,6 +73,8 @@ La página marcó Detener como aprobado. Esa corrección quedó en la versión 0
 - El artifact privado sigue en la 0.1.0. Esa versión, la que se corrió, queda copiada tal cual en `exp-7-tarjetas/historial/0.1.0/index.html` (sha256 `e914619c3edf1a884581b4e79679645709a1b08525a15f0bafad83aa3d29c311`). No se volvió a crear ni a actualizar, porque la cuenta no tiene uso para volver a probar.
 - Acciones humanas en esta etapa: abrir la página, tres botones (Correr autoprueba, Probar Claude, Probar Detener), marcar una tarjeta y copiar el registro.
 
+- Versión 0.2.0, también solo en el repo, preparada para EXP-6b: Detener corta una llamada larga cuando otra ya respondió en la carga, el registro se guarda en `mazos/_registro` y sigue tras recargar, y la autoprueba anota la persistencia. La 0.1.1 nunca se publicó; queda en `exp-7-tarjetas/historial/0.1.1/`.
+
 ## Qué falta
 
 1. Repetir Probar Claude y Probar Detener en la cuenta A cuando vuelva a tener uso, con la 0.1.1 publicada como versión nueva del mismo artifact privado.

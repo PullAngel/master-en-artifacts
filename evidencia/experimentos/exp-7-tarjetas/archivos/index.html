@@ -60,10 +60,11 @@
 
 <section>
   <h2>Autoprueba</h2>
-  <p class="nota">Comprueba el validador, el guardado y la parte de Claude, y arma un registro para copiar. "Correr autoprueba" no llama a Claude. "Probar Claude" hace una llamada corta y "Probar Detener" empieza una y la corta enseguida; las dos cuentan en tu plan.</p>
+  <p class="nota">Comprueba el validador, el guardado y la parte de Claude, y arma un registro para copiar. "Correr autoprueba" no llama a Claude. "Probar Claude" hace una llamada corta. "Probar Detener" se habilita cuando una llamada ya respondió en esta carga: empieza una llamada larga y la corta mientras sigue en curso. Las dos últimas cuentan en tu plan. Generar, guardar y marcar tarjetas también se anotan. El registro se guarda en este artifact y sigue después de recargar.</p>
   <button id="correrPrueba">Correr autoprueba</button>
   <button id="probarClaude" disabled>Probar Claude</button>
   <button id="probarDetener" disabled>Probar Detener</button>
+  <button id="registroNuevo">Empezar registro nuevo</button>
   <table><tbody id="resultados"></tbody></table>
   <textarea id="registro" class="mono" rows="10" readonly></textarea>
   <button id="copiar">Copiar registro</button>
@@ -72,10 +73,13 @@
 
 <script>
 "use strict";
-const VERSION = "0.1.1";
+const VERSION = "0.2.0";
 const FORMATO = "moa-tarjetas/1";
 const COLECCION = "mazos";
 const DOC_PRUEBA = "mazos/_autoprueba";
+const DOC_REGISTRO = "mazos/_registro";
+const FORMATO_REGISTRO = "moa-tarjetas-registro/1";
+const PEDIDO_LARGO = "Escribe ochenta líneas numeradas, una frase completa por línea, sobre cómo se instala y se prueba un cableado de red estructurado. No te detengas antes de la línea ochenta.";
 const MAX_FUENTE = 20000;
 const MAX_TARJETAS = 6;
 const $ = (id) => document.getElementById(id);
@@ -85,6 +89,7 @@ const ms = () => Math.round(performance.now() - t0) + " ms";
 let db = null, sample = null, dbListo = false, sampleListo = false;
 let ctrl = null, propuestas = [], mazos = [], mazoAbierto = null, indice = 0;
 const pruebas = new Map();
+let carga = 1, msRespondio = null, ultimoGuardado = null, escritura = Promise.resolve(), registroEnDb = "todavía no";
 
 // ---------- funciones puras ----------
 function normal(s) {
@@ -162,7 +167,7 @@ function actualizarBotones() {
   $("detener").disabled = !corriendo;
   $("guardar").disabled = !db || corriendo || propuestas.length === 0;
   $("probarClaude").disabled = !sample || corriendo;
-  $("probarDetener").disabled = !sample || corriendo;
+  $("probarDetener").disabled = !sample || corriendo || msRespondio === null;
 }
 
 function mostrarPropuestas() {
@@ -183,12 +188,16 @@ async function generar() {
   try {
     const valor = await sample.json(armarPedido(fuente), { signal: ctrl.signal });
     const r = validarTarjetas(valor, fuente);
-    if (r.error) { $("estadoGen").textContent = "Claude no devolvió tarjetas que se puedan usar (" + r.error + "). Puedes probar otra vez."; return; }
+    const msGen = Math.round(performance.now() - inicio);
+    if (msRespondio === null) msRespondio = msGen;
+    if (r.error) { anotar("generar mazo (sample.json)", "parcial", "Claude respondió en " + msGen + " ms, pero sin tarjetas usables: " + r.error); $("estadoGen").textContent = "Claude no devolvió tarjetas que se puedan usar (" + r.error + "). Puedes probar otra vez."; return; }
+    anotar("generar mazo (sample.json)", "aprobado", "respondió en " + msGen + " ms, texto de " + fuente.length + " caracteres, tarjetas válidas " + r.validas.length + ", descartadas " + r.descartadas.length);
     propuestas = r.validas;
     mostrarPropuestas();
     const seg = Math.round((performance.now() - inicio) / 100) / 10;
     $("estadoGen").textContent = propuestas.length + " tarjetas listas" + (r.descartadas.length ? ", " + r.descartadas.length + " descartadas (" + Array.from(new Set(r.descartadas)).join(", ") + ")" : "") + ", en " + seg + " s." + (db ? "" : " No se pueden guardar en esta vista.");
   } catch (e) {
+    anotar("generar mazo (sample.json)", e && e.code === "cancelled" ? "detenido" : e && e.code === "rate_limited" ? "parcial" : "fallido", "código: " + describir(e) + ", " + Math.round(performance.now() - inicio) + " ms");
     if (e && e.code === "cancelled") { $("estadoGen").textContent = "Detenido."; }
     else if (e && e.code === "invalid_json") { $("estadoGen").textContent = "La respuesta no trajo un JSON válido. Puedes probar otra vez."; }
     else if (e && e.code === "rate_limited") { $("estadoGen").textContent = "Llegaste al límite de uso de Claude por ahora. Prueba más tarde."; }
@@ -207,10 +216,14 @@ async function guardar() {
   $("guardar").disabled = true;
   $("estadoGuardar").textContent = "Guardando…";
   try {
-    await db.collection(COLECCION).doc(idNuevo()).set(doc);
+    const id = idNuevo();
+    await db.collection(COLECCION).doc(id).set(doc);
+    ultimoGuardado = { id, carga, tarjetas: doc.tarjetas.length };
+    anotar("guardar mazo", "aprobado", "id " + id + ", " + doc.tarjetas.length + " tarjetas, en la carga " + carga);
     $("estadoGuardar").textContent = "Guardado.";
     propuestas = []; mostrarPropuestas();
   } catch (e) {
+    anotar("guardar mazo", "fallido", "código: " + describir(e));
     $("estadoGuardar").textContent = e && e.code === "quota_exceeded" ? "No hay más lugar en este artifact: borra mazos viejos." : "No se pudo guardar: " + describir(e) + ".";
   } finally {
     actualizarBotones();
@@ -218,7 +231,7 @@ async function guardar() {
 }
 
 function mostrarMazos(snap) {
-  mazos = snap.docs.filter((d) => d.id !== "_autoprueba" && d.exists).map((d) => ({ ...d.data(), id: d.id }));
+  mazos = snap.docs.filter((d) => !d.id.startsWith("_") && d.exists).map((d) => ({ ...d.data(), id: d.id }));
   const ul = $("lista");
   vaciar(ul);
   for (const m of mazos) {
@@ -276,29 +289,65 @@ async function marcar(sabia) {
   indice++;
   if (db && despues.join(",") !== antes.join(",")) {
     mazoAbierto = { ...mazoAbierto, sabidas: despues };
-    try { await db.collection(COLECCION).doc(mazoAbierto.id).update({ sabidas: despues }); }
-    catch (e) { $("progreso").textContent = "No se pudo guardar el progreso: " + describir(e) + "."; return; }
+    try { await db.collection(COLECCION).doc(mazoAbierto.id).update({ sabidas: despues }); anotar("actualizar progreso (update)", "aprobado", "mazo " + mazoAbierto.id + ", sabidas [" + despues.join(",") + "]"); }
+    catch (e) { anotar("actualizar progreso (update)", "fallido", "mazo " + mazoAbierto.id + ", código: " + describir(e)); $("progreso").textContent = "No se pudo guardar el progreso: " + describir(e) + "."; return; }
   }
   pintarTarjeta();
 }
 
 // ---------- autoprueba ----------
-function anotar(nombre, resultado, detalle) {
-  pruebas.set(nombre, { resultado, detalle: String(detalle) });
+function pintarRegistro() {
   const tb = $("resultados");
   vaciar(tb);
   for (const [n, p] of pruebas) {
     const tr = document.createElement("tr");
-    for (const v of [n, p.resultado, p.detalle]) { const td = document.createElement("td"); td.textContent = v; tr.append(td); }
+    for (const v of [n, p.resultado, p.detalle, "carga " + p.carga]) { const td = document.createElement("td"); td.textContent = v; tr.append(td); }
     tb.append(tr);
   }
   $("registro").value = armarRegistro();
 }
 
+function anotar(nombre, resultado, detalle) {
+  pruebas.delete(nombre);
+  pruebas.set(nombre, { resultado, detalle: String(detalle), carga, hora: new Date().toISOString() });
+  pintarRegistro();
+  guardarRegistro();
+}
+
+// El registro se guarda en db para que siga después de recargar. Nunca se escribe al cargar.
+function guardarRegistro() {
+  if (!db) { registroEnDb = "no: sin db"; return; }
+  const cuerpo = { formato: FORMATO_REGISTRO, version: VERSION, cargas: carga, ultimoGuardado, filas: Array.from(pruebas, ([n, p]) => [n, p.resultado, p.detalle, p.carga, p.hora]) };
+  escritura = escritura.then(() => db.doc(DOC_REGISTRO).set(cuerpo))
+    .then(() => { registroEnDb = "sí"; }, (e) => { registroEnDb = "no: " + describir(e); })
+    .then(() => { $("registro").value = armarRegistro(); });
+}
+
+async function recuperarRegistro() {
+  try {
+    const s = await db.doc(DOC_REGISTRO).get();
+    const r = s.exists ? s.data() : null;
+    if (!r || r.formato !== FORMATO_REGISTRO || !Array.isArray(r.filas)) return;
+    carga = (Number(r.cargas) || 0) + 1;
+    ultimoGuardado = r.ultimoGuardado && typeof r.ultimoGuardado.id === "string" ? r.ultimoGuardado : null;
+    for (const f of r.filas) if (Array.isArray(f) && f.length >= 4) pruebas.set(String(f[0]), { resultado: String(f[1]), detalle: String(f[2]), carga: Number(f[3]) || 0, hora: String(f[4] || "") });
+    registroEnDb = "sí, recuperado de la carga " + (carga - 1);
+    pintarRegistro();
+  } catch (e) { registroEnDb = "no se pudo leer: " + describir(e); }
+}
+
+async function registroNuevo() {
+  pruebas.clear(); carga = 1; ultimoGuardado = null;
+  pintarRegistro();
+  if (db) { try { await (escritura = escritura.then(() => db.doc(DOC_REGISTRO).delete())); registroEnDb = "todavía no"; } catch (e) { registroEnDb = "no se pudo borrar: " + describir(e); } }
+  $("registro").value = armarRegistro();
+}
+
 function armarRegistro() {
-  const filas = Array.from(pruebas, ([n, p]) => "| " + n + " | " + p.resultado + " | " + p.detalle.replace(/\|/g, "/").replace(/\n/g, " ") + " |");
-  return ["# EXP-7 · Tarjetas de repaso", "", "- Versión: " + VERSION, "- Formato de datos: " + FORMATO, "- window.claude presente: " + (typeof window.claude === "object" && window.claude !== null ? "sí" : "no"), "",
-    "## Comprobaciones", "", "| Comprobación | Resultado | Detalle |", "|---|---|---|", ...filas, "",
+  const filas = Array.from(pruebas, ([n, p]) => "| " + n + " | " + p.resultado + " | " + p.detalle.replace(/\|/g, "/").replace(/\n/g, " ") + " | " + p.carga + " |");
+  return ["# EXP-7 · Tarjetas de repaso", "", "- Versión: " + VERSION, "- Formato de datos: " + FORMATO, "- window.claude presente: " + (typeof window.claude === "object" && window.claude !== null ? "sí" : "no"),
+    "- Carga actual de la página: " + carga, "- Registro guardado en db: " + registroEnDb, "",
+    "## Comprobaciones", "", "| Comprobación | Resultado | Detalle | Carga |", "|---|---|---|---|", ...filas, "",
     "Generado por la página. Tipo de prueba: real en claude.ai si se corrió en un artifact publicado; simulación si se corrió fuera."].join("\n");
 }
 
@@ -325,8 +374,14 @@ async function correrPrueba() {
     } catch (e) { anotar("db: escribir, leer y borrar", "fallido", describir(e)); }
     try {
       const s = await db.collection(COLECCION).get();
-      const ids = s.docs.map((d) => d.id).filter((i) => i !== "_autoprueba");
-      anotar("db: mazos guardados", "aprobado", ids.length + " mazos, ejemplo " + (ids.includes("ejemplo") ? "presente" : "ausente") + ", fromCache " + !!(s.metadata && s.metadata.fromCache));
+      const ids = s.docs.filter((d) => d.exists).map((d) => d.id).filter((i) => !i.startsWith("_"));
+      const cache = !!(s.metadata && s.metadata.fromCache);
+      const otros = ids.filter((i) => i !== "ejemplo");
+      anotar("db: mazos guardados", "aprobado", ids.length + " mazos, ejemplo " + (ids.includes("ejemplo") ? "presente" : "ausente") + (otros.length ? ", otros: " + otros.join(" ") : "") + ", fromCache " + cache);
+      if (!ultimoGuardado) anotar("persistencia tras recargar", "sin probar", "todavía no se guardó un mazo con esta página");
+      else if (ultimoGuardado.carga === carga) anotar("persistencia tras recargar", "pendiente", "el mazo " + ultimoGuardado.id + " se guardó en esta carga: recargá la página y volvé a correr la autoprueba");
+      else anotar("persistencia tras recargar", ids.includes(ultimoGuardado.id) && !cache ? "aprobado" : ids.includes(ultimoGuardado.id) ? "parcial" : "fallido",
+        "mazo " + ultimoGuardado.id + " guardado en la carga " + ultimoGuardado.carga + ": " + (ids.includes(ultimoGuardado.id) ? "presente" : "ausente") + " en la carga " + carga + ", fromCache " + cache);
     } catch (e) { anotar("db: mazos guardados", "fallido", describir(e)); }
   }
   $("correrPrueba").disabled = false;
@@ -337,7 +392,8 @@ async function probarClaude() {
   ctrl = new AbortController(); actualizarBotones();
   const inicio = performance.now();
   try {
-    const res = await sample(armarPedido(fuente), { modelTier: "quick", signal: ctrl.signal });
+    const res = await sample(armarPedido(fuente), { modelTier: "quick", signal: ctrl.signal, cache: false });
+    if (msRespondio === null) msRespondio = Math.round(performance.now() - inicio);
     let valor = null;
     try { const m = String(res.text).match(/\[[\s\S]*\]/); valor = m ? JSON.parse(m[0]) : null; } catch (e) { valor = null; }
     const r = validarTarjetas(valor, fuente);
@@ -347,20 +403,32 @@ async function probarClaude() {
   } finally { ctrl = null; actualizarBotones(); }
 }
 
+// Detener vale solo si (1) otra llamada ya respondió en esta carga y (2) esta sigue sin respuesta cuando se corta.
+// La página ve el corte local (la promesa rechaza con cancelled). Si el servidor dejó de generar no lo puede ver.
 async function probarDetener() {
+  if (msRespondio === null) { anotar("Detener: validez", "sin correr", "ninguna llamada respondió todavía en esta carga; no se gastó uso"); return; }
+  const corte = Math.min(15000, Math.max(2500, msRespondio + 1000));
   ctrl = new AbortController(); actualizarBotones();
-  const inicio = performance.now();
   const propio = ctrl;
-  setTimeout(() => propio.abort(), 300);
+  const inicio = performance.now();
+  let pendiente = true, tCorte = null;
+  const timer = setTimeout(() => { if (pendiente) { tCorte = performance.now(); propio.abort(); } }, corte);
   try {
-    await sample("Escribe una lista larga de veinte frases sobre circuitos eléctricos.", { signal: propio.signal, cache: false });
-    anotar("Detener", "parcial", "la llamada terminó antes de cortarla, " + Math.round(performance.now() - inicio) + " ms");
+    await sample(PEDIDO_LARGO, { signal: propio.signal, cache: false });
+    pendiente = false; clearTimeout(timer);
+    anotar("Detener: llamada en curso al cortar", "parcial", "la llamada terminó a los " + Math.round(performance.now() - inicio) + " ms, antes del corte previsto a los " + corte + " ms: no hubo nada que cortar");
   } catch (e) {
-    // Si ninguna llamada respondió en esta corrida, cancelled solo prueba el corte en la página (EXP-7, E58).
-    const respondio = pruebas.get("llamada a Claude (quick)")?.resultado === "aprobado";
-    const ms = Math.round(performance.now() - inicio);
-    if (e && e.code === "cancelled") anotar("Detener", respondio ? "aprobado" : "parcial", "código: cancelled, " + ms + " ms" + (respondio ? "" : "; ninguna llamada respondió en esta corrida, así que no se sabe si Claude había empezado"));
-    else anotar("Detener", "fallido", "código: " + describir(e) + ", " + ms + " ms");
+    pendiente = false; clearTimeout(timer);
+    const fin = performance.now();
+    if (e && e.code === "cancelled" && tCorte !== null) {
+      anotar("Detener: llamada en curso al cortar", "aprobado", "seguía sin respuesta a los " + Math.round(tCorte - inicio) + " ms; otra llamada de esta carga había respondido en " + msRespondio + " ms");
+      anotar("Detener: corte en la página", "aprobado", "rechazó con cancelled " + Math.round(fin - tCorte) + " ms después de abort()");
+      anotar("Detener: corte en el servidor", "no observable", "la página no puede ver si el servidor dejó de generar ni si la llamada se cobró");
+    } else if (e && e.code === "cancelled") {
+      anotar("Detener: llamada en curso al cortar", "fallido", "rechazó con cancelled a los " + Math.round(fin - inicio) + " ms sin que la página la cortara");
+    } else {
+      anotar("Detener: llamada en curso al cortar", e && e.code === "rate_limited" ? "parcial" : "fallido", "código: " + describir(e) + ", " + Math.round(fin - inicio) + " ms, antes del corte");
+    }
   } finally { ctrl = null; actualizarBotones(); }
 }
 
@@ -382,6 +450,7 @@ $("correrPrueba").onclick = correrPrueba;
 $("probarClaude").onclick = probarClaude;
 $("probarDetener").onclick = probarDetener;
 $("copiar").onclick = copiar;
+$("registroNuevo").onclick = registroNuevo;
 
 function resumen() {
   if (!dbListo || !sampleListo) return;
@@ -390,6 +459,7 @@ function resumen() {
 
 if (typeof window.claude === "object" && window.claude !== null && typeof window.claude.use === "function") {
   window.claude.use("db").then((d) => { db = d && typeof d.collection === "function" ? d : null; }, () => { db = null; })
+    .then(() => (db ? recuperarRegistro() : null))
     .then(() => { dbListo = true; if (db) escucharMazos(); else $("estadoMazos").textContent = "Los mazos guardados no están disponibles en esta vista."; actualizarBotones(); resumen(); });
   window.claude.use("sample").then((s) => { sample = typeof s === "function" ? s : null; }, () => { sample = null; })
     .then(() => { sampleListo = true; actualizarBotones(); resumen(); });

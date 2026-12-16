@@ -14,7 +14,7 @@ Una sección de la página que comprueba sola lo que puede y arma un registro. A
 | `db`: escribir, leer y borrar un documento de prueba | El mismo botón | Prueba la escritura sin tocar datos de nadie |
 | `db`: leer la colección y ver la semilla | El mismo botón | Prueba que la semilla escrita desde el servidor llegó |
 | Una llamada corta a Claude | Botón aparte | Gasta uso y puede abrir el permiso |
-| Detener una llamada | Botón aparte | Gasta algo de uso (E45) |
+| Detener una llamada | Botón aparte, habilitado solo cuando otra llamada ya respondió en esa carga | Gasta algo de uso (E45) y sin una respuesta previa no prueba nada (E58) |
 
 Nada de esto corre al cargar.
 
@@ -46,6 +46,8 @@ async function probarDb(db) {
 - Decide por `code`, nunca por el mensaje.
 - Un `rate_limited` en la llamada a Claude es "parcial": la función existe y la página manejó el error.
 - Detener cuenta como aprobado solo si la llamada rechazó con `cancelled` y otra llamada respondió en la misma corrida. Si ninguna respondió, por ejemplo con la cuenta sin uso, `cancelled` solo prueba el corte en la página: anótalo como parcial (EXP-7, E58).
+- Para Detener, pide algo largo y córtalo después de lo que tardó la llamada anterior, no a los pocos milisegundos. Anota aparte si seguía en curso, si la página dejó de esperar y que el corte en el servidor no se puede ver desde la página.
+- Si la prueba pide recargar, guarda el registro en un documento propio (por ejemplo `app/_registro`) y recupéralo al cargar sin escribir: así la persona copia un solo registro. La lista de la app tiene que esconder esos documentos.
 
 ## Formato del registro
 

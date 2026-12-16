@@ -179,7 +179,7 @@ Regla: la reconstrucción no se da por funcional hasta correr al menos EXP-6a en
 | Caso | Qué se reconstruye | Quién | Qué anotar |
 |---|---|---|---|
 | EXP-6a | El paquete del MOA Portable Probe (`evidencia/experimentos/exp-6-paquete-probe/`). Antes era la sonda de EXP-1, que queda como referencia | Cuenta A como control y cuenta B (Free), cada una en un chat nuevo, con `manifiesto.json` e `index.html` adjuntos y el pedido del LEEME en el mismo mensaje; el sha256 se calcula sobre el archivo recibido | Resultado por etapa (reconstrucción y publicación, local, persistencia, Claude): aprobado, parcial, fallido o no corrida. Mensajes del chat para construir, aparte de las llamadas de la página. Si los hashes coinciden; `read_declaration`; lo que muestra el Probe: `use("db")`, la lectura, el valor de control tras recargar y reabrir, `use("sample")`, `limits()`, una llamada y si Detener cortó. Si Free no permite un paso, la limitación exacta, sin cambiar de método. Cierra E45 a E47 en runtime |
-| EXP-6b | Una app con `db`, reglas y semillas no personales | Cuenta B | Lo mismo, más: reglas leídas con `db_rules_get`, semillas escritas después de publicar, ningún dato personal del autor en el paquete |
+| EXP-6b | Una app con `db`, reglas y semillas no personales | Cuenta B | Lo mismo, más: reglas leídas con `db_rules_get`, semillas escritas después de publicar, ningún dato personal del autor en el paquete. Preparado el 2026-12-16 con el paquete de EXP-7, versión 0.2.0: procedimiento y pedidos en `experimentos/exp-6b-tarjetas-cuenta-b.md` |
 | EXP-6c | Copia con `copy_file` desde un artifact de otra organización que invitó a la cuenta B | Cuenta B invitada | Qué archivos se copiaron, qué faltó (`index.html`), qué quedó marcado como escrito desde afuera |
 
 **Cierre.** Con los resultados, actualiza la fila de reconstrucción independiente en la tabla de mecanismos y el estado de `moa-empaquetado`.
@@ -231,3 +231,4 @@ Conclusiones:
 | 2026-12-16 | EXP-7 agregado a los experimentos pendientes. Sin resultados todavía: el paquete está simulado, no publicado |
 | 2026-12-16 | EXP-7 publicado en privado en la cuenta A con el permiso del autor. Fuente F-EXP7-S y E55 (etapa de servidor). La prueba en la página sigue pendiente |
 | 2026-12-16 | EXP-7, etapa en la página: fuente F-EXP7-P y E56 a E59. E45 y E52 no se cambian; E58 dice qué acota de E45 |
+| 2026-12-16 | EXP-6b preparado con el paquete de EXP-7 0.2.0 (Detener con respuesta previa y llamada en curso, registro guardado en `db`, persistencia tras recargar). Sin correr; no cambia ninguna afirmación |

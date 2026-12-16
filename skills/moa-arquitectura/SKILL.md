@@ -25,7 +25,7 @@ Decide cómo se arma un artifact antes de escribir código. Es la fuente única 
 4. **Estado.** Decide dónde vive cada dato con `references/donde-vive-el-estado.md` y arma la tabla dato, lugar, quién lee, quién escribe.
 5. **Tipo o página.** Si el pedido encaja en un tipo nativo, lee `references/tipos-nativos.md` antes de proponer HTML.
 6. **Muestra la decisión** antes del código, en pocas líneas: superficie, contrato observado, capacidades, mapa de estado, y qué no va a funcionar para quién.
-7. **Publica y declara** en el orden de tu superficie (`references/superficies.md`). En el servidor MCP, confirma con `read_declaration`.
+7. **Publica y declara** en el orden de tu superficie (`references/superficies.md`). En el servidor MCP, confirma con `read_declaration`; si falla, anótalo y prueba la capacidad en la página (E50, E51).
 
 ## Reglas
 
@@ -56,4 +56,4 @@ Otras skills `moa-` no copian `capacidades-0.2.110.md`: lo leen desde esta carpe
 
 ## Procedencia
 
-Auditoría Master of Artifacts v2 (2026-12-16). Reemplaza en contenido a `capabilities-check` de la v1 sin borrarla. Los ids E1 a E38 remiten a `evidencia/registro.md` del repositorio, que no se instala con la skill.
+Auditoría Master of Artifacts v2 (2026-12-16). Reemplaza en contenido a `capabilities-check` de la v1 sin borrarla. Los ids E remiten a `evidencia/registro.md` del repositorio, que no se instala con la skill.

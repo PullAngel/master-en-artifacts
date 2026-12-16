@@ -137,7 +137,7 @@ else:
     if pm.get("capacidades", {}).get("db", {}).get("rules") != [{"path": "probe", "read": "owner", "write": "owner"}]:
         err("probe: la regla de db tiene que ser probe, read owner, write owner")
     if pm.get("verificacion", {}).get("probado"):
-        err("probe: verificacion.probado tiene que quedar vacía hasta correr EXP-6a")
+        err("probe: verificacion.probado tiene que quedar vacía: el paquete probado en EXP-6a no se edita; sus resultados están en evidencia/experimentos/exp-6a-resultados.md")
     if len(ph_bytes) > 30 * 1024:
         avisos.append(f"probe: index.html pesa {len(ph_bytes)} bytes, más de 30 KB")
     if re.search(r"<script[^>]*\bsrc\s*=", ph, re.I) or re.search(r"\b(fetch|XMLHttpRequest|WebSocket|import)\s*\(", ph):

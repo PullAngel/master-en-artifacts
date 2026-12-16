@@ -36,6 +36,7 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | F-EXP6A-A | EXP-6a, etapa 1 en la cuenta A: resultados de herramientas anotados en el momento por la sesión de Claude que reconstruyó el paquete. Detalle en `experimentos/exp-6a-resultados.md` | 2026-12-16 |
 | F-EXP6A-L | Relectura de la copia de la cuenta A desde una sesión de la misma cuenta, con el servidor de artifacts, solo lectura: `read_declaration`, `list_files`, `db_rules_get`, `db_list`. Detalle en `experimentos/exp-6a-resultados.md` | 2026-12-16 |
 | F-EXP6A-R | EXP-6a, reporte escrito del autor con el veredicto por etapa en las cuentas A y B y los valores que mostró el Probe. Detalle en `experimentos/exp-6a-resultados.md` | 2026-12-16 |
+| F-AUD1 | Auditoría de las skills `moa-` desde una sesión de la cuenta A: `list_files` sobre artifacts propios de esa cuenta, solo lectura. No se registran títulos, slugs ni contenidos | 2026-12-16 |
 
 ## Afirmaciones
 
@@ -94,6 +95,7 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | E51 | EXP-6a, cuenta B, etapas 2 a 4: local y persistencia en `db` aprobadas; `use("sample")` disponible, `limits()` respondió y una llamada real devolvió `listo`, `modelTierApplied: "quick"` (el nivel pedido), `truncated: false`, en 749 ms. Es verificación funcional de `db` y `sample` para la cuenta dueña de la copia, independiente de E50 | F-EXP6A-R | experimento propio | Media: reporte del autor. Vale para esa cuenta y esa fecha, no para todas las cuentas Free |
 | E52 | Lo que EXP-6a dice de E45 a E47 en runtime. E45: sin probar (no se reportó Detener). E46: `limits()` respondió en A y B; si gastó uso o mostró un diálogo no se registró. E47: lectura, escritura y persistencia tras recargar y reabrir funcionaron para la cuenta dueña en A y B; que leer no cree el almacén y que la regla bloquee a otras personas no se probó | F-EXP6A-R | experimento propio | Media; acota E45 a E47 sin reemplazarlas |
 | E53 | Relectura real de la copia de la cuenta A, 2026-12-16 hacia las 17:45 UTC: la declaración sigue igual al manifiesto con contrato 0.2.110; `list_files` da para `index.html` 22767 bytes y el sha256 del manifiesto; `db_rules_get` devuelve la regla `probe` con `owner` y `owner`; la colección `probe` tiene un documento `registro` escrito a las 16:57:39 UTC con formato `moa-probe/1` y un valor de control. Corrobora desde el servidor la escritura de la etapa 3 de A (E49). El contenido del documento no se copia | F-EXP6A-L | experimento propio | Alta para ese caso: prueba real en claude.ai, solo lectura |
+| E54 | En dos artifacts de un solo archivo de la cuenta A (la copia del Probe, publicada con `publish_files`, y otra página propia de método de publicación desconocido), `list_files` devolvió tamaño, tipo y sha256 de `index.html`. La descripción de la herramienta dice lo contrario para un artifact de un solo archivo (E40). Puede depender de cómo se publicó; sin probar | F-AUD1, F-EXP6A-L | runtime-observado | Media para esa superficie y fecha; contradice E40 |
 
 ## Claude en artifacts compartidos: dos afirmaciones distintas
 
@@ -217,3 +219,4 @@ Conclusiones:
 | 2026-12-16 | Nuevas E45 a E47 (contrato de `sample` y `db` leído para el MOA Portable Probe). EXP-6a pasa a usar el paquete del Probe, con control en la cuenta A y prueba en la cuenta B (Free); la sonda queda como referencia. Ids y fechas anteriores sin cambios |
 | 2026-12-16 | Fuente F-EXP6A-L y E53: relectura real de la copia de A desde una sesión de la misma cuenta |
 | 2026-12-16 | EXP-6a corrido en A y B. Nueva etiqueta "experimento propio", fuentes F-EXP6A-A y F-EXP6A-R, afirmaciones E48 a E52, sección de resultados y registro detallado en `experimentos/exp-6a-resultados.md`. La fila de reconstrucción independiente pasa de "sin probar" a un caso corrido, con el texto anterior conservado. E45 a E47 y las filas oficiales no se tocan; E52 dice qué acota EXP-6a de cada una |
+| 2026-12-16 | Fuente F-AUD1 y E54: `list_files` dio tamaño y sha256 en dos artifacts de un solo archivo, contra lo que dice E40. E40 no se cambia |

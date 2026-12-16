@@ -17,7 +17,7 @@ Procedimientos del servidor MCP de artifacts (`claude-artifacts`), observados en
 | Cambio chico en otro archivo de texto (CSS, JS, JSON) | `edit_version` con `path` | Los demás archivos se conservan. Un JSON tiene que seguir parseando |
 | Página entera nueva para un artifact existente | La misma herramienta que para una nueva, con slug y `base_version` | Los otros archivos del artifact se conservan; `publish_files` puede quitar los que ya no se usan |
 
-Cada resultado trae slug, versión y url. Guarda la versión: es la `base_version` de la próxima vez.
+Cada resultado trae slug, versión y url. Guarda la versión: es la `base_version` de la próxima vez. Declarar capacidades también crea una versión (E48): después de declarar, la que vale es la que devolvió la declaración.
 
 ## Republicar sin perder trabajo
 

@@ -8,7 +8,7 @@ Todo resultado del repo dice de cuál de estos tipos es. Uno no reemplaza a otro
 
 | Tipo | Qué es | Ejemplo | Qué no prueba |
 |---|---|---|---|
-| Estática | Inspección de archivos sin ejecutar la página | `validar_skills.py`, `validar_evidencia.py`, `validar_paquete.py` | Que algo funcione |
+| Estática | Inspección de archivos sin ejecutar la página | `validar_skills.py`, `validar_evidencia.py`, `auditar_skills.py`, `validar_paquete.py` | Que algo funcione |
 | Entorno | Código que corre de verdad en la máquina de desarrollo (Python, Node) | Lector de registros y pruebas negativas de `probar_todo.py` | Nada de claude.ai |
 | Simulación | La página corre con un `window.claude` falso que imita el contrato documentado | `simular_probe.mjs` | Cómo responde la plataforma |
 | Real en claude.ai | Herramientas del servidor de artifacts o la página abierta en claude.ai, en la cuenta de la sesión | Relectura de la copia de la cuenta A (E53) | Otras cuentas, planes o fechas |
@@ -30,4 +30,5 @@ Todo resultado del repo dice de cuál de estos tipos es. Uno no reemplaza a otro
 - `probar_todo.py` corre todas las comprobaciones estáticas, de entorno y de simulación con una sola orden, más pruebas negativas sobre una copia temporal.
 - `registro_probe.py` reemplaza copiar a mano el registro del Probe: lo pasa a JSON o a una fila de resultados y avisa si un veredicto no tiene respaldo en el diagnóstico (por ejemplo, etapa 4 aprobada con una llamada rechazada).
 - `validar_evidencia.py` reemplaza la revisión a mano del registro: ids, fuentes, hashes citados y enlaces o ids privados.
+- `auditar_skills.py` reemplaza la revisión a mano del respaldo de cada cita en las skills `moa-`.
 - Sigue siendo manual, y por qué: abrir la página en claude.ai y apretar sus botones (esta sesión no tiene navegador con sesión), cualquier paso en otra cuenta, y aceptar un diálogo de permiso de `sample`, que es de la persona.

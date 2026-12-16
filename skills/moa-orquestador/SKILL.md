@@ -55,10 +55,11 @@ Si la persona nombra una skill de la v1 (por ejemplo `csp-form-handling`), busca
 
 ## Lista mínima antes de entregar un link
 
-1. La declaración guardada coincide con lo que la página pide (en el servidor MCP, `read_declaration`).
+1. La declaración guardada coincide con lo que la página pide (en el servidor MCP, `read_declaration`). Si no se puede leer, dilo como "declaración enviada, no leída" y sigue con el punto 5.
 2. Nada de `db`, conectores, Claude u otras personas se inserta como HTML.
 3. La página tiene un mensaje para cuando una capacidad devuelve `null`.
 4. Si usa `sample`, la persona sabe que el uso cuenta en el plan de quien lo usa y que, según la ayuda oficial, esa parte no funciona por enlace público ni por invitación externa (E27, E29).
+5. Cada capacidad que la página pide respondió al menos una vez en la copia del dueño: abre la página y usa cada función. Informa por separado declaración enviada, declaración leída y capacidad que respondió (ejemplo real: EXP-6a, E48 a E51). Lo que no pudiste abrir, dilo como sin probar.
 
 ## Reglas
 

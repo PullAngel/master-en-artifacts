@@ -62,6 +62,7 @@ No sirve para artifacts legacy (no tienen `sample`) ni para decidir capacidades 
 3. Lo que devuelve Claude no entra como HTML.
 4. Las salidas JSON pasan por un validador propio.
 5. La persona sabe que el uso cuenta en su plan y quién más puede (o no) usar la parte con Claude.
+6. Una llamada real respondió en la copia del dueño, y anotaste `modelTierApplied`, `truncated` y el tiempo. Si rechazó con `rate_limited`, la página mostró el mensaje y no reintentó (E49, E51).
 
 ## Referencias
 

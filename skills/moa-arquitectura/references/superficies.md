@@ -11,8 +11,8 @@ Revisado: 2026-12-16. Etiquetas e ids: ver `evidencia/registro.md` del repositor
 | Cómo reconocerla | La sesión tiene herramientas como `publish_version`, `publish_files`, `declare_capabilities`, `describe_capabilities` | Claude Code ofrece herramientas llamadas `Artifact`, `ArtifactData`, `ArtifactComments`, `ArtifactCheck` (E23) | El código usa `window.claude.complete` o `window.storage` | Se creó desde un tipo (documento, hoja, pizarra, slides, diseño, dashboard, widget…) |
 | Claude en la página | `claude.use('sample')` | `claude.use('sample')` | `window.claude.complete(prompt)` | Depende del tipo |
 | Datos | `db`, `artifact`, `assets` | Las mismas capacidades | `window.storage` | Archivos del tipo, `db` o Claude Docs |
-| Declaración | Llamada aparte que reemplaza todo (E21) | Dentro de la llamada de publicar (E14) | No existe | Según el tipo |
-| Página | Documento HTML completo con `<!DOCTYPE html>` y `<title>` | Solo el cuerpo: la herramienta lo envuelve en un esqueleto (E14) | HTML o React del chat | No es una página HTML suelta |
+| Declaración | Llamada aparte que reemplaza todo (E21) | Dentro de la llamada de publicar (E14, ingeniería inversa) | No existe | Según el tipo |
+| Página | Documento HTML completo con `<!DOCTYPE html>` y `<title>` | Solo el cuerpo: la herramienta lo envuelve en un esqueleto (E14, ingeniería inversa) | HTML o React del chat | No es una página HTML suelta |
 | Contrato | 0.2.110 observado (E3) | 0.2.99 en la filtración (E15); verificar | Ninguno | Según el tipo |
 | Estado | Vigente | Vigente | Legacy: anda si es anterior al 2026-09-16, no se crea más (E2) | Vigente; algunos en beta (E17) |
 | Evidencia | runtime-observado | ingeniería inversa, salvo nombres de herramientas | oficial | runtime-observado y oficial |
@@ -27,7 +27,8 @@ Revisado: 2026-12-16. Etiquetas e ids: ver `evidencia/registro.md` del repositor
    - página nueva: publicar, después declarar;
    - sumar una capacidad: declarar, después publicar;
    - quitar una capacidad: publicar, después declarar.
-6. Confirma con `read_declaration`.
+   Declarar crea una versión nueva del artifact aunque la página no cambie (E48): la `base_version` de la próxima edición es la que devolvió la declaración, no la de la publicación.
+6. Confirma con `read_declaration`. Si la lectura falla o no está disponible, anota "declaración enviada, no leída" con el mensaje exacto y prueba la capacidad en la página: la lectura que falta no invalida la prueba funcional, pero deja sin comprobar las reglas guardadas (E50, E51).
 7. Si la respuesta dice que la versión base ya no es la vigente, vuelve a leer antes de reintentar. Un artifact compartido pide indicar con quién está compartido al republicar.
 8. `publish_version` rechaza artifacts creados desde un tipo (E26).
 

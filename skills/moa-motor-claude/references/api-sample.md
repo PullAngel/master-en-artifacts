@@ -20,7 +20,7 @@ const sample = await claude.use("sample"); // función, o null
 |---|---|
 | `sample(entrada, opciones?)` | `{text, truncated, modelTierApplied, modelApplied?}`; con búsqueda web, también `sources` |
 | `sample.json(entrada, opciones?)` | El valor parseado (no el texto) |
-| `sample.limits()` | `{maxPromptBytes, images?, tools?, modelTiers?}`. Local, gratis, no pregunta nada |
+| `sample.limits()` | `{maxPromptBytes, images?, tools?, modelTiers?}`. Según el contrato, local, gratis y sin preguntas (E46). Respondió en dos cuentas; si gastó uso no se midió (E52) |
 
 Nunca lanza de forma síncrona: todo error es una promesa rechazada.
 
@@ -84,7 +84,7 @@ Un código desconocido se trata como `upstream_error`. Ningún código se reinte
 - Cada llamada que llega a Claude usa el plan de quien la hace (E1). Quién puede hacerla en un artifact compartido: `alcance-al-compartir.md`.
 - Llama ante una acción de la persona o una sola vez al cargar con un prompt estable. Nunca desde un temporizador o un bucle.
 - Unas pocas llamadas corren a la vez por persona; más esperan turno; una avalancha rechaza `rate_limited`.
-- Tiempos según el contrato, sin medir: `quick` responde en uno o dos segundos; `default` y `complex` piensan antes y el primer texto suele tardar entre 5 y 60 segundos; con herramientas, cada ronda suma. Muestra "Pensando…" hasta el primer `onText` y ofrece un botón para cortar.
+- Tiempos según el contrato: `quick` responde en uno o dos segundos (medido una vez: 749 ms en una cuenta Free, E51); `default` y `complex` piensan antes y el primer texto suele tardar entre 5 y 60 segundos; con herramientas, cada ronda suma. Muestra "Pensando…" hasta el primer `onText` y ofrece un botón para cortar.
 - No armes un temporizador propio: la plataforma ya corta las llamadas largas y el tiempo del diálogo de permiso contaría como espera.
 
 ## Dónde existe `window.claude` (E36)

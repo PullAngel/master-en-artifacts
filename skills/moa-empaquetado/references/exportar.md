@@ -8,9 +8,9 @@ Todo este paso es de lectura. No publica ni cambia nada en el artifact original.
 
 | Qué | Herramienta | Notas |
 |---|---|---|
-| Lista de archivos con tamaño, tipo y sha256 | `list_files` | Un artifact de un solo archivo lista solo `index.html`, sin tamaño ni hash: calcula el hash del texto leído (E40) |
+| Lista de archivos con tamaño, tipo y sha256 | `list_files` | La descripción de la herramienta dice que un artifact de un solo archivo lista `index.html` sin tamaño ni hash (E40), pero en dos casos reales los dio (E54). Si faltan, calcula el hash del texto leído |
 | Contenido de cada archivo | `read_file` con `paths` | Devuelve cada archivo entero. Hasta 32 rutas por llamada |
-| Archivos que vienen de otro artifact | `list_files` (campo `ref`) | `read_file` no los lee (E42). Anótalos como dependencia externa; el paquete no los incluye |
+| Archivos que vienen de otro artifact | `list_files` (campo `ref`) | Según la descripción de la herramienta, `read_file` no los lee (E42, sin probar). Anótalos como dependencia externa; el paquete no los incluye |
 | Contrato y capacidades declaradas | `read_declaration` | Incluye las reglas de `db` cuando las hay (E44). No sirve en artifacts hechos desde un tipo |
 | Reglas de `db` tal como se aplican | `db_rules_get` | Solo para editores. Sirve para comparar con la declaración |
 | Estructura de `db` | `db_list` | Solo para ver qué colecciones existen y escribir semillas de ejemplo. No copies documentos |

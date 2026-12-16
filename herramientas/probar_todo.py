@@ -34,6 +34,7 @@ def correr(nombre, tipo, orden, espera=0, env=None, contiene=None):
 
 correr("skills moa-, docs y paquetes", "estática", py + [str(H / "validar_skills.py"), str(raiz)])
 correr("coherencia del registro de evidencia", "estática", py + [str(H / "validar_evidencia.py"), str(raiz)])
+correr("respaldo de las citas en las skills moa-", "estática", py + [str(H / "auditar_skills.py"), str(raiz), "--estricto"])
 for man in sorted((raiz / "evidencia/experimentos").glob("*/manifiesto.json")):
     correr(f"paquete {man.parent.name}", "estática", py + [str(H / "validar_paquete.py"), str(man.parent)])
 
@@ -63,6 +64,10 @@ with tempfile.TemporaryDirectory() as tmp:
     f.write_text(f.read_text(encoding="utf-8") + "\nCita E999 y el slug 01234567-89ab-cdef-0123-456789abcdef.\n", encoding="utf-8")
     correr("coherencia del registro: detecta id inexistente y slug privado", "entorno",
            py + [str(H / "validar_evidencia.py"), str(copia)], espera=1, contiene="id largo (slug)")
+    s = copia / "skills/moa-arquitectura/references/superficies.md"
+    s.write_text(s.read_text(encoding="utf-8") + "\nLa página va sin esqueleto (E14).\n", encoding="utf-8")
+    correr("auditoría de citas: detecta una cita débil sin matiz", "entorno",
+           py + [str(H / "auditar_skills.py"), str(copia), "--estricto"], espera=1, contiene="citado sin decir que es dudoso")
 
 print()
 fallas = [n for n, _, ok in resultados if ok is False]

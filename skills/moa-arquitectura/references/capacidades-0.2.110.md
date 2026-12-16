@@ -32,7 +32,7 @@ Este archivo resume con palabras propias lo que se observó. No reproduce la doc
 
 | Capacidad | Para qué | Declaración | Quién paga o decide | Notas |
 |---|---|---|---|---|
-| `sample` | Claude dentro de la página | Sí. Imágenes y búsqueda web se piden aparte | El plan de quien la usa, sin clave de API (E1, oficial). Consentimiento en la primera llamada | Según la ayuda oficial no funciona por enlace público para gente de afuera o sin sesión, ni por invitación externa (E27, E29). En la organización y en legacy publicados, ver E30 y E31. Nada probado en runtime (E19, EXP-1) |
+| `sample` | Claude dentro de la página | Sí. Imágenes y búsqueda web se piden aparte | El plan de quien la usa, sin clave de API (E1, oficial). Consentimiento en la primera llamada | Según la ayuda oficial no funciona por enlace público para gente de afuera o sin sesión, ni por invitación externa (E27, E29). En la organización y en legacy publicados, ver E30 y E31. Por compartir, nada probado en runtime (E19, EXP-1). En una copia propia, sí: ver abajo |
 | `db` | Documentos y colecciones con reglas por ruta y rol | Sí | Cuota del artifact: 100 MB y 25.000 documentos por defecto (E6, oficial) | Ver sección `db` |
 | `artifact` | Republicar la página entera con su estado | Sí | Solo quien puede editar | Lectores reciben `not_granted` |
 | `assets` | Subir archivos | Sí | Editores; se puede abrir a `interact` | Tope en conflicto: 20 MB oficial (E7) contra 32 MiB observado (E8). Usar 20 MB |
@@ -56,7 +56,7 @@ Resumen para decidir la arquitectura. El detalle de la API, los patrones y los e
 - Imágenes y búsqueda web se declaran aparte. La búsqueda no se combina con herramientas de página.
 - Las herramientas de página hacen varias rondas pagas y nunca se cachean.
 - Fallar es una promesa rechazada con `code`. No reintentar en bucle.
-- Quién puede usarlo al compartir: `moa-motor-claude/references/alcance-al-compartir.md` (E27 a E31). Sin probar en runtime.
+- Quién puede usarlo al compartir: `moa-motor-claude/references/alcance-al-compartir.md` (E27 a E31). Por compartir, sin probar en runtime; en una copia propia, probado en un caso (E51).
 
 ## `db`
 
@@ -67,6 +67,20 @@ Resumen para decidir la arquitectura. El detalle de la API, los patrones y los e
 - **Cuidado:** `self` es una regla, no cifrado. Un dueño o editor puede aflojarla después (E22).
 - **Datos iniciales:** no sembrar al cargar la página. Claude los escribe con las herramientas de `db` después de publicar.
 - **Organizaciones Team y Enterprise:** algunos miembros ven actividad de visualización y fechas de escritura (E25).
+
+## Qué se probó en runtime
+
+Todo lo anterior sale del contrato que describe el servidor. Esto es lo único que se vio funcionar en una página real, en copias propias del MOA Portable Probe (EXP-6a, 2026-12-16). Son casos, no garantías.
+
+| Qué | Resultado | Ids |
+|---|---|---|
+| `use("db")`, escribir, leer y releer tras recargar, con regla `owner`/`owner` | Funcionó en dos cuentas; el servidor muestra el documento escrito | E49, E51, E53 |
+| `use("sample")` y `sample.limits()` | Respondieron en dos cuentas | E49, E51, E52 |
+| Una llamada a `sample` con `modelTier: "quick"` | En una cuenta Free respondió en 749 ms con el nivel pedido; en una de pago rechazó con `rate_limited` y `reason: "usage_limit"` | E51, E49 |
+| Cancelar con `signal` | Sin probar | E45, E52 |
+| `user`, `assets`, `mcp`, `room` y el resto | Sin probar | — |
+
+Si una página depende de una capacidad sin probar, la primera prueba en la copia del dueño es parte de la entrega (`moa-orquestador`, lista mínima).
 
 ## Diferencias conocidas con otras versiones
 

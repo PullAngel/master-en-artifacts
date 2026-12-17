@@ -70,15 +70,16 @@ Resumen para decidir la arquitectura. El detalle de la API, los patrones y los e
 
 ## Qué se probó en runtime
 
-Todo lo anterior sale del contrato que describe el servidor. Esto es lo único que se vio funcionar en una página real, en copias propias del MOA Portable Probe (EXP-6a) y de la app de EXP-7, el 2026-12-16. Son casos, no garantías.
+Todo lo anterior sale del contrato que describe el servidor. Esto es lo único que se vio funcionar en una página real, en copias propias del MOA Portable Probe (EXP-6a) y de la app de EXP-7, el 2026-12-16 y el 2026-12-17. Son casos, no garantías.
 
 | Qué | Resultado | Ids |
 |---|---|---|
-| `use("db")`, escribir, leer y releer tras recargar, con regla `owner`/`owner` | Funcionó en dos cuentas; el servidor muestra el documento escrito | E49, E51, E53 |
-| `db`: borrar un documento y actualizar uno existente desde la página | Funcionó en una cuenta; el servidor muestra el borrado y la versión nueva | E56, E59 |
+| `use("db")`, escribir, leer y releer tras recargar, con regla `owner`/`owner` | Funcionó en dos cuentas; el servidor muestra el documento escrito. En una, un documento escrito por la página seguía al recargar y al día siguiente | E49, E51, E53, E64 |
+| `db`: borrar un documento y actualizar uno existente desde la página | Funcionó en dos cuentas; el servidor muestra el borrado y la versión nueva | E56, E59, E66 |
 | `use("sample")` y `sample.limits()` | Respondieron en dos cuentas. En una devolvió `maxPromptBytes` 262144 y los niveles `default`, `complex`, `quick` e `inherit` | E49, E51, E52, E56 |
-| Una llamada a `sample` con `modelTier: "quick"` | En una cuenta Free respondió dos veces con el nivel pedido, en 749 y 1129 ms, con dos páginas distintas; en una de pago rechazó con `rate_limited` y `reason: "usage_limit"`, dos veces | E51, E61, E49, E57 |
-| Cancelar con `signal` | La llamada rechazó con `cancelled` en una cuenta, probablemente antes de que el servidor respondiera. Que el servidor deje de escribir, sin probar | E45, E58 |
+| Una llamada a `sample` con `modelTier: "quick"` | En una cuenta Free respondió tres veces con el nivel pedido, en 749, 1129 y 1622 ms, con dos páginas distintas; en una de pago rechazó con `rate_limited` y `reason: "usage_limit"`, dos veces | E51, E61, E63, E49, E57 |
+| `sample.json` con el nivel por defecto, sobre un texto de 680 caracteres | En una cuenta Free respondió en 5102 ms con 6 tarjetas que pasaron el validador propio | E63 |
+| Cancelar con `signal` | La llamada rechazó con `cancelled` en una cuenta, probablemente antes de que el servidor respondiera. En otra, una llamada que seguía en curso a los 2633 ms, después de otra que respondió en 1622 ms, rechazó con `cancelled` 1 ms después de `abort()`. Que el servidor deje de trabajar, sin probar y no observable desde la página | E45, E58, E65 |
 | `user`, `assets`, `mcp`, `room` y el resto | Sin probar | — |
 
 Si una página depende de una capacidad sin probar, la primera prueba en la copia del dueño es parte de la entrega (`moa-orquestador`, lista mínima).

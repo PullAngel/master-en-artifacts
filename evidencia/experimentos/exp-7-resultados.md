@@ -80,3 +80,5 @@ La página marcó Detener como aprobado. Esa corrección quedó en la versión 0
 1. Repetir Probar Claude y Probar Detener en la cuenta A cuando vuelva a tener uso, con la 0.1.1 publicada como versión nueva del mismo artifact privado.
 2. Generar un mazo con un texto propio, guardarlo y recargar (pasos 7 y 9 del LEEME).
 3. EXP-6b: el mismo paquete en la cuenta B, que en EXP-6a sí respondió a Claude.
+
+Actualización del 2026-12-17: EXP-6b cubrió los puntos 2 y 3 en la cuenta B con la 0.2.0 (E63 a E66, `exp-6b-resultados.md`). Detener también quedó probado allí en la parte de la página (E65). El punto 1 sigue pendiente en la cuenta A.

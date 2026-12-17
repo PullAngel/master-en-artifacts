@@ -1,6 +1,6 @@
 # EXP-7 · Tarjetas de repaso
 
-Estado: probado en parte en claude.ai, cuenta A (E55 a E59). Resultados y lo que falta en `../exp-7-resultados.md`. Versión 0.2.0 en el repo, preparada para EXP-6b (`../exp-6b-tarjetas-cuenta-b.md`); la cuenta A tiene la 0.1.0. Las versiones anteriores están en `historial/`.
+Estado: probado en parte en claude.ai, cuenta A (E55 a E59). Resultados y lo que falta en `../exp-7-resultados.md`. Versión 0.2.0 en el repo, preparada para EXP-6b (`../exp-6b-tarjetas-cuenta-b.md`); la cuenta A tiene la 0.1.0. Las versiones anteriores están en `historial/`. La 0.2.0 corrió de punta a punta en la cuenta B el 2026-12-17 (E63 a E66).
 
 ## Qué es
 

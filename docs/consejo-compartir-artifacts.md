@@ -88,7 +88,7 @@ El empaquetado inverso no es la única forma de distribuir una app con Claude; e
 | Pregunta | Experimento |
 |---|---|
 | ¿`sample` le responde al dueño de una copia reconstruida en otra cuenta y otro plan? | EXP-6a |
-| ¿Se reconstruye una app con `db`, reglas y semillas sin pasar datos personales? | EXP-6b |
+| ¿Se reconstruye una app con `db`, reglas y semillas sin pasar datos personales? | EXP-6b. Corrido en la cuenta B el 2026-12-16 y el 2026-12-17: sí para `db`, semilla, Claude y persistencia (E60 a E66); las reglas no se pudieron leer desde ese chat |
 | ¿Funciona la copia de archivos desde un artifact de otra organización que invitó, y qué falta además de `index.html`? | EXP-6c |
 | ¿Qué pasa dentro de la organización por rol? | EXP-1e |
 | ¿Qué pasa por enlace público e invitación en la práctica? | EXP-1a a 1d |

@@ -46,8 +46,8 @@ async function probarDb(db) {
 - Decide por `code`, nunca por el mensaje.
 - Un `rate_limited` en la llamada a Claude es "parcial": la función existe y la página manejó el error.
 - Detener cuenta como aprobado solo si la llamada rechazó con `cancelled` y otra llamada respondió en la misma corrida. Si ninguna respondió, por ejemplo con la cuenta sin uso, `cancelled` solo prueba el corte en la página: anótalo como parcial (EXP-7, E58).
-- Para Detener, pide algo largo y córtalo después de lo que tardó la llamada anterior, no a los pocos milisegundos. Anota aparte si seguía en curso, si la página dejó de esperar y que el corte en el servidor no se puede ver desde la página.
-- Si la prueba pide recargar, guarda el registro en un documento propio (por ejemplo `app/_registro`) y recupéralo al cargar sin escribir: así la persona copia un solo registro. La lista de la app tiene que esconder esos documentos.
+- Para Detener, pide algo largo y córtalo después de lo que tardó la llamada anterior, no a los pocos milisegundos. Anota aparte si seguía en curso, si la página dejó de esperar y que el corte en el servidor no se puede ver desde la página. Así salió válido en una cuenta (E65).
+- Si la prueba pide recargar, guarda el registro en un documento propio (por ejemplo `app/_registro`) y recupéralo al cargar sin escribir: así la persona copia un solo registro. La lista de la app tiene que esconder esos documentos. Funcionó en dos recargas seguidas en una cuenta (E64).
 
 ## Formato del registro
 

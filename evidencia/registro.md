@@ -30,7 +30,7 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | F-RT1 | Servidor MCP `claude-artifacts` de una sesión de claude.ai: `describe_capabilities` (con y sin definiciones de tipos), `guide`, `list_types`. Contrato 0.2.110 | 2026-12-16 |
 | F-RT2 | Descripciones de herramientas y subagentes visibles en una sesión de Claude Code de la misma fecha, que nombran las herramientas de artifacts | 2026-12-16 |
 | F-REPO | Este repo, commit 8ed7d50 | 2026-12-16 |
-| F-LEAK | github.com/asgeirtj/system_prompts_leaks, commit 5bb4098 (2026-12-15). Solo se extrajeron diferencias de versión; no se copia texto | 2026-12-16 |
+| F-LEAK | Repositorio público de terceros que recopila instrucciones de sistema filtradas (versión del 2026-12-15). Solo se extrajeron diferencias de versión; no se copia texto. El enlace se retiró el 2026-12-17 porque la redistribución de ese material no está justificada; consta en el historial de git | 2026-12-16 |
 | F-OBS1 | Documento de instrucciones observado, aportado por el autor (Markdown, unos 18 KB). No se publica ni se cita en fragmentos; su descripción sanitizada está en `docs/investigacion/documento-observado.md` | 2026-12-16 |
 | F-REF1 | github.com/aiwithremy/claude-skills-llm-council (README y SKILL.md, copia almacenada del lector web). Se usó solo su método de consejo; no es fuente sobre artifacts | 2026-12-16 |
 | F-EXP6A-A | EXP-6a, etapa 1 en la cuenta A: resultados de herramientas anotados en el momento por la sesión de Claude que reconstruyó el paquete. Detalle en `experimentos/exp-6a-resultados.md` | 2026-12-16 |
@@ -247,3 +247,4 @@ Conclusiones:
 | 2026-12-17 | EXP-6b completado en la cuenta B: fuente F-EXP6B-2 y E63 a E66. E60 a E62 no se cambian; E64 dice qué se sabe ahora de la causa de E62. Filas de reconstrucción independiente y de EXP-6b ampliadas, con el texto anterior conservado. E45 sigue abierta para el servidor |
 | 2026-12-17 | Fuente F-EXP6B-3 y E67: el autor confirmó que apretó "Empezar registro nuevo". E62 y E64 no se cambian; E67 dice cuál de las dos explicaciones de E62 vale |
 | 2026-12-17 | EXP-4 preparado para claude.ai (protocolo y zips). Sin correr; no cambia ninguna afirmación. Estados de `moa-empaquetado` y `moa-pruebas` al día con EXP-6b y EXP-7, citando E60, E61 y E63 a E67 y no E62 |
+| 2026-12-17 | Se retira el enlace de F-LEAK de la tabla de fuentes. E14, E15 y E16 conservan texto, etiqueta y confianza: E14 y E15 siguen en confianza baja y sin fuente verificable hasta EXP-3. Aplicado como recomendación técnica, sin confirmación explícita del autor |

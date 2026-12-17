@@ -1,5 +1,7 @@
 # Plan del repo público
 
+> Documento de planificación interna, movido a `docs/historico/` el 2026-12-17. No es documentación de uso. Su tabla "Estado al 2026-12-17" sigue siendo la lista de pendientes de publicación. F-LEAK ya no se enlaza (ver el historial de cambios de `evidencia/registro.md`).
+
 Estado: borrador de planificación, 2026-12-16. No es documentación final. Nada de lo marcado "pendiente de verificar" se convierte en instrucción hasta comprobarlo.
 
 ## Dos contextos que no se mezclan

@@ -1,5 +1,7 @@
 # Plan para publicar la investigación
 
+> Documento de planificación interna, movido a `docs/historico/` el 2026-12-17. No es documentación de uso. Los pendientes de publicación vigentes están en la tabla "Estado al 2026-12-17" de `plan-repo-publico.md`, en esta misma carpeta. F-LEAK ya no se enlaza (ver el historial de cambios de `evidencia/registro.md`).
+
 Estado: planificación, 2026-12-16. Este archivo prepara el proyecto para que un artículo sobre la investigación pueda ser riguroso. No es el artículo.
 
 ## Qué se quiere poder contar

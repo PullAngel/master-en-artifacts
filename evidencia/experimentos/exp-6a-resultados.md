@@ -39,7 +39,7 @@ Cuenta del autor, de pago (el plan exacto no quedó registrado).
 - Declaración enviada con `declare_capabilities` sobre esa versión, sin errores. La herramienta informó contrato 0.2.110.
 - Declarar creó una versión nueva con el mismo contenido: el historial muestra dos versiones aunque se publicó una sola vez.
 - Declaración leída con `read_declaration`: igual al campo `capacidades` del manifiesto. El artifact quedó privado (solo el dueño) y no se escribió nada en `db` desde la sesión.
-- El slug, el enlace y los ids de versión no se copian a este repo (regla de ids privados de `docs/plan-publicacion-investigacion.md`). Están en el registro del canal donde se corrió.
+- El slug, el enlace y los ids de versión no se copian a este repo (regla de ids privados de `docs/historico/plan-publicacion-investigacion.md`). Están en el registro del canal donde se corrió.
 
 **Desvíos de método respecto del LEEME, anotados por trazabilidad:**
 

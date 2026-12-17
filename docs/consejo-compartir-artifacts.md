@@ -16,7 +16,7 @@ Límites de esta aplicación, dichos antes del resultado:
 
 ## La pregunta encuadrada
 
-Angel tiene en su cuenta de claude.ai un artifact que usa Claude (`sample`) y puede usar `db`. Quiere que otras personas, también de otras cuentas y organizaciones, usen esa app completa, incluida la parte con Claude, sin publicar su artifact y sin darles acceso a sus datos. Busca la forma con menos fricción para quien recibe.
+El autor tiene en su cuenta de claude.ai un artifact que usa Claude (`sample`) y puede usar `db`. Quiere que otras personas, también de otras cuentas y organizaciones, usen esa app completa, incluida la parte con Claude, sin publicar su artifact y sin darles acceso a sus datos. Busca la forma con menos fricción para quien recibe.
 
 Lo que ya se sabe (oficial, sin probar en runtime):
 
@@ -44,11 +44,11 @@ O9 no responde la pregunta, pero sirve cuando la parte con Claude es un extra.
 
 ## Los cinco asesores
 
-**Contrarian.** El empaquetado inverso no comparte la app: crea una copia que se separa desde el primer día. Las correcciones no llegan solas, cada copia gasta el plan de su dueño y nadie garantiza que quien recibe tenga las herramientas para publicar en su cuenta. Además, pedirle a tu propio Claude que lea un paquete ajeno es instalar código de un tercero: el mismo riesgo de inyección y exfiltración que la ayuda advierte para skills (E35). Y nada de esto está probado: el caso del dueño funciona en la cuenta de Angel, no se sabe en una cuenta nueva con otro plan.
+**Contrarian.** El empaquetado inverso no comparte la app: crea una copia que se separa desde el primer día. Las correcciones no llegan solas, cada copia gasta el plan de su dueño y nadie garantiza que quien recibe tenga las herramientas para publicar en su cuenta. Además, pedirle a tu propio Claude que lea un paquete ajeno es instalar código de un tercero: el mismo riesgo de inyección y exfiltración que la ayuda advierte para skills (E35). Y nada de esto está probado: el caso del dueño funciona en la cuenta del autor, no se sabe en una cuenta nueva con otro plan.
 
-**First Principles.** Quien recibe no necesita el artifact de Angel: necesita el comportamiento. Ese comportamiento es código, una declaración de capacidades, reglas de datos y, a lo sumo, datos de arranque no personales. La instancia (con sus datos y su historial) es lo que no se quiere compartir. Entonces la unidad de distribución es la fuente, no la instancia. Y el único caso en que la ayuda dice que Claude funciona es cuando quien usa es dueño (E1). Distribuir fuente para que cada uno sea dueño de su copia es la consecuencia directa, no un truco.
+**First Principles.** Quien recibe no necesita el artifact del autor: necesita el comportamiento. Ese comportamiento es código, una declaración de capacidades, reglas de datos y, a lo sumo, datos de arranque no personales. La instancia (con sus datos y su historial) es lo que no se quiere compartir. Entonces la unidad de distribución es la fuente, no la instancia. Y el único caso en que la ayuda dice que Claude funciona es cuando quien usa es dueño (E1). Distribuir fuente para que cada uno sea dueño de su copia es la consecuencia directa, no un truco.
 
-**Expansionist.** Si el paquete tiene un formato fijo (manifiesto, hashes, declaración, reglas, semillas, una ruta de diagnóstico), sirve para toda la biblioteca: cada ejemplo del repo se publica como paquete, el README trae un único texto para pegar en Claude y cualquiera reconstruye en un minuto. Con versiones en el manifiesto, una actualización es otro paquete y se puede comparar. El mismo formato sirve de respaldo personal de Angel.
+**Expansionist.** Si el paquete tiene un formato fijo (manifiesto, hashes, declaración, reglas, semillas, una ruta de diagnóstico), sirve para toda la biblioteca: cada ejemplo del repo se publica como paquete, el README trae un único texto para pegar en Claude y cualquiera reconstruye en un minuto. Con versiones en el manifiesto, una actualización es otro paquete y se puede comparar. El mismo formato sirve de respaldo personal del autor.
 
 **Outsider.** "¿Por qué no puedo abrir el link y ya?" Eso hay que contestarlo en una línea antes de pedir nada. Después, el pedido tiene que ser uno solo: "pega esto en Claude". Palabras como manifiesto, declaración o semillas no tienen que aparecer para quien recibe; para esa persona existe "el paquete" y "el chequeo".
 
@@ -75,7 +75,7 @@ O9 no responde la pregunta, pero sirve cuando la parte con Claude es un extra.
 
 **Recomendación.** Tres caminos según quién recibe, no uno:
 
-1. **Gente de otra cuenta que necesita Claude:** reconstrucción independiente desde un paquete (O6), entregada como archivos del repo o un zip más un único texto para pegar en su propio Claude. Quien recibe nunca abre el artifact de Angel. El paquete no lleva datos personales, declara todo lo que usa, trae hashes para verificar los archivos y una ruta de diagnóstico para confirmar que Claude responde. Es el foco de `moa-empaquetado`. No está probado (EXP-6).
+1. **Gente de otra cuenta que necesita Claude:** reconstrucción independiente desde un paquete (O6), entregada como archivos del repo o un zip más un único texto para pegar en su propio Claude. Quien recibe nunca abre el artifact del autor. El paquete no lleva datos personales, declara todo lo que usa, trae hashes para verificar los archivos y una ruta de diagnóstico para confirmar que Claude responde. Es el foco de `moa-empaquetado`. No está probado (EXP-6).
 2. **Miembros de la misma organización:** compartir por rol puede ser más simple; queda abierto hasta EXP-1e.
 3. **Solo mostrar:** invitación privada o versión sin Claude (O3, O9).
 

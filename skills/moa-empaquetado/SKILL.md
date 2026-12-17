@@ -1,13 +1,13 @@
 ---
 name: moa-empaquetado
-description: Exporta un Claude Artifact propio a un paquete con manifiesto, para que otra persona lo reconstruya y lo valide en su cuenta. Sin datos personales. Probada en un caso entre cuentas.
+description: Exporta un Claude Artifact propio a un paquete con manifiesto, para que otra persona lo reconstruya y lo valide en su cuenta. Sin datos personales. Probada con dos paquetes en una cuenta Free.
 ---
 
 # moa-empaquetado
 
 Convierte un artifact en un paquete de archivos que otra persona publica en su propia cuenta. Quien recibe queda como dueño de su copia y nunca abre el artifact original. Sirve también para reconstruir un artifact propio desde el repo.
 
-**Estado:** probada en un caso entre cuentas (EXP-6a, 2026-12-16). Una cuenta Free nueva, fuera de la organización del autor, reconstruyó la copia y pudo usar `db` y `sample` en ella (E51), aunque la declaración guardada no se pudo leer (E50). Es un caso, no una garantía: no digas que la copia va a funcionar en cualquier cuenta o plan. Di qué está probado y dónde.
+**Estado:** probada con dos paquetes en una cuenta Free. En EXP-6a (2026-12-16), una cuenta Free nueva, fuera de la organización del autor, reconstruyó la copia y pudo usar `db` y `sample` en ella (E51), aunque la declaración guardada no se pudo leer (E50). El 2026-12-16 y el 2026-12-17 la misma cuenta reconstruyó un segundo paquete, la app de EXP-7: `db`, semilla, `sample`, persistencia tras recargar y Detener en la página funcionaron, y la declaración y las reglas otra vez no se pudieron leer desde ese chat (EXP-6b, E60, E61 y E63 a E67). Son dos paquetes en una sola cuenta, no una garantía: no digas que la copia va a funcionar en cualquier cuenta o plan. Di qué está probado y dónde.
 
 ## Cuándo usarla
 

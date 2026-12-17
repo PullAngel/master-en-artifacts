@@ -46,10 +46,10 @@ Cómo actuar:
 | Código con `window.claude.complete` o `window.storage` | `moa-legacy` | Disponible | No escribas código nuevo con esas APIs |
 | Guardar, compartir, roles, subidas | `moa-datos` | Planificada | Usa `donde-vive-el-estado.md` de `moa-arquitectura` |
 | Revisar seguridad o endurecer | `moa-seguridad` | Planificada | Revisa solo artifacts propios; avisa que la skill no existe todavía |
-| Verificar antes de entregar | `moa-pruebas` | Disponible, sin probar (EXP-7) | Lista mínima de abajo |
+| Verificar antes de entregar | `moa-pruebas` | Disponible, aplicada en EXP-7 y EXP-6b | Lista mínima de abajo |
 | Conectores, tiempo real, voz, descargas, escritorio | `moa-integraciones` | Planificada | Declara con `moa-arquitectura` y avisa que el patrón no está documentado |
 | Interfaz, design system, diagramas | `moa-diseno` | Planificada | Avisa que la skill no existe todavía |
-| Compartir una app con Claude con gente de otra cuenta, o sacar un artifact a un repo reconstruible | `moa-empaquetado` | Disponible, probada en un caso entre cuentas (E51) | No exportes datos personales ni configuración de la cuenta; no prometas que la copia funciona en cualquier cuenta |
+| Compartir una app con Claude con gente de otra cuenta, o sacar un artifact a un repo reconstruible | `moa-empaquetado` | Disponible, probada con dos paquetes en una cuenta Free (E51, E63 a E66) | No exportes datos personales ni configuración de la cuenta; no prometas que la copia funciona en cualquier cuenta |
 
 Si la persona nombra una skill de la v1 (por ejemplo `csp-form-handling`), busca su destino en `references/mapa-v1-v2.md`.
 

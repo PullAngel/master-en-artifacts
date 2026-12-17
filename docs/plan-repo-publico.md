@@ -30,6 +30,18 @@ Principios:
 | Licencia | Hecho: MIT en `LICENSE`, alcance en `AVISO-TERCEROS.md` |
 | README principal | Preparado en la rama para la v2; el de la v1 queda en `docs/historico/README-v1.md`. Entra a `main` junto con la v2, nunca después |
 
+### Estado al 2026-12-17
+
+| Comprobación | Estado |
+|---|---|
+| README al día con 7 skills, EXP-6b y EXP-7, y con el tipo de cada prueba | Hecho |
+| `docs/catalogo.md` (documento 4 de la tabla de abajo) | Hecho: skills `moa-` con su caso real y su estado de instalación, planificadas y las 28 de la v1 |
+| `docs/instalacion.md` (documento 2) | Parcial: solo lo oficial y lo comprobado en el entorno. Se reescribe después de EXP-4 |
+| Prueba de sala limpia, fase 1 | Hecha el 2026-12-17 en un clon nuevo: todas las comprobaciones pasan, sin rutas locales ni referencias a la capa personal |
+| Prueba de sala limpia, fase 2 | Preparada como EXP-4 (`evidencia/experimentos/exp-4-instalacion.md`, zips con `herramientas/empaquetar_skills.py`). Sin correr |
+| Coherencia entre README, catálogo y orquestadora | Automatizada: `herramientas/validar_documentos.py` |
+| Documentos 3, 5, 6, 7 y 8 de la tabla de abajo | Sin escribir |
+
 ## Documentación pública planificada
 
 | # | Documento | Contenido | Se puede escribir ya | Pendiente de verificar |

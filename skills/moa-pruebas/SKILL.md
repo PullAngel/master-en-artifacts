@@ -7,7 +7,7 @@ description: Prueba un Claude Artifact antes de entregarlo: revisión estática,
 
 Cómo comprobar que un artifact funciona antes de entregar el link, con la menor intervención humana posible, y cómo decir qué se probó de verdad.
 
-**Estado:** escrita, sin probar en una cuenta real. Sale de lo aprendido en EXP-6a (E48 a E53). Su primera prueba real es EXP-7.
+**Estado:** escrita después de EXP-6a (E48 a E53). Su procedimiento se aplicó en la app de EXP-7, en la cuenta A (E55 a E59) y en la cuenta B (EXP-6b, E60, E61 y E63 a E67): la autoprueba, el registro guardado en `db`, Detener con una llamada en curso y las lecturas del servidor funcionaron en esos casos. La skill en sí nunca se instaló en claude.ai (EXP-4).
 
 ## Cuándo usarla
 

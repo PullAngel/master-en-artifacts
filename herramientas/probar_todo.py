@@ -11,7 +11,7 @@ Las pruebas reales en claude.ai y las que necesitan otra cuenta o una persona no
 se pueden correr desde acá: el resumen final las lista como pendientes.
 No modifica el repo; las pruebas negativas trabajan sobre una copia temporal.
 """
-import os, pathlib, shutil, subprocess, sys, tempfile
+import os, pathlib, re, shutil, subprocess, sys, tempfile
 sys.dont_write_bytecode = True
 
 raiz = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
@@ -34,6 +34,7 @@ def correr(nombre, tipo, orden, espera=0, env=None, contiene=None):
 
 correr("skills moa-, docs y paquetes", "estática", py + [str(H / "validar_skills.py"), str(raiz)])
 correr("coherencia del registro de evidencia", "estática", py + [str(H / "validar_evidencia.py"), str(raiz)])
+correr("README, catálogo y orquestador coherentes", "estática", py + [str(H / "validar_documentos.py"), str(raiz)])
 correr("respaldo de las citas en las skills moa-", "estática", py + [str(H / "auditar_skills.py"), str(raiz), "--estricto"])
 for man in sorted((raiz / "evidencia/experimentos").glob("*/manifiesto.json")):
     correr(f"paquete {man.parent.name}", "estática", py + [str(H / "validar_paquete.py"), str(man.parent)])
@@ -69,6 +70,18 @@ with tempfile.TemporaryDirectory() as tmp:
         resultados.append(("simulación del Probe", "simulación", None))
         print("SIN NODE: no se corrió la simulación")
 
+    zips1, zips2 = tmp / "zips1", tmp / "zips2"
+    correr("zips de instalación: raíz, SKILL.md y name", "entorno",
+           py + [str(H / "empaquetar_skills.py"), str(raiz), str(zips1)], contiene="OK")
+    correr("zips de instalación: variante skill.md", "entorno",
+           py + [str(H / "empaquetar_skills.py"), str(raiz), str(tmp / "zips-min"), "--skills", "moa-orquestador",
+                 "--archivo", "skill.md", "--sufijo=-minuscula"], contiene="OK")
+    subprocess.run(py + [str(H / "empaquetar_skills.py"), str(raiz), str(zips2)], capture_output=True)
+    iguales = sorted(p.name for p in zips1.glob("*.zip")) == sorted(p.name for p in zips2.glob("*.zip")) and all(
+        p.read_bytes() == (zips2 / p.name).read_bytes() for p in zips1.glob("*.zip")) and any(zips1.glob("*.zip"))
+    resultados.append(("zips de instalación: reproducibles", "entorno", iguales))
+    print(f"{'ok   ' if iguales else 'FALLA'} [entorno] zips de instalación: reproducibles")
+
     copia = tmp / "repo"
     shutil.copytree(raiz, copia, ignore=shutil.ignore_patterns(".git"))
     f = copia / "evidencia/experimentos/exp-6a-resultados.md"
@@ -79,6 +92,12 @@ with tempfile.TemporaryDirectory() as tmp:
     s.write_text(s.read_text(encoding="utf-8") + "\nLa página va sin esqueleto (E14).\n", encoding="utf-8")
     correr("auditoría de citas: detecta una cita débil sin matiz", "entorno",
            py + [str(H / "auditar_skills.py"), str(copia), "--estricto"], espera=1, contiene="citado sin decir que es dudoso")
+
+    r = copia / "README.md"
+    r.write_text(re.sub(r"^\| \[`moa-pruebas`\].*\n", "", r.read_text(encoding="utf-8"), flags=re.M)
+                 + "\nVer E9999 y [esto](docs/no-existe.md).\n", encoding="utf-8")
+    correr("coherencia de documentos: detecta skill faltante, id inexistente y enlace roto", "entorno",
+           py + [str(H / "validar_documentos.py"), str(copia)], espera=1, contiene="enlace roto")
 
 print()
 fallas = [n for n, _, ok in resultados if ok is False]

@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# Estudio local, nunca se publica
+investigacion/local-estudio/

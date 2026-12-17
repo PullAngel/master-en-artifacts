@@ -132,3 +132,5 @@ Las fechas de última escritura salieron de una consulta aparte, porque el lista
 | — | Actualizar un mazo (La sabía) | Aprobado en la página y en el servidor | real en claude.ai, cuenta B | E66 |
 
 EXP-6b queda cerrado con dos límites: leer la declaración y las reglas desde un chat normal de la cuenta B, y saber si el servidor deja de trabajar al cortar una llamada (E45). Ninguno de los dos se puede resolver con otra corrida igual.
+
+Actualización del 2026-12-17, 17:24 UTC (F-EXP6B-3, E67): el autor confirmó que el 2026-12-16 apretó "Empezar registro nuevo". Eso explica el hueco de la carga 1; la 0.2.0 no pierde el registro al abrir.

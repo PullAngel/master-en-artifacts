@@ -34,7 +34,7 @@ Todo está escrito con palabras propias. Ningún bloque textual del material ent
 | `sample` | API completa, niveles con `inherit` observado en runtime | Resumen más corto, sin `inherit` en la lista; más detalle de búsqueda web | Amplía en búsqueda web. La falta de `inherit` es del resumen: E56 y E61 lo vieron en runtime | E4, E5, E56, E61, E86 |
 | `db` | Rutas, roles, `self`, privado por persona, sin semillas al cargar | Permisos por defecto, `null` sin sesión, semántica del nivel `self`, prácticas de caché y de escritura | Amplía; no contradice | E22, E44, E47, E70, E71 |
 | `user` | "Declaración: sí, con scopes" | `isOwner`, `canEdit` y `can()` funcionan sin declarar; `id()`, `me()` y `profiles()` piden la declaración | Corrige la fila; no atribuible | E69 |
-| `artifact` | Republica la página con su estado; lectores reciben `not_granted` | Igual, más el código `not_writer` y no serializar el DOM vivo | Amplía poco | E68 |
+| `artifact` | Republica la página con su estado; lectores reciben `not_granted` | Igual, más el código `not_writer` y no serializar el DOM vivo | Amplía poco | — |
 | `assets` | 32 MiB observado contra 20 MB oficial | 32 MiB otra vez; restricción de tipos para editores de otra organización | Amplía; el conflicto E7 contra E8 sigue | E7, E8, E74 |
 | `mcp` | Conectores de quien mira; `null` desde afuera | Forma de la declaración, servidores locales `host:`, `watchTool` y `callTool`, errores | Amplía mucho | E10, E76 |
 | `room` | Presencia y eventos; no guarda | API completa, permisos por tema, grupos y pasar una elección a la sesión de Claude de quien mira | Amplía mucho | E77 |
@@ -54,6 +54,7 @@ Todo está escrito con palabras propias. Ningún bloque textual del material ent
 
 - `dictation` recomienda preferirla a `speech`, que no se describe en ninguna parte (E78).
 - La guía de páginas usa `window.claude?.hot`, mientras las reglas comunes dicen que `window.claude` solo trae `use` (E82). Puede ser que `hot` sea un miembro aparte que esas reglas no cuentan. Hay que verlo en una página.
+- La guía de páginas dice que solo un `#nombre` simple llega a `location.hash`; la de embedding dice que en una app con datos compartidos `#/ruta` o `?path=` abre ese lugar dentro del embed (E81). Puede ser otra regla dentro del embed. Agregado en la segunda revisión ([`SEGUNDA-REVISION.md`](SEGUNDA-REVISION.md)).
 
 ## Tabla de hallazgos
 
@@ -95,6 +96,7 @@ Cada fila apunta a su documento y sección (sin texto copiado), al tipo de halla
 | `guide-editorial` | Postura estética | Sin valor | — | Ninguna |
 | `guide-diagrams`, mecánica | Mermaid y DOT quedan como texto | Nuevo | E87 | `errores.md` |
 | `guide-embedding`, todo | `claude.use("embed")` | Nuevo | E81 | Tabla de capacidades; orquestador |
+| `guide-embedding`, destino, contra `guide-pages`, hash | `#/ruta` y `?path=` dentro de un embed contra "solo `#nombre`" | Requiere experimento | E81 | Probar en un embed antes de escribir una regla |
 | `guide-intents-y-tipos`, `list_types` | Mismos diez tipos | Ya cubierto | E24, E84 | Ninguna |
 | `guide-intents-y-tipos`, llenar un tipo | Dónde vive el contenido y cómo se llena | Amplía | E26, E84 | `tipos-nativos.md`; `exportar.md` |
 | `guia-artifacts-claude`, todo | Duplica los otros | Sin valor | E1, E2, E22 | Ninguna |
@@ -347,17 +349,17 @@ Ocho puntos por documento: **Nuevo**, **Ya cubierto**, **Corrige o amplía**, **
 
 Propuestas para un paso siguiente. **No se aplicaron en esta rama:** cada cambio lleva su id y el aviso de que viene de un documento aportado.
 
-| Skill | Archivo | Cambio | Ids |
-|---|---|---|---|
-| `moa-arquitectura` | `capacidades-0.2.110.md` | Nota de que existe 0.2.111. Corregir `user`, `downloads` y `files`. Ampliar `mcp`, `room`, `comments`, `ui`, `desktop`, `tts` y `dictation` en una línea cada una. Agregar `embed` como algo que se usa sin declarar | E68 a E81 |
-| `moa-arquitectura` | `donde-vive-el-estado.md` | Permisos por defecto de `db`, nivel `self`, subcolección privada, nombres resueltos al dibujar | E69, E70, E71 |
-| `moa-arquitectura` | `tipos-nativos.md` | Dónde vive el contenido de un tipo y cómo se llena | E84 |
-| `moa-plataforma-paginas` | `html-y-sandbox.md` | `claude.hot`, `claude:export`, HTML ajeno con DOMPurify y reglas funcionales de diseño | E82, E85, E87 |
-| `moa-plataforma-paginas` | `publicar-y-versionar.md`, `errores.md` | Artifacts de otra organización; archivo que sigue en la versión; Mermaid como texto | E83, E87 |
-| `moa-motor-claude` | `api-sample.md` | Búsqueda web: privacidad de los términos y fuentes con `sample.json` | E86 |
-| `moa-pruebas` | `comprobar-publicado.md` | Listar cada colección con un nivel más bajo; probar la reposición de campos | E55, E71, E82 |
-| `moa-empaquetado` | `reconstruir.md`, `exportar.md` | Restricción de tipos de assets entre organizaciones; tipos con contenido en la base de datos | E74, E84 |
-| `moa-orquestador` | `SKILL.md` | `embed` en la fila de `moa-integraciones` | E81 |
+| Skill | Archivo | Cambio | Hallazgos (tabla de arriba) | Ids |
+|---|---|---|---|---|
+| `moa-arquitectura` | `capacidades-0.2.110.md` | Nota de que existe 0.2.111. Corregir `user`, `downloads` y `files`. Ampliar `mcp`, `room`, `comments`, `ui`, `desktop`, `tts` y `dictation` en una línea cada una. Agregar `embed` como algo que se usa sin declarar | `capacidades-indice`, `capacidad-user`, `-downloads`, `-files`, `-mcp`, `-room`, `-comments`, `-ui`, `-desktop`, `-tts`, `-dictation`; `guide-embedding` | E68 a E81 |
+| `moa-arquitectura` | `donde-vive-el-estado.md` | Permisos por defecto de `db`, nivel `self`, subcolección privada, nombres resueltos al dibujar | `capacidad-db` (permisos, reglas, prácticas); `capacidad-user` | E69, E70, E71 |
+| `moa-arquitectura` | `tipos-nativos.md` | Dónde vive el contenido de un tipo y cómo se llena | `guide-intents-y-tipos`, llenar un tipo | E84 |
+| `moa-plataforma-paginas` | `html-y-sandbox.md` | `claude.hot`, `claude:export`, HTML ajeno con DOMPurify y reglas funcionales de diseño | `guide-pages` (republicar, exportar); `capacidades-indice`, reglas comunes; `guide-design`, reglas de página | E82, E85, E87 |
+| `moa-plataforma-paginas` | `publicar-y-versionar.md`, `errores.md` | Artifacts de otra organización; archivo que sigue en la versión; Mermaid como texto | `guide-pages` (publicar, revisión externa); `guide-diagrams` | E83, E87 |
+| `moa-motor-claude` | `api-sample.md` | Búsqueda web: privacidad de los términos y fuentes con `sample.json` | `capacidad-sample`, búsqueda web | E86 |
+| `moa-pruebas` | `comprobar-publicado.md` | Listar cada colección con un nivel más bajo; probar la reposición de campos | `capacidad-db`, herramientas del servidor; `guide-pages`, republicar | E55, E71, E82 |
+| `moa-empaquetado` | `reconstruir.md`, `exportar.md` | Restricción de tipos de assets entre organizaciones; tipos con contenido en la base de datos | `capacidad-assets`, editores de afuera; `guide-intents-y-tipos` | E74, E84 |
+| `moa-orquestador` | `SKILL.md` | `embed` en la fila de `moa-integraciones` | `guide-embedding` | E81 |
 
 `moa-legacy` no cambia: el material no habla de las APIs viejas.
 

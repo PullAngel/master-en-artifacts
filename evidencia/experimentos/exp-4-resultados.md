@@ -1,6 +1,6 @@
 # EXP-4 · Resultados en claude.ai
 
-Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18. Zips del 2026-12-18 (ocho skills, `exp-4-instalacion` del canal). Fuentes: F-EXP4-A (mensaje del autor con la copia de la conversación) y F-RT13 (lista de skills de una sesión de Claude Duet de la misma cuenta). Afirmaciones E147 a E151. Lo que sigue es paráfrasis; la copia literal queda fuera del repo.
+Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18. Zips del 2026-12-18 (ocho skills, `exp-4-instalacion` del canal). Fuentes: F-EXP4-A (mensaje del autor con la copia de la conversación) y F-RT13 (lista de skills de una sesión de Claude Duet de la misma cuenta). Afirmaciones E147 a E152 (E152 sale de F-EXP4-B, un segundo mensaje del autor). Lo que sigue es paráfrasis; la copia literal queda fuera del repo.
 
 ## Respuestas a las preguntas del protocolo
 
@@ -15,6 +15,7 @@ Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18
 
 ## Lo que salió de yapa
 
+- **Dónde se ven (E152):** no hay sección de skills aparte. Buscar "skills" en la configuración lleva a la de plugins, que filtra entre todo, conectores y skills; lo instalado aparece entre los otros plugins con la etiqueta de skill.
 - **Sincronización (E150):** las dos skills aparecieron en una sesión de Claude Duet de la misma cuenta minutos después, con su descripción.
 - **Primera publicación (E151):** en la conversación, `publish_files` con capacidades en una página nueva devolvió 422. En la primera publicación solo acepta `downloads`, `db`, `assets` y `user` con sus valores por defecto; el resto va después con `declare_capabilities`. Las skills ya dicen "página nueva: publicar y después declarar" (E21), pero no dicen que pasar capacidades al publicar falla, y en ese paso ninguna skill estaba cargada.
 - **Artifact de la conversación:** la sesión creó en la cuenta A un artifact privado de prueba ("Resumidor de notas"). Es del autor; este repo no lo toca.
@@ -46,7 +47,6 @@ Y en `capacidades-0.2.110.md`, "Reglas generales", se agregaría al final de la 
 ## Qué queda abierto
 
 - Instalar de verdad la variante con `skill.md`.
-- Si existe una sección de skills aparte de la de plugins.
 - Repetir el paso 5 con la descripción propuesta.
 - Claude Code: por sincronización y con archivos locales.
 - Otra cuenta (la B, Free).

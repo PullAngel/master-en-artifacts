@@ -1,6 +1,6 @@
 # Instalación
 
-Estado al 2026-12-18: **dos skills se instalaron en claude.ai en la cuenta A (EXP-4, E147 a E151); ninguna en Claude Code.** Esta guía separa lo que dice la ayuda oficial, lo que este repo comprobó y lo que falta probar. No agrega pasos que nadie haya hecho.
+Estado al 2026-12-18: **dos skills se instalaron en claude.ai en la cuenta A (EXP-4, E147 a E152); ninguna en Claude Code.** Esta guía separa lo que dice la ayuda oficial, lo que este repo comprobó y lo que falta probar. No agrega pasos que nadie haya hecho.
 
 ## Lo que dice la ayuda oficial
 
@@ -22,6 +22,7 @@ Fuentes: [How to create custom skills](https://support.claude.com/en/articles/12
 | Que Claude elija la skill sin nombrarla | Real en claude.ai, cuenta A | **No** en el pedido de prueba (E149) |
 | Que la use al nombrarla y lea un archivo de otra skill instalada | Real en claude.ai, cuenta A | **Sí**, con `moa-orquestador` y `moa-arquitectura` instaladas (E149) |
 | Que aparezca en Claude Duet de la misma cuenta | Real | **Sí**, minutos después (E150) |
+| Dónde se ve en la configuración | Real en claude.ai, cuenta A | En la sección de plugins, filtrando por skills; no hay sección aparte (E152) |
 | Claude Code, por sincronización o con archivos locales | Real | **Sin probar** (EXP-4) |
 
 ## Armar los zips

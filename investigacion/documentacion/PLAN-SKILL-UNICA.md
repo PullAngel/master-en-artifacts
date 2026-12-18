@@ -1,6 +1,6 @@
 # Plan · una sola skill para artifacts (`moa-maestro`)
 
-Estado: plan, sin aplicar. Ninguna skill cambia hasta el sí del autor. Rama `investigacion/documentacion-artifacts`. Las 28 skills de v1 no se tocan.
+Estado: plan, sin aplicar, ajustado por el [consejo](CONSEJO-SKILL-UNICA.md) (ver "Ajustes del consejo" al final; donde choquen, mandan los ajustes). Ninguna skill cambia hasta el sí del autor. Rama `investigacion/documentacion-artifacts`. Las 28 skills de v1 no se tocan.
 
 ## Por qué
 
@@ -124,3 +124,16 @@ Cuenta A, solo `moa-maestro` instalada (granulares quitadas). Tres chats nuevos,
 4. `trucos.md` con la auditoría.
 5. README, catálogo, guía de instalación y PARA-CONTINUAR.
 6. Zips en los archivos del canal e instrucciones de la batería.
+
+## Ajustes del consejo (2026-12-18)
+
+Mandan sobre lo anterior donde choquen.
+
+1. **Línea base primero.** Antes del paso 1, un set fijo de 12 pedidos en conversaciones nuevas sin ninguna skill: 6 que deberían usar la skill (lista de compras, gastos, quiz, una página que use Claude, editar un artifact existente, uno en inglés), 3 que no (script de Python con la API, un documento, un gráfico en el chat) y 3 ambiguos ("un dashboard", "una página", un HTML para descargar). Se anota cada falla concreta. Lo que no falla sin skill no entra en `SKILL.md`.
+2. **Descripción sin "siempre", en palabras de usuario y con el motivo (200 caracteres):** "Cargala antes de crear, publicar o editar un artifact: app, herramienta, juego o página en Claude que guarde datos, use Claude o se comparta. Evita errores al publicar. No para código fuera de Claude." La regla anti-sobreingeniería queda: en una página sin datos ni Claude la skill puede no aportar.
+3. **Activación en dos capas.** La instalación suma un paso: una línea en las preferencias de la cuenta o en las instrucciones del proyecto que diga cargar `moa-maestro` antes de crear o editar un artifact. La descripción es la red.
+4. **Contenido.** `SKILL.md` lleva una tabla "errores que la documentación no avisa" con el 422 primero. En la skill entran solo trucos probados; cada uno lleva versión de contrato y fecha de la prueba. Los compatibles e hipótesis quedan en el registro, no en la skill.
+5. **Medición.** El mismo set de 12, tres condiciones: sin skill, con skill, con skill y preferencia. Cada fila con superficie, modelo y fecha. Se mide si se carga, si el artifact funciona y cuánto leyó la skill. Reemplaza la tabla de 3 chats.
+6. **Granulares.** Se mantienen como salida secundaria del empaquetador, en una sección avanzada del README; no se promocionan.
+7. **Publicación** (con el sí del autor, ningún paso de estos es automático): release con un solo zip y su sha256; README con dos frases de qué es un artifact, un antes y después del 422, la tabla de activación medida y un resumen en inglés; v1 en una carpeta de archivo; licencia MIT sin cambios. Sin hallazgos de red team en el repo público hasta haber pasado por divulgación responsable.
+8. **Orden de trabajo:** 0) línea base; después los pasos 1 a 6 de arriba, con el paso 4 limitado a probados.

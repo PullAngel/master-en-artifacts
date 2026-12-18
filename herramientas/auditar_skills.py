@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audita el respaldo de las afirmaciones de las skills moa-.
 
-Cruza cada id E citado en skills/moa-*/ con su etiqueta y su confianza en
+Cruza cada id E citado en skills/moa-maestro/ con su etiqueta y su confianza en
 evidencia/registro.md y avisa de:
 
 - citas débiles sin matiz: un id con etiqueta pendiente, ingeniería inversa o
@@ -9,8 +9,8 @@ evidencia/registro.md y avisa de:
   dudoso (sin probar, pendiente, verificar, filtración, borrador...);
 - rangos viejos en "Procedencia" ("Los ids E1 a E38") que no cubren los ids
   que la skill cita;
-- skills planificadas en el ruteo del orquestador que no existen como carpeta
-  (informativo).
+- trucos de references/trucos.md cuya evidencia no tiene confianza alta o media
+  (solo entran trucos probados).
 
 También imprime, por skill, cuántas citas hay de cada tipo de respaldo.
 
@@ -86,7 +86,7 @@ def ids_en(texto):
 
 def auditar(raiz):
     registro = leer_registro(raiz)
-    informe = {"skills": {}, "debiles_sin_matiz": [], "rangos_viejos": [], "planificadas": [], "inexistentes": []}
+    informe = {"skills": {}, "debiles_sin_matiz": [], "rangos_viejos": [], "planificadas": [], "inexistentes": [], "trucos_debiles": []}
     carpetas = sorted(p for p in (raiz / "skills").glob("moa-*") if p.is_dir())
     for carpeta in carpetas:
         conteo = {}
@@ -122,6 +122,18 @@ def auditar(raiz):
                 if fuera:
                     informe["rangos_viejos"].append(
                         f"{skill_md.relative_to(raiz).as_posix()}: Procedencia dice E{m.group(1)} a E{tope} pero la skill cita {', '.join(fuera)}")
+    trucos = raiz / "skills" / "moa-maestro" / "references" / "trucos.md"
+    if trucos.exists():
+        for n, linea in enumerate(trucos.read_text(encoding="utf-8").splitlines(), 1):
+            if not linea.startswith("| ") or linea.startswith("| Truco") or linea.startswith("|---"):
+                continue
+            ids = ids_en(linea.rsplit("|", 2)[-2])
+            if not ids:
+                informe["trucos_debiles"].append(f"trucos.md:{n}: truco sin evidencia")
+            for i in sorted(ids):
+                dato = registro.get(i)
+                if dato is None or es_debil(dato):
+                    informe["trucos_debiles"].append(f"trucos.md:{n}: {i} no respalda un truco probado")
     orq = raiz / "skills" / "moa-orquestador" / "SKILL.md"
     if orq.exists():
         for nombre in re.findall(r"`(moa-[a-z-]+)`\s*\|\s*Planificada", orq.read_text(encoding="utf-8")):
@@ -145,12 +157,13 @@ def main(argv):
             f"{p['skill']} ({'existe' if p['existe'] else 'no existe'})" for p in informe["planificadas"]) or "ninguna"))
         for clave, titulo in (("inexistentes", "Ids inexistentes"),
                               ("debiles_sin_matiz", "Citas débiles sin matiz"),
-                              ("rangos_viejos", "Rangos de Procedencia viejos")):
+                              ("rangos_viejos", "Rangos de Procedencia viejos"),
+                              ("trucos_debiles", "Trucos con respaldo débil")):
             filas = informe[clave]
             print(f"{titulo}: {len(filas)}")
             for f in filas:
                 print("  - " + f)
-    problemas = len(informe["debiles_sin_matiz"]) + len(informe["rangos_viejos"]) + len(informe["inexistentes"])
+    problemas = len(informe["debiles_sin_matiz"]) + len(informe["rangos_viejos"]) + len(informe["inexistentes"]) + len(informe["trucos_debiles"])
     if "--estricto" in argv and problemas:
         return 1
     return 0

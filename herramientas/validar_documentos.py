@@ -4,10 +4,10 @@
 Uso: python3 -I herramientas/validar_documentos.py RUTA_DEL_REPO
 
 Comprueba:
-- el README, docs/catalogo.md y la tabla de ruteo de moa-orquestador nombran
-  exactamente las skills moa- que existen como carpeta;
-- las skills que la orquestadora marca como planificadas no existen como carpeta y
-  aparecen en el README y en el catálogo como planificadas;
+- el README y docs/catalogo.md nombran exactamente moa-maestro y sus granulares,
+  y avisan que se instala una opción o la otra;
+- el SKILL.md de moa-maestro cita cada área de references/ y no quedan carpetas
+  moa- sueltas en skills/;
 - cada id E citado en el README y en docs/ existe en evidencia/registro.md;
 - cada enlace relativo de esos archivos lleva a un archivo o carpeta del repo;
 - ni el README ni el catálogo ni la guía de instalación dicen que una skill se
@@ -30,16 +30,14 @@ def leer(rel):
     return p.read_text(encoding="utf-8")
 
 
-existentes = {p.name for p in (raiz / "skills").iterdir() if p.is_dir() and p.name.startswith("moa-")}
+maestro = raiz / "skills" / "moa-maestro"
+granulares = {p.stem for p in (maestro / "granulares").glob("moa-*.md")}
+existentes = {"moa-maestro"} | granulares
 readme = leer("README.md")
 catalogo = leer("docs/catalogo.md")
 instalacion = leer("docs/instalacion.md")
-orq = leer("skills/moa-orquestador/SKILL.md")
+principal = leer("skills/moa-maestro/SKILL.md")
 reg = leer("evidencia/registro.md")
-
-ruteo = re.findall(r"^\| [^|]+ \| `(moa-[a-z-]+)` \| ([^|]+) \|", orq, re.M)
-escritas_orq = {s for s, estado in ruteo if not estado.strip().startswith("Planificada")} | {"moa-orquestador"}
-planificadas = {s for s, estado in ruteo if estado.strip().startswith("Planificada")}
 
 def tabla_skills(texto):
     return set(re.findall(r"^\| \[`(moa-[a-z-]+)`\]", texto, re.M))
@@ -47,17 +45,17 @@ def tabla_skills(texto):
 for nombre, texto in (("README.md", readme), ("docs/catalogo.md", catalogo)):
     en_tabla = tabla_skills(texto)
     for s in existentes - en_tabla: err(f"{nombre}: falta la skill {s} en la tabla")
-    for s in en_tabla - existentes: err(f"{nombre}: nombra {s}, que no existe como carpeta")
-    for s in planificadas:
-        if s not in texto: err(f"{nombre}: no menciona la skill planificada {s}")
-for s in existentes - escritas_orq: err(f"moa-orquestador: la tabla de ruteo no nombra {s} como disponible")
-for s in escritas_orq - existentes: err(f"moa-orquestador: marca {s} como disponible y no existe")
-for s in planificadas & existentes: err(f"moa-orquestador: marca {s} como planificada y ya existe")
+    for s in en_tabla - existentes: err(f"{nombre}: nombra {s}, que no existe")
+    if not re.search(r"una, no las dos|una(?:\*\*)? de las dos opciones, no las dos", texto, re.I):
+        err(f"{nombre}: no avisa que se instala la única o las granulares, no las dos")
+areas = {p.name for p in (maestro / "references").iterdir() if p.is_dir()} if (maestro / "references").is_dir() else set()
+for area in sorted(areas):
+    if f"references/{area}/" not in principal:
+        err(f"moa-maestro/SKILL.md: el flujo no cita el área references/{area}/")
+otras = {p.name for p in (raiz / "skills").iterdir() if p.is_dir() and p.name.startswith("moa-")} - {"moa-maestro"}
+for s in sorted(otras): err(f"skills/{s}: quedó una carpeta moa- fuera de moa-maestro")
 n = len(existentes)
-palabras = {5: "cinco", 6: "seis", 7: "siete", 8: "ocho"}
-for k, w in palabras.items():
-    if k != n and re.search(rf"\b(?:{w}|{k}) skills `?moa-", readme, re.I):
-        err(f"README.md: dice {w} skills moa- y hay {n}")
+planificadas = set()
 
 ids_e = set(re.findall(r"^\| (E\d+) \|", reg, re.M))
 docs = [raiz / "README.md", *sorted((raiz / "docs").rglob("*.md"))]
@@ -80,7 +78,7 @@ if exp4_sin_correr:
         if re.search(r"\binstalada en claude\.ai\b|\bse instaló en claude\.ai\b|\bse instalaron\b", texto, re.I):
             err(f"{nombre}: dice que una skill se instaló, y EXP-4 sigue sin correr")
 
-print(f"skills moa- existentes: {n}, planificadas: {len(planificadas)}, documentos revisados: {len(docs)}")
+print(f"skills moa-: la única y {len(granulares)} granulares, documentos revisados: {len(docs)}")
 for e in errores:
     print("ERROR", e)
 print("OK" if not errores else f"{len(errores)} errores")

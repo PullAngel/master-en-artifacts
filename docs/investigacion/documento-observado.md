@@ -40,7 +40,7 @@ El archivo tiene dos partes.
 
 - La parte 2 coincide casi palabra por palabra con la respuesta de `guide` (tema `pages`) observada el 2026-12-16 en el servidor de artifacts (E43).
 - La parte 1 resume temas que también aparecen en esa respuesta; está redactada por el autor.
-- Los temas cubren reglas de página que este repositorio ya documenta con palabras propias en `skills/moa-plataforma-paginas/` (estructura HTML, sandbox y CSP, metadatos y datasets, publicación y versiones, errores).
+- Los temas cubren reglas de página que este repositorio ya documenta con palabras propias en `skills/moa-maestro/references/publicar/` (estructura HTML, sandbox y CSP, metadatos y datasets, publicación y versiones, errores).
 
 ### Inferencia (lo que se deduce, con riesgo de error)
 

@@ -33,13 +33,13 @@ Con Python 3, desde la raíz del repo:
 python3 -I herramientas/empaquetar_skills.py . /ruta/de/salida
 ```
 
-Arma `moa-orquestador.zip`, `moa-arquitectura.zip` y uno por cada skill `moa-`, y muestra el tamaño, el sha256 y las referencias a otras skills de cada uno. Para una sola skill: `--skills moa-orquestador`.
+Arma `moa-maestro.zip`, la skill única con todas sus referencias, y muestra el tamaño y el sha256. Con `--modo granular` arma un zip por cada granular, con las áreas de `references/` que cita, y comprueba que cada cita quede dentro del zip. Instalá una de las dos opciones, no las dos.
 
 ## Qué falta saber antes de recomendar un procedimiento
 
 1. **`SKILL.md` o `skill.md`.** La ayuda escribe `skill.md`; este repo y Claude Code usan `SKILL.md`. En claude.ai, `SKILL.md` entra (E147); la variante en minúsculas no se terminó de probar (E148).
-2. **Referencias entre skills.** Varias nombran archivos de otra con rutas `../moa-…`. Instaladas por separado, esas rutas pueden no resolverse. Las skills dicen qué hacer en ese caso: nombrar la skill que falta y seguir sin inventar su contenido.
-3. **Qué instalar primero.** `moa-orquestador` y `moa-arquitectura` juntas funcionan cuando se nombra la orquestadora en el pedido (E149). Con una sola de las demás instalada, la orquestadora avisa que falta y no inventa. Sin nombrarla, en el pedido de prueba no se activó: conviene decir "usá moa-orquestador".
+2. **Referencias entre skills.** Ya no hay rutas `../moa-…`: cada zip lleva dentro todo lo que cita, también en modo granular.
+3. **Si se activa sola.** Con las skills anteriores, `moa-orquestador` y `moa-arquitectura` funcionaron al nombrar la orquestadora en el pedido (E149), pero sin nombrarla no se activó. `moa-maestro` tiene una descripción nueva para eso; si se activa sola se mide en EXP-15, todavía sin correr.
 
 El procedimiento para responder estas preguntas está en [`../evidencia/experimentos/exp-4-instalacion.md`](../evidencia/experimentos/exp-4-instalacion.md). Resultados en [`../evidencia/experimentos/exp-4-resultados.md`](../evidencia/experimentos/exp-4-resultados.md); falta Claude Code y otra cuenta.
 

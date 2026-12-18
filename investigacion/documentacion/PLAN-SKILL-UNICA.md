@@ -1,6 +1,6 @@
 # Plan · una sola skill para artifacts (`moa-maestro`)
 
-Estado: plan, sin aplicar, ajustado por el [consejo](CONSEJO-SKILL-UNICA.md) (ver "Ajustes del consejo" al final; donde choquen, mandan los ajustes). Ninguna skill cambia hasta el sí del autor. Rama `investigacion/documentacion-artifacts`. Las 28 skills de v1 no se tocan.
+Estado: estructura aplicada el 2026-12-18 con el sí del autor, ajustada por el [consejo](CONSEJO-SKILL-UNICA.md) (ver "Ajustes del consejo" al final; donde choquen, mandan los ajustes). La medición quedó en 6 pedidos y 2 condiciones (sin y con skill), no en 12 y 3. El contenido del `SKILL.md` sigue provisional hasta EXP-15. Rama `investigacion/documentacion-artifacts`. Las 28 skills de v1 no se tocan.
 
 ## Por qué
 

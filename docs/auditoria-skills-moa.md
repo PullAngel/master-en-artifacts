@@ -1,5 +1,7 @@
 # Auditoría de las skills `moa-` (2026-12-16, después de EXP-6a)
 
+> Auditoría histórica: describe las skills `moa-` separadas, antes de fusionarlas en `moa-maestro` el 2026-12-18. Los nombres de archivo y skill que usa son los de entonces.
+
 Nota del 2026-12-17: esta auditoría es una foto del 2026-12-16. Después se escribió `moa-pruebas` (son 7 las skills escritas y 4 las planificadas) y corrieron EXP-7 y EXP-6b (E55 a E67). El estado vigente está en `catalogo.md`.
 
 Revisión de las skills `moa-` contra el registro de evidencia, hecha después de cerrar EXP-6a. Cada hallazgo dice de qué tipo de prueba sale, con los tipos de `entorno-y-pruebas.md`.

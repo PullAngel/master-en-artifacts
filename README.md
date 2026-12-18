@@ -2,24 +2,31 @@
 
 Biblioteca de skills para que Claude diseñe, publique y comparta Claude Artifacts con el contrato actual de la plataforma (`claude.use()`), incluidas las apps que usan Claude como motor.
 
-**Estado (2026-12-17):** la versión 2 está en desarrollo en la rama `v2/paso-1-base`; `main` todavía muestra la versión 1. Hay ocho skills `moa-` escritas, que pasan los validadores estáticos del repo. **Ninguna se instaló todavía como skill en claude.ai ni en Claude Code** (EXP-4). Lo que sí se probó en cuentas reales es el contenido de algunas, aplicado por una sesión de Claude que leía el repo: dos apps reconstruidas desde un paquete en una cuenta Free (EXP-6a y EXP-6b) y una app de prueba en la cuenta del autor (EXP-7). Cada afirmación técnica tiene su fuente y su fecha en [`evidencia/registro.md`](evidencia/registro.md).
+**Estado (2026-12-18):** la versión 2 está en desarrollo en la rama `investigacion/documentacion-artifacts`; `main` todavía muestra la versión 1. La v2 es una sola skill, `moa-maestro`, con un área por carpeta en `references/`; las siete skills anteriores se pueden instalar sueltas desde la misma fuente. Las skills anteriores ya se instalaron en claude.ai (EXP-4): nombrarlas funciona y la activación sola fue inconsistente (E149, E156, E158). `moa-maestro` todavía no se instaló: la línea base que decide su contenido es EXP-15. Cada afirmación técnica tiene su fuente y su fecha en [`evidencia/registro.md`](evidencia/registro.md).
 
 Proyecto independiente. No es de Anthropic ni está respaldado por Anthropic. Ver [Licencia](#licencia).
 
 ## Skills actuales (v2)
 
+Instalá **una** de las dos opciones, no las dos: compiten por el mismo pedido.
+
 | Skill | Para qué | Estado |
 |---|---|---|
-| [`moa-orquestador`](skills/moa-orquestador/SKILL.md) | Punto de entrada: entiende el pedido y deriva a la skill que corresponde | Escrita |
-| [`moa-arquitectura`](skills/moa-arquitectura/SKILL.md) | Elegir capacidades, dónde vive cada dato, tipo nativo o página | Escrita; su tabla de runtime cita casos reales |
-| [`moa-plataforma-paginas`](skills/moa-plataforma-paginas/SKILL.md) | Publicar y versionar páginas, sandbox, CSP, metadatos, datasets | Escrita |
-| [`moa-motor-claude`](skills/moa-motor-claude/SKILL.md) | Usar Claude dentro de la página con `sample`: 11 patrones | Escrita |
-| [`moa-legacy`](skills/moa-legacy/SKILL.md) | Reconocer y migrar artifacts con `window.claude.complete` y `window.storage` | Escrita |
-| [`moa-empaquetado`](skills/moa-empaquetado/SKILL.md) | Exportar un artifact a un paquete que otra persona reconstruye en su cuenta | Escrita; dos paquetes reconstruidos en una cuenta Free (EXP-6a, EXP-6b) |
-| [`moa-pruebas`](skills/moa-pruebas/SKILL.md) | Probar un artifact antes de entregarlo: estática, simulación, autoprueba en la página y lecturas del servidor | Escrita; su procedimiento se aplicó en EXP-7 y EXP-6b |
-| [`moa-laboratorio`](skills/moa-laboratorio/SKILL.md) | Medir con una página sonda qué da el runtime en una cuenta y superficie antes de construir la app | Escrita; sale de EXP-8, corrido en el teléfono, Brave y la app de escritorio |
+| [`moa-maestro`](skills/moa-maestro/SKILL.md) | La skill única: cuándo no usarla, errores que la documentación no avisa, flujo de seis pasos y trucos probados | Escrita; sin instalar (EXP-15) |
 
-"Escrita" quiere decir revisada con los validadores del repo, no probada en cada superficie. El detalle de cada una, con sus referencias, dependencias y casos reales, está en [`docs/catalogo.md`](docs/catalogo.md). Las skills planificadas (`moa-datos`, `moa-seguridad`, `moa-integraciones`, `moa-diseno`) todavía no existen; la orquestadora avisa cuando un pedido cae en una de ellas.
+Granulares, para quien prefiere skills sueltas. Salen de la misma fuente: `herramientas/empaquetar_skills.py --modo granular`.
+
+| Skill | Para qué | Estado |
+|---|---|---|
+| [`moa-arquitectura`](skills/moa-maestro/granulares/moa-arquitectura.md) | Elegir capacidades, dónde vive cada dato, tipo nativo o página | Escrita |
+| [`moa-plataforma-paginas`](skills/moa-maestro/granulares/moa-plataforma-paginas.md) | Publicar y versionar páginas, sandbox, CSP, metadatos, datasets | Escrita |
+| [`moa-motor-claude`](skills/moa-maestro/granulares/moa-motor-claude.md) | Usar Claude dentro de la página con `sample`: 11 patrones | Escrita |
+| [`moa-legacy`](skills/moa-maestro/granulares/moa-legacy.md) | Reconocer y migrar artifacts con `window.claude.complete` y `window.storage` | Escrita |
+| [`moa-empaquetado`](skills/moa-maestro/granulares/moa-empaquetado.md) | Exportar un artifact a un paquete que otra persona reconstruye en su cuenta | Escrita; dos paquetes reconstruidos en una cuenta Free (EXP-6a, EXP-6b) |
+| [`moa-pruebas`](skills/moa-maestro/granulares/moa-pruebas.md) | Probar un artifact antes de entregarlo | Escrita; su procedimiento se aplicó en EXP-7 y EXP-6b |
+| [`moa-laboratorio`](skills/moa-maestro/granulares/moa-laboratorio.md) | Medir con una página sonda qué da el runtime en una cuenta y superficie antes de construir | Escrita; sale de EXP-8 |
+
+"Escrita" quiere decir revisada con los validadores del repo, no probada en cada superficie. El detalle está en [`docs/catalogo.md`](docs/catalogo.md). Las skills que estaban planificadas (`moa-datos`, `moa-seguridad`, `moa-integraciones`, `moa-diseno`) no se crean.
 
 ## Qué está probado y de qué tipo
 
@@ -29,7 +36,8 @@ Proyecto independiente. No es de Anthropic ni está respaldado por Anthropic. Ve
 | Real en claude.ai, cuenta del autor (A) | EXP-6a y EXP-7: publicar en privado, `db`, relecturas del servidor, autoprueba en la página | `db` y las relecturas funcionaron (E49, E53, E55 a E59). `sample` rechazó por límite de uso (E49, E57) |
 | Simulación | Las dos apps de prueba con un `window.claude` falso que imita el contrato | Pasan. No dice nada de claude.ai |
 | Estática y de entorno | Validadores de skills, evidencia, paquetes y documentos; zips de instalación | Pasan |
-| Sin probar | Instalar las skills (EXP-4), compartir con otra persona (EXP-1), si el servidor deja de trabajar al cortar una llamada (E45), y EXP-2, EXP-3, EXP-5 y EXP-6c | Pendiente |
+| Real en claude.ai, instalación (A) | EXP-4: subir las skills anteriores como plugins y pedir un artifact | Se instalan; nombrarlas las carga siempre, la activación sola fue inconsistente (E149, E156, E158) |
+| Sin probar | `moa-maestro` instalada (EXP-15), compartir con otra persona (EXP-1), si el servidor deja de trabajar al cortar una llamada (E45), y EXP-2, EXP-3, EXP-5 y EXP-6c | Pendiente |
 
 ## Compartir una app que usa Claude
 
@@ -45,7 +53,7 @@ El análisis está en [`docs/consejo-compartir-artifacts.md`](docs/consejo-compa
 
 ## Instalación
 
-Todavía no hay un procedimiento probado. [`docs/instalacion.md`](docs/instalacion.md) junta lo que dice la ayuda oficial, cómo armar los zips con `herramientas/empaquetar_skills.py` y lo que falta saber: si claude.ai acepta `SKILL.md` en mayúsculas, si funcionan las referencias entre skills y cómo se comporta en Claude Code. La prueba que lo responde está en [`evidencia/experimentos/exp-4-instalacion.md`](evidencia/experimentos/exp-4-instalacion.md).
+[`docs/instalacion.md`](docs/instalacion.md) dice lo comprobado en EXP-4: en claude.ai las skills se suben como plugin (un zip con `SKILL.md`) desde la configuración, y nombrar la skill en el pedido la carga. Los zips se arman con `herramientas/empaquetar_skills.py`: por defecto el de `moa-maestro`, con `--modo granular` las sueltas.
 
 ## Material histórico de la v1
 
@@ -55,7 +63,7 @@ Las 28 skills sin prefijo `moa-` de [`skills/`](skills/) son la versión 1. Se c
 - 23 de sus descripciones pasan los 200 caracteres que admite claude.ai, así que no se suben tal como están (E12);
 - son borradores que su autor marcó como sin verificar.
 
-Qué parte de cada una pasó a la v2: [`mapa-v1-v2.md`](skills/moa-orquestador/references/mapa-v1-v2.md) y [`docs/catalogo.md`](docs/catalogo.md). El README original de la v1: [`docs/historico/README-v1.md`](docs/historico/README-v1.md).
+Qué parte de cada una pasó a la v2: [`mapa-v1.md`](skills/moa-maestro/references/mapa-v1.md) y [`docs/catalogo.md`](docs/catalogo.md). El README original de la v1: [`docs/historico/README-v1.md`](docs/historico/README-v1.md).
 
 ## Evidencia y método
 
@@ -87,10 +95,10 @@ python3 -I herramientas/registro_probe.py REGISTRO.md --origen=claude.ai --json
 
 - `validar_skills.py` revisa el frontmatter, las referencias, los ids de evidencia, la sintaxis de los ejemplos de JavaScript (si hay Node) y lo que se puede ver sin abrir el MOA Portable Probe.
 - `validar_evidencia.py` revisa que el registro sea coherente (ids, fuentes, hashes citados) y que nada público traiga enlaces o ids privados de claude.ai.
-- `validar_documentos.py` revisa que el README, el catálogo y la orquestadora nombren las mismas skills, que los ids de evidencia que citan existan y que sus enlaces internos lleven a un archivo.
+- `validar_documentos.py` revisa que el README y el catálogo nombren las mismas skills que existen, que el `SKILL.md` cite cada área, que los ids de evidencia que citan existan y que sus enlaces internos lleven a un archivo.
 - `auditar_skills.py` cruza cada id citado en las skills `moa-` con su etiqueta y su confianza, y avisa si una cita débil aparece sin decir que es dudosa.
 - `validar_paquete.py` revisa un paquete de `moa-empaquetado`: manifiesto, hashes, reglas de `db` y reglas de página.
-- `empaquetar_skills.py` arma un zip reproducible por skill para subirla a claude.ai.
+- `empaquetar_skills.py` arma el zip reproducible de `moa-maestro` o, con `--modo granular`, uno por skill suelta, y comprueba que cada referencia citada esté dentro del zip.
 - `simular_probe.mjs` y `simular_tarjetas.mjs` corren las páginas de prueba con un DOM mínimo y un `window.claude` falso: son simulaciones.
 - `registro_probe.py` convierte el registro del Probe en datos y avisa si un veredicto no tiene respaldo.
 
@@ -99,7 +107,7 @@ Que todo pase no prueba que algo funcione en claude.ai; eso lo dicen las corrida
 ## Estructura
 
 ```text
-skills/moa-*/          skills de la v2
+skills/moa-maestro/    skill de la v2 (granulares en granulares/)
 skills/<otras>/        skills de la v1 (histórico)
 evidencia/             registro de evidencia y experimentos
 docs/                  catálogo, instalación, planes, análisis, investigación e histórico

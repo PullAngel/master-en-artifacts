@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validación estática de las skills moa- del repo.
+"""Validación estática de la skill moa-maestro (y sus granulares) del repo.
 
 Uso: python3 -I herramientas/validar_skills.py RUTA_DEL_REPO
 
@@ -25,33 +25,42 @@ errores, avisos = [], []
 
 def err(msg): errores.append(msg)
 
+def frontmatter(md, esperado, etiqueta):
+    txt = md.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n", txt, re.S)
+    if not m:
+        err(f"{etiqueta}: sin frontmatter"); return
+    campos = dict(l.split(":", 1) for l in m.group(1).splitlines() if ":" in l)
+    campos = {k.strip(): v.strip() for k, v in campos.items()}
+    extra = set(campos) - {"name", "description", "dependencies"}
+    if extra: err(f"{etiqueta}: campos no previstos {sorted(extra)}")
+    nombre, desc = campos.get("name", ""), campos.get("description", "")
+    if nombre != esperado: err(f"{etiqueta}: name '{nombre}' no coincide con {esperado}")
+    if not re.fullmatch(r"[a-z0-9-]{1,64}", nombre): err(f"{etiqueta}: name inválido")
+    if not desc or len(desc) > 200: err(f"{etiqueta}: descripción de {len(desc)} caracteres")
+    print(f"{etiqueta}: descripción {len(desc)} caracteres")
+
+if [s.name for s in skills] != ["moa-maestro"]:
+    err(f"se espera una sola skill moa-maestro en skills/, hay {[s.name for s in skills]}")
 for sk in skills:
     md = sk / "SKILL.md"
     if not md.exists():
         err(f"{sk.name}: falta SKILL.md"); continue
-    txt = md.read_text(encoding="utf-8")
-    m = re.match(r"^---\n(.*?)\n---\n", txt, re.S)
-    if not m:
-        err(f"{sk.name}: sin frontmatter"); continue
-    campos = dict(l.split(":", 1) for l in m.group(1).splitlines() if ":" in l)
-    campos = {k.strip(): v.strip() for k, v in campos.items()}
-    extra = set(campos) - {"name", "description", "dependencies"}
-    if extra: err(f"{sk.name}: campos no previstos {sorted(extra)}")
-    nombre, desc = campos.get("name", ""), campos.get("description", "")
-    if nombre != sk.name: err(f"{sk.name}: name '{nombre}' no coincide con la carpeta")
-    if not re.fullmatch(r"[a-z0-9-]{1,64}", nombre): err(f"{sk.name}: name inválido")
-    if not desc or len(desc) > 200: err(f"{sk.name}: descripción de {len(desc)} caracteres")
-    print(f"{sk.name}: descripción {len(desc)} caracteres")
+    frontmatter(md, sk.name, sk.name)
+    if md.stat().st_size > 6 * 1024:
+        err(f"{sk.name}: SKILL.md pesa {md.stat().st_size} bytes, más de 6 KB")
+    for g in sorted((sk / "granulares").glob("*.md")):
+        frontmatter(g, g.stem, f"{sk.name}/granulares/{g.name}")
+        if not g.stem.startswith("moa-"): err(f"{g.name}: una granular se llama moa-…")
 
     for f in sorted(sk.rglob("*.md")):
         t = f.read_text(encoding="utf-8")
         rel = f.relative_to(raiz)
-        for ref in re.findall(r"`((?:\.\./moa-[a-z-]+/)?references/[\w.-]+\.md)`", t):
-            if not (sk / ref).resolve().exists():
+        for ref in re.findall(r"`(references/[\w./-]+)`", t):
+            if not (sk / ref).exists():
                 err(f"{rel}: referencia rota {ref}")
-        for ref in re.findall(r"`(moa-[a-z-]+)/references/([\w.-]+\.md)`", t):
-            if not (raiz / "skills" / ref[0] / "references" / ref[1]).exists():
-                err(f"{rel}: referencia rota {ref[0]}/references/{ref[1]}")
+        for ref in re.findall(r"(?:\.\./)?moa-[a-z-]+/references/[\w./-]+", t):
+            err(f"{rel}: ruta de la estructura vieja {ref}")
         for e in set(re.findall(r"\b(E\d+)\b", t)):
             if e not in ids_e: err(f"{rel}: cita {e}, que no está en el registro")
         for x in set(re.findall(r"\b(EXP-\d+)\b", t)):
@@ -61,10 +70,10 @@ for sk in skills:
                 err(f"{rel}: {motivo}: {hit}")
 
 # nombres de skills v1 citados en el mapa público
-mapa = raiz / "skills/moa-orquestador/references/mapa-v1-v2.md"
+mapa = raiz / "skills/moa-maestro/references/mapa-v1.md"
 if mapa.exists():
     for n in re.findall(r"^\| `([a-z0-9-]+)` \|", mapa.read_text(encoding="utf-8"), re.M):
-        if n not in v1: err(f"mapa-v1-v2.md: skill v1 inexistente {n}")
+        if n not in v1: err(f"mapa-v1.md: skill v1 inexistente {n}")
 
 # sintaxis de JavaScript
 node = shutil.which("node")

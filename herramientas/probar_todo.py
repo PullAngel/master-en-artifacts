@@ -32,10 +32,10 @@ def correr(nombre, tipo, orden, espera=0, env=None, contiene=None):
     return salida
 
 
-correr("skills moa-, docs y paquetes", "estática", py + [str(H / "validar_skills.py"), str(raiz)])
+correr("skill moa-maestro, granulares, docs y paquetes", "estática", py + [str(H / "validar_skills.py"), str(raiz)])
 correr("coherencia del registro de evidencia", "estática", py + [str(H / "validar_evidencia.py"), str(raiz)])
 correr("README, catálogo y orquestador coherentes", "estática", py + [str(H / "validar_documentos.py"), str(raiz)])
-correr("respaldo de las citas en las skills moa-", "estática", py + [str(H / "auditar_skills.py"), str(raiz), "--estricto"])
+correr("respaldo de las citas y los trucos de moa-maestro", "estática", py + [str(H / "auditar_skills.py"), str(raiz), "--estricto"])
 correr("sensor de cambios del contrato, autoprueba", "entorno", py + [str(H / "huellas_contrato.py"), "autoprueba"], contiene="autoprueba OK")
 correr("huellas del contrato sin texto del servidor", "estática", py + [str(H / "huellas_contrato.py"), "validar", str(raiz / "evidencia/contrato/huellas.json")], contiene="huellas OK")
 for man in sorted((raiz / "evidencia/experimentos").glob("*/manifiesto.json")):
@@ -77,11 +77,15 @@ with tempfile.TemporaryDirectory() as tmp:
     correr("zips de instalación: raíz, SKILL.md y name", "entorno",
            py + [str(H / "empaquetar_skills.py"), str(raiz), str(zips1)], contiene="OK")
     correr("zips de instalación: variante skill.md", "entorno",
-           py + [str(H / "empaquetar_skills.py"), str(raiz), str(tmp / "zips-min"), "--skills", "moa-orquestador",
+           py + [str(H / "empaquetar_skills.py"), str(raiz), str(tmp / "zips-min"),
                  "--archivo", "skill.md", "--sufijo=-minuscula"], contiene="OK")
+    correr("zips de instalación: modo granular, citas resueltas dentro de cada zip", "entorno",
+           py + [str(H / "empaquetar_skills.py"), str(raiz), str(zips1 / "granular"), "--modo", "granular"], contiene="OK")
     subprocess.run(py + [str(H / "empaquetar_skills.py"), str(raiz), str(zips2)], capture_output=True)
-    iguales = sorted(p.name for p in zips1.glob("*.zip")) == sorted(p.name for p in zips2.glob("*.zip")) and all(
-        p.read_bytes() == (zips2 / p.name).read_bytes() for p in zips1.glob("*.zip")) and any(zips1.glob("*.zip"))
+    subprocess.run(py + [str(H / "empaquetar_skills.py"), str(raiz), str(zips2 / "granular"), "--modo", "granular"],
+                   capture_output=True)
+    iguales = sorted(p.name for p in zips1.rglob("*.zip")) == sorted(p.name for p in zips2.rglob("*.zip")) and all(
+        p.read_bytes() == (zips2 / p.relative_to(zips1)).read_bytes() for p in zips1.rglob("*.zip")) and any(zips1.rglob("*.zip"))
     resultados.append(("zips de instalación: reproducibles", "entorno", iguales))
     print(f"{'ok   ' if iguales else 'FALLA'} [entorno] zips de instalación: reproducibles")
 
@@ -91,7 +95,7 @@ with tempfile.TemporaryDirectory() as tmp:
     f.write_text(f.read_text(encoding="utf-8") + "\nCita E999 y el slug 01234567-89ab-cdef-0123-456789abcdef.\n", encoding="utf-8")
     correr("coherencia del registro: detecta id inexistente y slug privado", "entorno",
            py + [str(H / "validar_evidencia.py"), str(copia)], espera=1, contiene="id largo (slug)")
-    s = copia / "skills/moa-arquitectura/references/superficies.md"
+    s = copia / "skills/moa-maestro/references/arquitectura/superficies.md"
     s.write_text(s.read_text(encoding="utf-8") + "\nLa página va sin esqueleto (E14).\n", encoding="utf-8")
     correr("auditoría de citas: detecta una cita débil sin matiz", "entorno",
            py + [str(H / "auditar_skills.py"), str(copia), "--estricto"], espera=1, contiene="citado sin decir que es dudoso")

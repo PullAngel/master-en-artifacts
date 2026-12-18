@@ -56,6 +56,7 @@ with tempfile.TemporaryDirectory() as tmp:
             correr("lector del registro del Probe: detecta un veredicto sin respaldo", "entorno",
                    py + [str(H / "registro_probe.py"), str(malo)], contiene="no muestra una respuesta de sample")
         correr("EXP-7 tarjetas de repaso con window.claude falso", "simulación", [node, str(H / "simular_tarjetas.mjs")])
+        correr("EXP-8 laboratorio de contrato con window.claude falso", "simulación", [node, str(H / "simular_laboratorio.mjs")], contiene="OK")
         # Prueba negativa: si el validador deja pasar citas que no están en el texto, la simulación tiene que fallar.
         html = raiz / "evidencia/experimentos/exp-7-tarjetas/archivos/index.html"
         roto = tmp / "tarjetas-rotas.html"

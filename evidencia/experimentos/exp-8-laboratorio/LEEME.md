@@ -1,0 +1,78 @@
+# EXP-8 · Laboratorio de contrato
+
+Estado: preparado el 2026-12-18 y probado solo en simulación. Sin publicar ni correr en claude.ai.
+
+## Qué es
+
+Una página de diagnóstico que, al abrirse, mide qué ofrece de verdad el entorno de artifacts en lugar de lo que dicen los textos del servidor. Es la idea A de `investigacion/documentacion/SEGUNDA-REVISION.md`. Al abrir no llama a Claude, no escribe en `db`, no descarga, no habla y no pide permisos: solo pide los namespaces con `use()` y lee lo que no necesita consentimiento. Lo que puede pedir permiso o gastar uso queda detrás de botones, y los dos que pueden contar en el uso tienen borde rojo.
+
+El registro vuelve a Claude por `db`: el botón "Guardar registro en db" escribe `lab/registro`, y Claude lo lee con la herramienta del servidor. Nadie tiene que copiar y pegar, aunque el botón Copiar sigue para el chat.
+
+## Qué mide al abrir
+
+| Medición | Hipótesis que pone a prueba | Afirmaciones |
+|---|---|---|
+| Miembros propios de `window.claude` y si es un objeto congelado | Las reglas comunes dicen que solo trae `use` | E85, E99 |
+| Si existe `window.claude.hot`, sus miembros, y si `snapshot` y `ready` responden | La guía de páginas lo describe; las reglas comunes no lo prometen | E82, E98 |
+| `use()` de 18 nombres: las 14 capacidades, `self`, `embed`, `speech` y un nombre inventado. Para cada uno: `null` u objeto, si es promesa, milisegundos, antes o después de `DOMContentLoaded`, miembros y si está congelado | Lo declarado da un namespace; lo no declarado, `null`; un nombre desconocido, `null`; `embed` existe sin estar en la lista; `speech` no existe | E88, E97, E99, E108 |
+| Si `use("db")` pedido dos veces da el mismo objeto, y si `self` y `artifact` dan el mismo | Memoización y alias | E68, E99 |
+| `user` sin declarar: `isOwner()`, `canEdit()`, `can("data.write")`, `id()` y `me()`, con 10 s de tope | Las tres primeras no necesitan declarar; `id()` y `me()` sí. Del id solo se anota el largo, y de `me()` solo los nombres de los campos | E69, E89 |
+| `embed.input()` si `use("embed")` da algo | Una página no embebida recibe `null` | E108 |
+| Un `use()` que no resuelve en 90 s queda marcado | `null` puede tardar más de 60 s | E99 |
+
+## Qué mide con botones
+
+| Botón | Qué llama | Puede pedir permiso | Puede gastar uso |
+|---|---|---|---|
+| Lecturas | `sample.limits()`, `room.canSendToClaudeSession()`, `desktop.install.state()`, `assets.list()` (solo la cantidad) | Puede | No se espera |
+| Probar db | Escribe, lee y borra `lab/_prueba` | No | No |
+| Ofrecer descarga | `downloads.save` de un `.md` con el registro | Sí, la confirmación del navegador | No |
+| Abrir compositor | `comments.openComposer` sobre la tabla (forma solo-compositor, sin consentimiento) | No | No |
+| Probar dictado | `dictation.start()` 4 s; anota estados y cantidad de caracteres, no el texto | Sí, la primera vez | No se sabe |
+| Probar voz | `tts.speak` de una frase corta | Puede | Puede |
+| Probar Claude | Una llamada `quick` de una palabra, sin caché | Sí, la primera vez | Sí |
+| Guardar registro en db | Escribe `lab/registro` | No | No |
+
+## Declaración
+
+`sample`, `db` (regla `lab` de `owner` para leer y escribir), `artifact`, `assets`, `room`, `downloads: true`, `dictation`, `tts`, `desktop` y `comments` solo-compositor. Quedan afuera a propósito:
+
+- `user`, para medir qué responde sin declarar.
+- `ui`, porque toma la fila de Compartir y Comentar de la plataforma.
+- `files`, porque necesita el id de un proyecto de Claude Code y el validador lo rechaza en un paquete.
+- `mcp`, porque necesita nombrar un conector de la persona. Una variante con un conector de solo lectura es decisión del autor.
+
+## Cómo se corre
+
+| # | Paso | Quién | Tipo |
+|---|---|---|---|
+| 1 | `python3 -I herramientas/probar_todo.py .` pasa entero, incluida `simular_laboratorio.mjs` | Claude, en el repo | Estática, entorno y simulación |
+| 2 | Publicar `archivos/index.html` en privado, una vez, sin cambios, con el contrato actual (no 0.0.0) | Claude en una sesión de la cuenta A, con el permiso del autor | Real en claude.ai |
+| 3 | Declarar `capacidades` del manifiesto (página nueva: publicar y después declarar) | Claude | Real en claude.ai |
+| 4 | `read_declaration` (si `downloads` quedó como `true`), `list_files` (sha256 contra el manifiesto) y `db_rules_get` | Claude | Real en claude.ai, solo lectura |
+| 5 | Abrir la página y esperar a que diga "Mediciones al abrir terminadas" (hasta 90 s) | El autor | Real en claude.ai, en la página |
+| 6 | Apretar Lecturas y Probar db. Si quiere, Ofrecer descarga, Abrir compositor y Probar dictado | El autor | Real en claude.ai, en la página |
+| 7 | Opcional, cuenta como uso: Probar voz y Probar Claude | El autor | Real en claude.ai, en la página |
+| 8 | Escribir algo en "Nota de prueba" y pedirle a Claude que republique la página sin cambios | El autor y Claude | Real en claude.ai |
+| 9 | Ver si la nota volvió, y apretar Guardar registro en db | El autor | Real en claude.ai, en la página |
+| 10 | Leer `lab/registro` con `db_get`, y con `asLevel` `view` para ver que no lo lee otro nivel | Claude | Real en claude.ai, solo lectura |
+| 11 | Si hay tiempo, repetir los pasos 5, 6 y 9 en la app de escritorio y en el teléfono. Cada guardado pisa `lab/registro`, así que Claude lo lee después de cada uno | El autor y Claude | Real en claude.ai |
+
+## Cómo se etiqueta cada resultado
+
+- **Estática**: lo que dicen los validadores sobre el paquete.
+- **Simulación**: lo que pasó con `window.claude` falso en `herramientas/simular_laboratorio.mjs`. Prueba la página, no la plataforma.
+- **Entorno**: lo que pasó en el contenedor de Claude (hashes, validadores).
+- **Consulta en vivo**: lo que el servidor dijo en una sesión (E88 a E108). Es texto, no comportamiento.
+- **Pendiente de claude.ai**: todo lo de los pasos 2 a 11 hasta que se corran.
+
+## Qué no hace
+
+- No guarda ids, nombres ni correos: de `user.id()` anota el largo y de `me()` los nombres de los campos.
+- No guarda el texto dictado.
+- No escribe en `db` al abrir.
+- No usa `innerHTML`, `localStorage` ni recursos externos.
+
+## Resultado esperado y qué cambia
+
+Si `isOwner()` responde sin declarar, la fila `user` de `moa-arquitectura` pasa de "sin probar en página" a probada. Si `window.claude.hot` existe y repone la nota tras republicar, `moa-plataforma-paginas` puede recomendar el módulo estándar con evidencia. Si `use("embed")` da un namespace sin estar declarado, se confirma que es una capacidad fuera de la lista. Los tiempos de `use()` fijan cuánto esperar antes de mostrar una página sin funciones.

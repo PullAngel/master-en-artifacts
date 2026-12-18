@@ -1,0 +1,46 @@
+{
+  "formato": "moa-paquete/0.1",
+  "nombre": "moa-laboratorio-contrato",
+  "version": "0.1.0",
+  "titulo": "Laboratorio de contrato",
+  "descripcion": "Página de EXP-8: al abrir mide qué devuelve cada use(), cuánto tarda, qué miembros trae window.claude y qué responde user sin declarar. No llama a Claude, no escribe en db ni pide permisos al abrir; lo que puede gastar uso o pedir permiso queda detrás de botones.",
+  "licencia": "MIT",
+  "origen": {
+    "contrato": "0.2.111",
+    "superficie": "servidor de artifacts de claude.ai",
+    "exportado": "2026-12-18"
+  },
+  "archivos": [
+    {
+      "ruta": "index.html",
+      "sha256": "35d36038624484fb7b16590ce2bcd2c33aa141f76bbca12896a7a38170ad2f89",
+      "bytes": 16776
+    }
+  ],
+  "capacidades": {
+    "sample": {},
+    "db": {
+      "rules": [
+        {
+          "path": "lab",
+          "read": "owner",
+          "write": "owner"
+        }
+      ]
+    },
+    "artifact": {},
+    "assets": {},
+    "room": {},
+    "downloads": true,
+    "dictation": {},
+    "tts": {},
+    "desktop": {},
+    "comments": {
+      "composer_only": true
+    }
+  },
+  "verificacion": {
+    "ruta_diagnostico": null,
+    "probado": []
+  }
+}

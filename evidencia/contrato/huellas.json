@@ -1,0 +1,65 @@
+{
+ "formato": "moa-huellas/0.1",
+ "versiones": {
+  "0.2.110": {
+   "files": {
+    "sha256": "8833412001e3c639bbd7bf100f894b500990fd6382a4193875bb3fb43aafe0f0",
+    "caracteres": 1017,
+    "identificadores": [
+     "await",
+     "bytes",
+     "capabilities",
+     "chan_",
+     "claude.use",
+     "const",
+     "cursor",
+     "files",
+     "files.asSampleTools",
+     "files.download",
+     "files.list",
+     "files.read",
+     "length",
+     "not_found",
+     "null",
+     "offset",
+     "path",
+     "project",
+     "recursive",
+     "revision",
+     "sample",
+     "size"
+    ]
+   }
+  },
+  "0.2.111": {
+   "files": {
+    "sha256": "8833412001e3c639bbd7bf100f894b500990fd6382a4193875bb3fb43aafe0f0",
+    "caracteres": 1017,
+    "identificadores": [
+     "await",
+     "bytes",
+     "capabilities",
+     "chan_",
+     "claude.use",
+     "const",
+     "cursor",
+     "files",
+     "files.asSampleTools",
+     "files.download",
+     "files.list",
+     "files.read",
+     "length",
+     "not_found",
+     "null",
+     "offset",
+     "path",
+     "project",
+     "recursive",
+     "revision",
+     "sample",
+     "size"
+    ]
+   }
+  }
+ }
+}

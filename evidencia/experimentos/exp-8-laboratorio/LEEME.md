@@ -50,7 +50,7 @@ El registro vuelve a Claude por `db`: el botón "Guardar registro en db" escribe
 | 1 | `python3 -I herramientas/probar_todo.py .` pasa entero, incluida `simular_laboratorio.mjs` | Claude, en el repo | Estática, entorno y simulación |
 | 2 | Publicar `archivos/index.html` en privado, una vez, sin cambios, con el contrato actual (no 0.0.0) | Claude en una sesión de la cuenta A, con el permiso del autor | Real en claude.ai |
 | 3 | Declarar `capacidades` del manifiesto (página nueva: publicar y después declarar) | Claude | Real en claude.ai |
-| 4 | `read_declaration` (si `downloads` quedó como `true`), `list_files` (sha256 contra el manifiesto) y `db_rules_get` | Claude | Real en claude.ai, solo lectura |
+| 4 | `read_declaration` (hecho el 2026-12-18: coincide, y `downloads` declarado con `true` queda guardado como `{}`, E109), `list_files` (sha256 contra el manifiesto) y `db_rules_get` | Claude | Real en claude.ai, solo lectura |
 | 5 | Abrir la página y esperar a que diga "Mediciones al abrir terminadas" (hasta 90 s) | El autor | Real en claude.ai, en la página |
 | 6 | Apretar Lecturas y Probar db. Si quiere, Ofrecer descarga, Abrir compositor y Probar dictado | El autor | Real en claude.ai, en la página |
 | 7 | Opcional, cuenta como uso: Probar voz y Probar Claude | El autor | Real en claude.ai, en la página |

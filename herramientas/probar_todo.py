@@ -36,6 +36,8 @@ correr("skills moa-, docs y paquetes", "estática", py + [str(H / "validar_skill
 correr("coherencia del registro de evidencia", "estática", py + [str(H / "validar_evidencia.py"), str(raiz)])
 correr("README, catálogo y orquestador coherentes", "estática", py + [str(H / "validar_documentos.py"), str(raiz)])
 correr("respaldo de las citas en las skills moa-", "estática", py + [str(H / "auditar_skills.py"), str(raiz), "--estricto"])
+correr("sensor de cambios del contrato, autoprueba", "entorno", py + [str(H / "huellas_contrato.py"), "autoprueba"], contiene="autoprueba OK")
+correr("huellas del contrato sin texto del servidor", "estática", py + [str(H / "huellas_contrato.py"), "validar", str(raiz / "evidencia/contrato/huellas.json")], contiene="huellas OK")
 for man in sorted((raiz / "evidencia/experimentos").glob("*/manifiesto.json")):
     correr(f"paquete {man.parent.name}", "estática", py + [str(H / "validar_paquete.py"), str(man.parent)])
 

@@ -1,6 +1,6 @@
 # Resultados de EXP-8: Laboratorio de contrato en la cuenta A
 
-Corrido el 2026-12-18. Procedimiento en `exp-8-laboratorio/LEEME.md`. Este archivo es el registro detallado; el registro de evidencia lo cita como E109 (etapa de servidor), E112 a E117 (página, primera vuelta), E118 (superficie) y E119 a E123 (segunda vuelta).
+Corrido el 2026-12-18. Procedimiento en `exp-8-laboratorio/LEEME.md`. Este archivo es el registro detallado; el registro de evidencia lo cita como E109 (etapa de servidor), E112 a E117 (página, primera vuelta), E118 (superficie), E119 a E123 (segunda vuelta, teléfono) y E124 a E129 (tercera corrida, Brave en Windows).
 
 Son observaciones de un experimento propio, en una cuenta, una superficie y una fecha. No son afirmaciones de Anthropic ni garantías para otras cuentas, planes, superficies o fechas.
 
@@ -149,3 +149,46 @@ El autor apretó el botón dos veces; la página guarda una fila por prueba, con
 ### Relectura (E123)
 
 `lab/registro` quedó en la versión 2: el registro de 0.1.0 (E117) se reemplazó con este. Con `asLevel` `admin`, `interact` y `view`, `db_list` de `lab` da lista vacía.
+
+## Tercera corrida: Brave en Windows (F-EXP8-W, F-EXP8-C y F-RT8)
+
+La misma página 0.1.2, abierta en Brave en Windows (la página informó Chromium), el 2026-12-18. Registro guardado a las 03:08 UTC en `lab/registro` (versión 3, 54 filas), con todos los botones apretados. Sobre la 0.1.1: el autor no sabe si la página del teléfono se actualizó sola; queda sin observar.
+
+### Comparación con el teléfono
+
+| Medición | Teléfono (0.1.2, 02:22 UTC) | Brave en Windows (03:08 UTC) | Afirmación |
+|---|---|---|---|
+| `use("dictation")` | `null` | objeto: `active`, `onFinal`, `onPartial`, `onState`, `start`, `stop` | E124 |
+| `use("tts")` | `null` | objeto: `active`, `add`, `languages`, `mute`, `onLine`, `onPosition`, `onSound`, `onState`, `pause`, `resume`, `setRate`, `soundButton`, `speak`, `stop`, `voices` | E124 |
+| Nombres conocidos | 86 a 95 ms | 2674 a 2683 ms | E125 |
+| `speech` y nombres inventados | 2 ms o menos | 2 ms o menos | E125 |
+| `null` de nombres conocidos | `dictation`, `files`, `mcp`, `tts`, `ui`, 93 ms o más | `files`, `mcp`, `ui`, 2678 ms o más | E125 |
+| `DOMContentLoaded` | 27 ms | 10 ms | E125 |
+| `hot.ready` | 12 ms, con la nota | 276 ms, vacío (carga nueva) | E119, E125 |
+| `me()` por campo | `avatarUrl` y `color` con texto; `email`, `id` en `null`; `name` vacío | Igual | E124 |
+| `embed` | `input()` `null`, `list()` vacía, `fit()` sin valor | Igual | E124 |
+
+### Botones en Brave en Windows
+
+| Botón | Resultado | ms | Teléfono (0.1.0) |
+|---|---|---|---|
+| `sample.limits()` | 262144 bytes, 16 herramientas, `default`, `complex`, `quick`, `inherit` | 0 | Igual |
+| `room.canSendToClaudeSession()` | `available_if_opened` | 24 | `no_session` |
+| `desktop.install.state()` | `unavailable` | 5 | `unavailable` |
+| `assets.list()` | 0 archivos; tope 5000 archivos y 1 GiB | 257 | Igual |
+| `db` set, get, delete, get | `exists: true`, versión 1, `fromCache: false`; después `exists: false` | 229 a 565 | 246 a 458 ms |
+| `downloads.save()` | Rechazó con `declined`: quien mira no aceptó | 14149 | `saved` a los 4,6 s |
+| `.exe` | `rejected_extension` | 67 | Igual |
+| Archivo vacío | `bad_request` | 11 | Igual |
+| `comments.openComposer()` | `opened: true` | 19 | Igual |
+| `dictation.start()` | `starting`, `listening`, `finishing`, `idle` (`stopped`); 25 caracteres, texto no guardado | 5605 | Sin namespace |
+| `tts.speak()` | `playedMs` 1900 | 2916 | Sin namespace |
+| `sample()` `quick` | Respondió; `modelTierApplied: "quick"`, `truncated: false` | 588 | No se apretó |
+
+### Comentario enviado a Claude (E128)
+
+Desde el compositor que abrió `openComposer()`, el autor mandó a Claude un comentario corto. El servidor lo guardó como hilo enviado por el dueño, anclado en la sección de botones, y avisó a la sesión del proyecto alrededor de un segundo después. La sesión contestó en el hilo.
+
+### Relectura (E129)
+
+`lab/registro` quedó en la versión 3; el registro del teléfono se reemplazó en `db` y su contenido está en la sección anterior. Con `asLevel` `view`, `db_list` de `lab` da lista vacía.

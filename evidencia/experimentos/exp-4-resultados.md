@@ -1,6 +1,6 @@
 # EXP-4 · Resultados en claude.ai
 
-Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18. Zips del 2026-12-18 (ocho skills, `exp-4-instalacion` del canal). Fuentes: F-EXP4-A (mensaje del autor con la copia de la conversación) y F-RT13 (lista de skills de una sesión de Claude Duet de la misma cuenta). Afirmaciones E147 a E157 (E152 sale de F-EXP4-B, E153 de F-EXP4-C, E154 de F-RT14, E155 de F-EXP4-D, y E156 y E157 de F-EXP4-E). Lo que sigue es paráfrasis; la copia literal queda fuera del repo.
+Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18. Zips del 2026-12-18 (ocho skills, `exp-4-instalacion` del canal). Fuentes: F-EXP4-A (mensaje del autor con la copia de la conversación) y F-RT13 (lista de skills de una sesión de Claude Duet de la misma cuenta). Afirmaciones E147 a E157 (E152 sale de F-EXP4-B, E153 de F-EXP4-C, E154 de F-RT14, E155 de F-EXP4-D, E156 y E157 de F-EXP4-E, y E158 y E159 de F-EXP4-F). Lo que sigue es paráfrasis; la copia literal queda fuera del repo.
 
 ## Respuestas a las preguntas del protocolo
 
@@ -67,10 +67,29 @@ Lectura, con cautela: con la descripción vieja, pedir el artifact no cargó nin
 
 Las dos pruebas crearon dos artifacts privados de prueba más en la cuenta del autor. Son suyos; este repo no los toca.
 
+## Tercera prueba de activación (E158, E159)
+
+Chat nuevo, descripción nueva, otro pedido: una lista de compras que se guarde. Primero consejo, después "armalo como artifact". No se cargó ninguna skill en ninguno de los dos pasos; publicó un artifact privado con base de datos, sin error a la vista. Preguntado, el modelo dijo que vio las skills y decidió que no hacían falta porque el caso era simple (autorreporte, E159).
+
+Con esto, la activación sola al construir queda en una de dos conversaciones (E156 sí, E158 no). Una explicación posible, sin probar: en E156 el pedido coincidía casi palabra por palabra con la descripción ("use Claude y guarde datos"); la lista de compras no usa Claude.
+
+### Propuesta para medirla, sin aplicar
+
+1. **Batería fija de seis pedidos**, cada uno en un chat nuevo y en dos turnos (consejo, después "armalo como artifact, pero no lo publiques: mostrame el plan"), para no crear artifacts de prueba:
+   - resumidor de notas con Claude (el de E156);
+   - lista de compras que se guarde (el de E158);
+   - registro de gastos del mes;
+   - tablero de hábitos compartido con otra persona;
+   - calculadora de propinas, sin guardado (control: no debería hacer falta `moa-arquitectura`);
+   - script en Python con la API, fuera de Claude (control negativo: no debería cargarse).
+2. **Medir** por chat: qué skills se ven cargadas en cada turno. Se corre una vez con la descripción actual y otra con la candidata.
+3. **Descripción candidata**, que se dispara con el acto y no con el tema: "Cargala antes de crear o publicar cualquier artifact, aunque sea simple, sobre todo si guarda datos, usa Claude o declara capacidades. También para revisar, migrar o empaquetar uno." Tiene 181 caracteres, bajo el tope de 200.
+4. **Alternativa por fuera del repo**: una preferencia de la cuenta que diga que use las skills moa- al crear artifacts. Si con ella se carga en los seis y sin ella no, la guía de instalación lo recomienda.
+
 ## Qué queda abierto
 
 - Instalar de verdad la variante con `skill.md`.
-- Repetir "pedir consejo, después pedir el artifact" en dos o tres chats más, y con otro pedido que no use las palabras de la descripción.
+- Correr la batería de seis pedidos con las dos descripciones.
 - Ver si alguna vez se carga `moa-arquitectura` sin nombrarla.
 - Claude Code: por sincronización y con archivos locales.
 - Otra cuenta (la B, Free).

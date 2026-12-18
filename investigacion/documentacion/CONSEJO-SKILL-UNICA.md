@@ -12,7 +12,7 @@ Fecha: 2026-12-18. Revisión del [plan de skill única](PLAN-SKILL-UNICA.md) ant
 
 ## Dónde choca
 
-- "Cargarla siempre, aunque sea simple" contra "una página sin datos ni Claude es solo un HTML". Cuatro de cinco revisores eligieron como más sólida la respuesta que marcó esta contradicción: si en un caso simple la skill no aporta, el modelo hizo bien en saltearla.
+- "Cargarla siempre, aunque sea simple" contra "una página sin datos ni Claude es solo un HTML". Los cinco revisores eligieron como más sólida la respuesta que marcó esta contradicción: si en un caso simple la skill no aporta, el modelo hizo bien en saltearla.
 - Granulares: una postura las posterga hasta que alguien las pida; el autor las pidió. Salen de la misma fuente, así que el costo es bajo si no se promocionan.
 - Ampliar (sonda colectiva, banco de activación aparte, sección de amenazas) contra recortar. Los cinco revisores marcaron la ampliación como el mayor punto ciego por ir contra "sin sobreingeniería" y no resolver la activación.
 

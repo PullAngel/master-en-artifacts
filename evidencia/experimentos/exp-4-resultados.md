@@ -1,6 +1,6 @@
 # EXP-4 · Resultados en claude.ai
 
-Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18. Zips del 2026-12-18 (ocho skills, `exp-4-instalacion` del canal). Fuentes: F-EXP4-A (mensaje del autor con la copia de la conversación) y F-RT13 (lista de skills de una sesión de Claude Duet de la misma cuenta). Afirmaciones E147 a E154 (E152 sale de F-EXP4-B, E153 de F-EXP4-C y E154 de F-RT14). Lo que sigue es paráfrasis; la copia literal queda fuera del repo.
+Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18. Zips del 2026-12-18 (ocho skills, `exp-4-instalacion` del canal). Fuentes: F-EXP4-A (mensaje del autor con la copia de la conversación) y F-RT13 (lista de skills de una sesión de Claude Duet de la misma cuenta). Afirmaciones E147 a E155 (E152 sale de F-EXP4-B, E153 de F-EXP4-C, E154 de F-RT14 y E155 de F-EXP4-D). Lo que sigue es paráfrasis; la copia literal queda fuera del repo.
 
 ## Respuestas a las preguntas del protocolo
 
@@ -48,6 +48,7 @@ Y en `capacidades-0.2.110.md`, "Reglas generales", se agregaría al final de la 
 
 Con los zips del commit 74f3f2a, chat nuevo, mismo pedido, sin nombrar skills.
 
+- Los plugins viejos se quitaron y los nuevos se instalaron desde cero, sin reemplazo (E155).
 - La descripción nueva está instalada: aparece en la lista de skills de Claude Duet de la misma cuenta (E154).
 - La copia no muestra ninguna skill cargada (E153). Igual que en la primera vuelta, la pregunta 3 queda en "no se vio".
 - La respuesta cambió: esta vez recomendó empezar por un artifact dentro de Claude, sin servidor ni clave de API, con los resúmenes guardados en la app, y preguntó dónde viven las notas. En la primera vuelta dio un consejo general. **No se atribuye a la descripción**: sin skill cargada a la vista no hay causa observable, y una conversación no alcanza.

@@ -72,6 +72,7 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | F-EXP4-A | Mensaje del autor del 2026-12-18 a las 18:41 UTC sobre EXP-4 en la cuenta A, desde una computadora: cómo subió los zips (con la opción de subir un plugin de la configuración), qué mostró el diálogo, qué pasó con la variante en minúsculas y la copia de la conversación de los pasos 5 a 7. Paráfrasis en `experimentos/exp-4-resultados.md` | 2026-12-18 |
 | F-EXP4-B | Mensaje del autor del 2026-12-18 a las 18:45 UTC sobre dónde aparecen las skills en la configuración de claude.ai, cuenta A, desde una computadora | 2026-12-18 |
 | F-EXP4-C | Mensaje del autor del 2026-12-18 a las 19:30 UTC con la copia del paso 5 de la segunda vuelta de EXP-4, cuenta A, desde una computadora. Paráfrasis en `experimentos/exp-4-resultados.md` | 2026-12-18 |
+| F-EXP4-D | Mensaje del autor del 2026-12-18 a las 19:35 UTC sobre cómo instaló los zips de la segunda vuelta de EXP-4 | 2026-12-18 |
 | F-RT13 | Lista de skills de una sesión de Claude Duet de la cuenta A, el 2026-12-18 a las 18:42 UTC, vista desde esa misma sesión | 2026-12-18 |
 | F-RT14 | Lista de skills de una sesión de Claude Duet de la cuenta A, el 2026-12-18 a las 19:30 UTC, vista desde esa misma sesión | 2026-12-18 |
 
@@ -233,6 +234,7 @@ Confianza: **alta** si lo dice la ayuda oficial o dos fuentes de distinto tipo; 
 | E152 | En la configuración de claude.ai, cuenta A, no hay una sección de skills aparte de la de plugins: buscar "skills" lleva a la de plugins, que filtra entre todo, conectores y skills, y las dos skills instaladas aparecen entre los otros plugins con la etiqueta de skill. Cierra lo que E147 dejó abierto | F-EXP4-B | experimento propio | Alta para la cuenta A, una vez |
 | E153 | EXP-4, segunda vuelta del paso 5, con la descripción nueva de `moa-orquestador`, en un chat nuevo y sin nombrar skills, con el mismo pedido de la primera vuelta. La copia no muestra ninguna skill cargada; solo una línea de que revisó el contexto del perfil. La respuesta recomendó empezar por un artifact dentro de Claude, sin servidor ni clave de API y con los resúmenes guardados en la app, dejó una app propia con la API para después, y preguntó dónde viven las notas antes de armar nada. No se siguió al paso 6. Pregunta 3: tampoco hay evidencia de que la skill se activara sola. El cambio de respuesta respecto de la primera vuelta no se puede atribuir a la descripción: no hay skill cargada a la vista y una conversación no alcanza | F-EXP4-C | experimento propio | Media: una conversación; no se sabe si el autor quitó las skills o aceptó reemplazarlas |
 | E154 | La descripción nueva de `moa-orquestador` aparece en la lista de skills de una sesión de Claude Duet de la misma cuenta a la hora de la segunda vuelta, así que lo instalado en esa vuelta es la versión nueva. Repite E150 con una actualización | F-RT14 | runtime-observado | Alta para la cuenta A, una vez |
+| E155 | En la segunda vuelta de EXP-4 el autor quitó los dos plugins de la primera vuelta y después instaló los zips nuevos; no usó el reemplazo. Precisa la confianza de E153: la conversación corrió con las versiones nuevas instaladas desde cero | F-EXP4-D | experimento propio | Alta para la cuenta A, una vez |
 
 ## Claude en artifacts compartidos: dos afirmaciones distintas
 
@@ -387,6 +389,7 @@ Conclusiones:
 | 2026-12-18 | EXP-14, segunda vuelta en escritorio: fuentes F-EXP14-C, F-EXP14-D y F-RT11, E141 a E143. El adjunto se puede quitar y, sin mensaje, nada llega a Claude. La 0.1.4 suma la versión a la vista y corrige la fila de "Guardar registro"; sigue sin republicar |
 | 2026-12-18 | EXP-8 0.1.4 republicada con el sí del autor a las 15:51 UTC, para la tercera vuelta de EXP-14 en Brave en el teléfono; `list_files` coincide con el manifiesto. Ninguna afirmación cambia |
 | 2026-12-18 | EXP-14, tercera vuelta en Brave en el teléfono: fuentes F-EXP14-E, F-EXP14-F y F-RT12, E144 a E146. `no_session`, como en la app del teléfono; dictado y voz llegan como objetos en el navegador del teléfono; `embed` sin `list` otra vez |
+| 2026-12-18 | EXP-4: fuente F-EXP4-D y E155, cómo se instaló la segunda vuelta |
 | 2026-12-18 | EXP-4, segunda vuelta del paso 5: fuentes F-EXP4-C y F-RT14, E153 y E154 |
 | 2026-12-18 | Se aplican las dos propuestas de EXP-4: descripción nueva de `moa-orquestador` y primera publicación sin capacidades en `moa-arquitectura` (E151). Ninguna afirmación cambia |
 | 2026-12-18 | EXP-4: fuente F-EXP4-B y E152, las skills viven dentro de la sección de plugins |

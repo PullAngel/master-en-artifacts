@@ -38,9 +38,22 @@ Lo demás de la carga coincide con la corrida de las 03:24 UTC: mismos namespace
 
 `lab` tiene ahora dos documentos: `lab/registro` (versión 4, la corrida de las 03:24 UTC, intacta) y el registro nuevo de esta corrida. La 0.1.3 ya no tapa el registro anterior.
 
+## Segunda vuelta en escritorio (F-EXP14-C, F-EXP14-D, F-RT11, E141 a E143)
+
+Misma carga de la página 0.1.3, sin recargar, junto a la misma conversación de Claude Code, 2026-12-18 a las 15:48 UTC. Esta vez el autor no mandó el mensaje.
+
+| Paso | Resultado | ms |
+|---|---|---|
+| Comprobar | `available` | 4 |
+| Enviar (`stage`, sin presencia) | Destino `pane`, sin id | 13 |
+| Compositor | El adjunto apareció con un nombre que empieza por la etiqueta de la prueba, cortado con puntos suspensivos | |
+| Quitar | El autor lo eliminó antes de mandar | |
+| Conversación | Sin eventos nuevos después del primer turno: nada llegó a Claude | |
+
+El registro de esta vuelta trae la fila de "Guardar registro" de la primera, porque la página no se recargó; mostraba `undefined` (lo que devuelve `set()`). La 0.1.4 lo cambia por "guardado".
+
 ## Qué queda abierto
 
-- Si el adjunto se puede quitar del compositor antes de mandarlo.
 - `deliver: "send"` y su diálogo.
 - `available_if_opened` en el navegador: qué pasa al enviar desde Brave.
 - Cómo presenta el adjunto una conversación de claude.ai, no de Claude Code.

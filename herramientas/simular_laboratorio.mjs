@@ -185,6 +185,7 @@ function crearClaude({ hot = false, colgado = [], lentos = false, envio = "unava
   const claves = [...f.almacen.keys()].filter((k) => k.startsWith("lab/registro"));
   const g = f.almacen.get(claves[0]);
   ok(claves.length === 1 && /^lab\/registro-\d{14}$/.test(claves[0]) && g && typeof g.texto === "string" && g.texto.includes("EXP-8") && !/user_0123/.test(g.texto), "Guardar registro escribe un documento nuevo por corrida, sin datos privados (" + claves.join(", ") + ")");
+  ok(/guardar registro en lab\/registro-\d{14} \| guardado/.test(p.texto()), "Guardar registro anota guardado, no undefined");
   await p.clic("b-copiar");
   ok(p.ctx.copiado && p.ctx.copiado.startsWith("# EXP-8"), "Copiar registro copia el Markdown");
 }

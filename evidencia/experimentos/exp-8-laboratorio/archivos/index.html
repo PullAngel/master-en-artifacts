@@ -51,6 +51,7 @@ pre{background:var(--panel);padding:12px;border-radius:8px;overflow-x:auto;font-
 <button id="b-claude" type="button" class="gasta">Probar Claude (una palabra)</button>
 </div>
 <h2>EXP-14 · Enviar a mi Claude</h2>
+<p class="mute" id="ver">Versión de la página: 0.1.4</p>
 <p class="mute">Primero comprobá si esta vista puede enviar. El envío se habilita con "available" o "available_if_opened". Con "available" deja un adjunto con un texto fijo de prueba en el compositor de la conversación de Claude abierta al lado de esta página. Con "available_if_opened" abre el chat de este artifact y puede sacarte de la página: el resultado se guarda solo en db. En los dos casos nada llega a Claude hasta que vos mandes un mensaje tuyo con el adjunto.</p>
 <div class="botones">
 <button id="b-comprobar" type="button">Comprobar si se puede enviar</button>
@@ -354,7 +355,7 @@ boton("b-guardar", async () => {
   const db = ns.db;
   if (!db) { fila("guardar registro", "sin namespace db", "botón"); return; }
   const marca = new Date().toISOString().replace(/[^0-9]/g, "").slice(0, 14);
-  await intentar("guardar registro en lab/registro-" + marca, () => db.doc("lab/registro-" + marca).set({ version: VERSION, guardado: new Date().toISOString(), texto: registro() }));
+  await intentar("guardar registro en lab/registro-" + marca, () => db.doc("lab/registro-" + marca).set({ version: VERSION, guardado: new Date().toISOString(), texto: registro() }).then(() => "guardado"));
 });
 boton("b-nuevo", async () => {
   filas.length = 0;

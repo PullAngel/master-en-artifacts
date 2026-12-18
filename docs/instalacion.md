@@ -1,6 +1,6 @@
 # Instalación
 
-Estado al 2026-12-18: **dos skills se instalaron en claude.ai en la cuenta A (EXP-4, E147 a E152); ninguna en Claude Code.** Esta guía separa lo que dice la ayuda oficial, lo que este repo comprobó y lo que falta probar. No agrega pasos que nadie haya hecho.
+Estado al 2026-12-18: **dos skills se instalaron en claude.ai en la cuenta A (EXP-4, E147 a E154); ninguna en Claude Code.** Esta guía separa lo que dice la ayuda oficial, lo que este repo comprobó y lo que falta probar. No agrega pasos que nadie haya hecho.
 
 ## Lo que dice la ayuda oficial
 
@@ -19,7 +19,7 @@ Fuentes: [How to create custom skills](https://support.claude.com/en/articles/12
 | Zips con la carpeta como raíz y `SKILL.md` adentro, reproducibles | Entorno (`empaquetar_skills.py`) | Se arman y se comprueban solos |
 | Subir un zip con `SKILL.md` a claude.ai | Real en claude.ai, cuenta A | **Funciona** por la opción de subir un plugin de la configuración; queda instalado como plugin (E147) |
 | Subir la variante con `skill.md` | Real en claude.ai | **Sin cerrar**: ofreció reemplazar el plugin ya instalado y no se aceptó (E148) |
-| Que Claude elija la skill sin nombrarla | Real en claude.ai, cuenta A | **No** en el pedido de prueba (E149) |
+| Que Claude elija la skill sin nombrarla | Real en claude.ai, cuenta A | **No se vio**, ni con la descripción vieja ni con la nueva (E149, E153) |
 | Que la use al nombrarla y lea un archivo de otra skill instalada | Real en claude.ai, cuenta A | **Sí**, con `moa-orquestador` y `moa-arquitectura` instaladas (E149) |
 | Que aparezca en Claude Duet de la misma cuenta | Real | **Sí**, minutos después (E150) |
 | Dónde se ve en la configuración | Real en claude.ai, cuenta A | En la sección de plugins, filtrando por skills; no hay sección aparte (E152) |

@@ -1,6 +1,6 @@
 # EXP-4 · Resultados en claude.ai
 
-Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18. Zips del 2026-12-18 (ocho skills, `exp-4-instalacion` del canal). Fuentes: F-EXP4-A (mensaje del autor con la copia de la conversación) y F-RT13 (lista de skills de una sesión de Claude Duet de la misma cuenta). Afirmaciones E147 a E152 (E152 sale de F-EXP4-B, un segundo mensaje del autor). Lo que sigue es paráfrasis; la copia literal queda fuera del repo.
+Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18. Zips del 2026-12-18 (ocho skills, `exp-4-instalacion` del canal). Fuentes: F-EXP4-A (mensaje del autor con la copia de la conversación) y F-RT13 (lista de skills de una sesión de Claude Duet de la misma cuenta). Afirmaciones E147 a E154 (E152 sale de F-EXP4-B, E153 de F-EXP4-C y E154 de F-RT14). Lo que sigue es paráfrasis; la copia literal queda fuera del repo.
 
 ## Respuestas a las preguntas del protocolo
 
@@ -44,9 +44,21 @@ Y en `capacidades-0.2.110.md`, "Reglas generales", se agregaría al final de la 
 
 `moa-empaquetado/references/reconstruir.md` ya publica y después declara, así que no cambia.
 
+## Segunda vuelta del paso 5 (E153, E154)
+
+Con los zips del commit 74f3f2a, chat nuevo, mismo pedido, sin nombrar skills.
+
+- La descripción nueva está instalada: aparece en la lista de skills de Claude Duet de la misma cuenta (E154).
+- La copia no muestra ninguna skill cargada (E153). Igual que en la primera vuelta, la pregunta 3 queda en "no se vio".
+- La respuesta cambió: esta vez recomendó empezar por un artifact dentro de Claude, sin servidor ni clave de API, con los resúmenes guardados en la app, y preguntó dónde viven las notas. En la primera vuelta dio un consejo general. **No se atribuye a la descripción**: sin skill cargada a la vista no hay causa observable, y una conversación no alcanza.
+- No se siguió al paso 6, así que la línea de primera publicación sin capacidades sigue sin probarse en uso.
+
+Lectura: con una descripción que nombra el pedido casi palabra por palabra y aun así no se ve cargada, el problema probablemente no es solo la descripción. Puede que en ese pedido la conversación no cargue skills a la vista, o que pese más el contexto del perfil. Hace falta más de una conversación, y un pedido distinto, para saber cuál.
+
 ## Qué queda abierto
 
 - Instalar de verdad la variante con `skill.md`.
-- Repetir el paso 5 con la descripción nueva, en un chat nuevo, con los zips rearmados.
+- Repetir el paso 5 dos o tres veces más, y con otro pedido que no use las mismas palabras de la descripción.
+- El paso 6 de la segunda vuelta: si publica sin capacidades primero.
 - Claude Code: por sincronización y con archivos locales.
 - Otra cuenta (la B, Free).

@@ -1,6 +1,6 @@
 # EXP-4 · Instalar las skills `moa-` en claude.ai
 
-Preparado el 2026-12-17. Zips rearmados el 2026-12-18 desde `investigacion/documentacion-artifacts`, con ocho skills (entró `moa-laboratorio` y cambiaron `moa-arquitectura`, `moa-orquestador` y `moa-pruebas`). Estado: corrido en parte en claude.ai el 2026-12-18, resultados en `exp-4-resultados.md` (E147 a E152). Necesita una persona con una cuenta de claude.ai, desde una computadora (navegador o app de escritorio): subir un zip desde el teléfono no está probado.
+Preparado el 2026-12-17. Zips rearmados el 2026-12-18 desde `investigacion/documentacion-artifacts`, con ocho skills (entró `moa-laboratorio` y cambiaron `moa-arquitectura`, `moa-orquestador` y `moa-pruebas`). Estado: corrido en parte en claude.ai el 2026-12-18, resultados en `exp-4-resultados.md` (E147 a E154). Necesita una persona con una cuenta de claude.ai, desde una computadora (navegador o app de escritorio): subir un zip desde el teléfono no está probado.
 
 Hasta ahora ninguna skill de este repo se instaló como skill. Lo que se probó en las cuentas A y B (EXP-6a, EXP-6b, EXP-7) lo hizo una sesión de Claude que leía los archivos del repo. Este experimento responde si las skills se pueden instalar en claude.ai tal como están y si Claude las usa. Sin eso, la guía de instalación (`docs/instalacion.md`) solo puede repetir lo que dice la ayuda oficial.
 

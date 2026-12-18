@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de contrato</title>
+<meta name="claude:search" content="Página de diagnóstico que mide qué ofrece el entorno de artifacts al abrirse: qué devuelve cada capacidad pedida, cuánto tarda y qué miembros trae. Muestra una tabla de resultados y un registro en Markdown para copiar. Las pruebas que pueden gastar uso o pedir permiso quedan detrás de botones.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--mute:light-dark(#4a5560,#9fb0ba);--panel:light-dark(#e3ecf0,#1b2a32);--acc:#e3120b;--ok:light-dark(#1f6f43,#6fd39b);--bad:light-dark(#a3120b,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main{padding:20px max(4vw,16px)}
+header{border-top:6px solid var(--acc);background:var(--panel)}
+h1{font:600 36px/1.05 "Source Serif 4",Georgia,serif;margin:0 0 8px}
+h2{font-size:18px;margin:24px 0 8px}
+p{max-width:70ch;margin:6px 0}
+.mute{color:var(--mute);font-size:14px}
+.botones{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button.gasta{border-color:var(--acc)}
+input{font:inherit;font-size:16px;min-height:44px;padding:8px;border-radius:8px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);width:min(100%,420px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--panel)}
+td:nth-child(2){overflow-wrap:anywhere}
+pre{background:var(--panel);padding:12px;border-radius:8px;overflow-x:auto;font-size:13px;white-space:pre-wrap}
+#estado{font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>Laboratorio de contrato</h1>
+<p>Mide qué ofrece esta página al abrirse: qué devuelve cada capacidad, cuánto tarda y qué trae. Al abrir no llama a Claude, no escribe en la base de datos y no pide permisos.</p>
+<p id="estado">Midiendo…</p>
+</header>
+<main>
+<h2>Botones</h2>
+<p class="mute">Los de borde rojo pueden contar en tu uso. Los demás pueden pedir permiso la primera vez.</p>
+<div class="botones">
+<button id="b-lecturas" type="button">Lecturas (límites, sala, escritorio, archivos)</button>
+<button id="b-db" type="button">Probar db (escribir, leer, borrar)</button>
+<button id="b-bajar" type="button">Ofrecer descarga del registro</button>
+<button id="b-errores" type="button">Errores esperados (descarga que no debe guardarse)</button>
+<button id="b-comentar" type="button">Abrir compositor de comentarios</button>
+<button id="b-embed" type="button">Explorar embed (sin contenido externo)</button>
+<button id="b-dictar" type="button">Probar dictado (4 s)</button>
+<button id="b-voz" type="button" class="gasta">Probar voz</button>
+<button id="b-claude" type="button" class="gasta">Probar Claude (una palabra)</button>
+</div>
+<h2>Reposición tras republicar</h2>
+<p class="mute">Escribí algo acá y pedile a Claude que republique la página. Si se repone, el registro lo dice.</p>
+<label for="nota" class="mute" style="color:light-dark(#1557b0,#8ab4f8);font-weight:600">Nota de prueba</label><br>
+<input id="nota" type="text" autocomplete="off">
+<h2>Resultados</h2>
+<div class="scroll"><table id="tabla"><thead><tr><th>Prueba</th><th>Resultado</th><th>ms</th><th>Tipo</th></tr></thead><tbody id="filas"></tbody></table></div>
+<h2>Registro</h2>
+<div class="botones">
+<button id="b-copiar" type="button">Copiar registro</button>
+<button id="b-guardar" type="button">Guardar registro en db</button>
+<button id="b-nuevo" type="button">Repetir mediciones</button>
+</div>
+<pre id="registro"></pre>
+</main>
+<script>
+{
+const VERSION = "0.1.2";
+const NOMBRES = ["sample", "db", "artifact", "self", "assets", "user", "room", "downloads", "dictation", "tts", "desktop", "comments", "ui", "mcp", "files", "embed", "speech", "no-existe-lab", "no-existe-2", "no-existe-3"];
+const RAPIDO_MS = 20;
+const ESPERA_MAX = 90000;
+const $ = (id) => document.getElementById(id);
+const t0 = performance.now();
+const ms = () => Math.round(performance.now() - t0);
+let domListo = false;
+const filas = [];
+const ns = {};
+
+function corto(v, n) {
+  let s;
+  try { s = typeof v === "string" ? v : JSON.stringify(v); } catch (e) { s = String(v); }
+  if (s === undefined) s = String(v);
+  return s.length > (n || 160) ? s.slice(0, n || 160) + "…" : s;
+}
+function miembros(x) {
+  if (x === null || x === undefined) return String(x);
+  const k = Reflect.ownKeys(x).filter((m) => typeof m === "string" && !(typeof x === "function" && ["length", "name", "prototype", "arguments", "caller"].includes(m)));
+  return typeof x + (Object.isFrozen(x) ? ", congelado" : ", no congelado") + "; miembros: " + (k.length ? k.sort().join(", ") : "(ninguno propio)");
+}
+function errorTexto(e) {
+  if (e && typeof e === "object") return "rechazó: " + (e.code || e.name || "sin código") + (e.message ? " (" + corto(e.message, 80) + ")" : "") + (e.reason ? " reason=" + e.reason : "");
+  return "rechazó: " + corto(e, 80);
+}
+function fila(prueba, resultado, tipo, t) {
+  const i = filas.findIndex((f) => f.prueba === prueba);
+  const f = { prueba, resultado, ms: t === undefined ? ms() : t, tipo };
+  if (i >= 0) filas[i] = f; else filas.push(f);
+  dibujar();
+}
+function dibujar() {
+  const tb = $("filas");
+  tb.replaceChildren(...filas.map((f) => {
+    const tr = document.createElement("tr");
+    for (const v of [f.prueba, f.resultado, String(f.ms), f.tipo]) {
+      const td = document.createElement("td");
+      td.textContent = v;
+      tr.append(td);
+    }
+    return tr;
+  }));
+  $("registro").textContent = registro();
+  const pend = NOMBRES.filter((n) => !filas.some((f) => f.prueba === "use(\"" + n + "\")" && !f.resultado.startsWith("esperando"))).length;
+  $("estado").textContent = pend ? "Midiendo: faltan " + pend + " de " + NOMBRES.length + " capacidades." : "Mediciones al abrir terminadas. Los botones son opcionales.";
+}
+function registro() {
+  const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  const nav = /Chrome\/|Chromium\//.test(ua) ? "Chromium" : (ua ? "otro" : "desconocido");
+  const cab = ["# EXP-8 · Laboratorio de contrato", "", "- Versión de la página: " + VERSION, "- Fecha (UTC): " + new Date().toISOString(), "- Navegador: " + nav + (/Electron\//.test(ua) ? " (app de escritorio)" : ""), "- Filas: " + filas.length, "", "| Prueba | Resultado | ms | Tipo |", "|---|---|---|---|"];
+  return cab.concat(filas.map((f) => "| " + [f.prueba, f.resultado, f.ms, f.tipo].map((c) => String(c).replace(/\|/g, "\\|").replace(/\n/g, " ")).join(" | ") + " |")).join("\n");
+}
+function conTiempo(fn, lim) {
+  return new Promise((ok, mal) => {
+    const tm = setTimeout(() => mal({ code: "sin_respuesta", message: "sin respuesta a los " + lim + " ms" }), lim);
+    let p;
+    try { p = fn(); } catch (e) { clearTimeout(tm); mal(e); return; }
+    Promise.resolve(p).then((v) => { clearTimeout(tm); ok(v); }, (e) => { clearTimeout(tm); mal(e); });
+  });
+}
+
+// 1. window.claude tal como llega (lectura deliberada: es lo que se mide).
+const wc = window.claude;
+fila("window.claude", wc === undefined ? "no existe" : miembros(wc), "al abrir", 0);
+let hot;
+try { hot = wc ? wc.hot : undefined; } catch (e) { hot = undefined; }
+fila("window.claude.hot", hot === undefined ? "no existe" : miembros(hot) + (hot && "data" in hot ? "; data: " + corto(hot.data, 80) : ""), "al abrir", 0);
+
+// 2. use() de cada nombre, todos pedidos en la primera ejecución.
+function medirUse() {
+  if (!wc || typeof wc.use !== "function") { fila("use()", "no hay window.claude.use", "al abrir"); return; }
+  for (const n of NOMBRES) {
+    let p;
+    const t1 = performance.now();
+    try { p = wc.use(n); } catch (e) { fila("use(\"" + n + "\")", "lanzó al llamar: " + errorTexto(e), "al abrir"); continue; }
+    const esPromesa = !!(p && typeof p.then === "function");
+    fila("use(\"" + n + "\")", "esperando (promesa: " + (esPromesa ? "sí" : "no") + ")", "al abrir");
+    let listo = false;
+    const tm = setTimeout(() => { if (!listo) fila("use(\"" + n + "\")", "esperando: sin resolver a los " + ESPERA_MAX / 1000 + " s", "al abrir"); }, ESPERA_MAX);
+    Promise.resolve(p).then((v) => {
+      listo = true; clearTimeout(tm);
+      ns[n] = v;
+      if (v === null) nulos[n] = Math.round(performance.now() - t1);
+      const cuando = domListo ? "después de DOMContentLoaded" : "antes de DOMContentLoaded";
+      fila("use(\"" + n + "\")", (v === null ? "null" : miembros(v)) + "; promesa: " + (esPromesa ? "sí" : "no") + "; resolvió " + cuando, "al abrir", Math.round(performance.now() - t1));
+      if (n === "user") medirUser(v);
+      if (n === "embed" && v && typeof v.input === "function") { try { fila("embed.input()", corto(v.input()), "al abrir"); } catch (e) { fila("embed.input()", errorTexto(e), "al abrir"); } }
+      oraculo();
+      if (n === "artifact" && ns.self !== undefined) memo();
+      if (n === "self" && ns.artifact !== undefined) memo();
+      if (n === "db") { Promise.resolve(wc.use("db")).then((v2) => fila("use(\"db\") dos veces", v2 === v ? "mismo objeto" : "objeto distinto", "al abrir")); }
+    }, (e) => { listo = true; clearTimeout(tm); fila("use(\"" + n + "\")", errorTexto(e), "al abrir", Math.round(performance.now() - t1)); });
+  }
+}
+const nulos = {};
+function oraculo() {
+  if (Object.keys(nulos).length === 0 || NOMBRES.some((n) => !(n in ns))) return;
+  const r = Object.entries(nulos).filter(([, t]) => t < RAPIDO_MS).sort(), l = Object.entries(nulos).filter(([, t]) => t >= RAPIDO_MS).sort();
+  const maxR = r.length ? Math.max(...r.map(([, t]) => t)) : null, minL = l.length ? Math.min(...l.map(([, t]) => t)) : null;
+  fila("oráculo de tiempo del null", "rápidos (<" + RAPIDO_MS + " ms): " + (r.map(([n]) => n).join(", ") || "ninguno") + (maxR !== null ? " (máx " + maxR + " ms)" : "") + "; lentos: " + (l.map(([n]) => n).join(", ") || "ninguno") + (minL !== null ? " (mín " + minL + " ms)" : "") + "; se separan: " + (maxR !== null && minL !== null ? (maxR < minL ? "sí" : "no") : "no se puede decir"), "al abrir");
+}
+function memo() { fila("use(\"self\") y use(\"artifact\")", ns.self === ns.artifact ? "mismo objeto" : "objetos distintos", "al abrir"); }
+
+// Clase de un valor sin mostrarlo: solo si viene vacío o con algo, y de qué tipo.
+function clase(v, k) {
+  if (v === null) return "null";
+  if (v === undefined) return "undefined";
+  if (typeof v === "string") return v === "" ? "texto vacío" : "texto con valor";
+  if (typeof v === "boolean") return (k === "isOwner" || k === "canEdit") ? String(v) : "booleano";
+  if (typeof v === "number") return "número";
+  if (Array.isArray(v)) return "lista de " + v.length;
+  return typeof v;
+}
+
+// 3. user sin declarar: lecturas que según el contrato no necesitan declaración, y las que sí.
+async function medirUser(u) {
+  if (!u) return;
+  for (const [nombre, fn] of [["user.isOwner()", () => u.isOwner()], ["user.canEdit()", () => u.canEdit()], ["user.can(\"data.write\")", () => u.can("data.write")], ["user.id() sin declarar", () => u.id()], ["user.me() sin declarar", () => u.me()], ["user.name() sin declarar", () => u.name()], ["user.email() sin declarar", () => u.email()], ["user.avatarUrl() sin declarar", () => u.avatarUrl()]]) {
+    const t1 = performance.now();
+    try {
+      const v = await conTiempo(fn, 10000);
+      const txt = nombre.startsWith("user.id") ? (typeof v === "string" ? "devolvió un id (" + v.length + " caracteres, no se muestra)" : corto(v)) : nombre.startsWith("user.me") ? (v && typeof v === "object" ? "campos: " + Object.keys(v).sort().map((k) => k + "=" + clase(v[k], k)).join(", ") + " (valores no se muestran)" : clase(v)) : /^user\.(name|email|avatarUrl)/.test(nombre) ? clase(v) : corto(v);
+      fila(nombre, txt, "al abrir", Math.round(performance.now() - t1));
+    } catch (e) { fila(nombre, errorTexto(e), "al abrir", Math.round(performance.now() - t1)); }
+  }
+}
+
+// 4. claude.hot: guardar y reponer la nota si existe.
+if (hot && typeof hot.snapshot === "function") {
+  try { hot.snapshot(() => ({ nota: $("nota").value })); fila("hot.snapshot", "registrado", "al abrir"); } catch (e) { fila("hot.snapshot", errorTexto(e), "al abrir"); }
+}
+if (hot && typeof hot.ready === "function") {
+  let llamo = false;
+  try {
+    hot.ready((d) => {
+      llamo = true;
+      const nota = d && typeof d.nota === "string" ? d.nota : null;
+      if (nota !== null && !$("nota").value) $("nota").value = nota;
+      fila("hot.ready", "llamó; datos: " + (d ? Object.keys(d).sort().join(", ") || "(vacío)" : String(d)) + (nota !== null ? "; nota repuesta (" + nota.length + " caracteres)" : ""), "al abrir");
+    });
+    setTimeout(() => { if (!llamo) fila("hot.ready", "no llamó en 15 s", "al abrir"); }, 15000);
+  } catch (e) { fila("hot.ready", errorTexto(e), "al abrir"); }
+}
+
+// 5. Exportar a Markdown: entregar todas las filas.
+window.addEventListener("claude:export", (e) => {
+  try { e.detail.setRows("#tabla", filas.map((f) => ({ Prueba: f.prueba, Resultado: f.resultado, ms: String(f.ms), Tipo: f.tipo }))); } catch (err) {}
+});
+
+document.addEventListener("DOMContentLoaded", () => { domListo = true; fila("DOMContentLoaded", "llegó", "al abrir"); });
+medirUse();
+
+// 6. Botones.
+function boton(id, fn) {
+  $(id).addEventListener("click", async () => {
+    $(id).disabled = true;
+    try { await fn(); } catch (e) { fila(id, errorTexto(e), "botón"); }
+    $(id).disabled = false;
+  });
+}
+async function intentar(nombre, fn, lim) {
+  const t1 = performance.now();
+  try { const v = await conTiempo(fn, lim || 20000); fila(nombre, corto(v), "botón", Math.round(performance.now() - t1)); return v; }
+  catch (e) { fila(nombre, errorTexto(e), "botón", Math.round(performance.now() - t1)); }
+}
+boton("b-lecturas", async () => {
+  const s = ns.sample, r = ns.room, d = ns.desktop, a = ns.assets;
+  if (s && s.limits) await intentar("sample.limits()", () => s.limits()); else fila("sample.limits()", "sin namespace", "botón");
+  if (r && r.canSendToClaudeSession) await intentar("room.canSendToClaudeSession()", () => r.canSendToClaudeSession()); else fila("room.canSendToClaudeSession()", "sin namespace o sin la función", "botón");
+  if (d && d.install && d.install.state) await intentar("desktop.install.state()", () => d.install.state()); else fila("desktop.install.state()", d ? "namespace sin install.state; " + miembros(d) : "sin namespace", "botón");
+  if (a && a.list) await intentar("assets.list() (solo cuenta)", async () => { const l = await a.list(); return { assets: (l && l.assets || []).length, usage: l && l.usage }; }); else fila("assets.list()", "sin namespace", "botón");
+});
+boton("b-db", async () => {
+  const db = ns.db;
+  if (!db) { fila("db", "sin namespace", "botón"); return; }
+  const doc = db.doc("lab/_prueba");
+  await intentar("db set lab/_prueba", () => doc.set({ v: 1, creado: Date.now() }));
+  await intentar("db get lab/_prueba", async () => { const s = await doc.get(); return { exists: s.exists, v: s.exists ? s.data().v : null, fromCache: s.metadata && s.metadata.fromCache }; });
+  await intentar("db delete lab/_prueba", () => doc.delete());
+  await intentar("db get tras borrar", async () => { const s = await doc.get(); return { exists: s.exists }; });
+});
+boton("b-bajar", async () => {
+  const dl = ns.downloads;
+  if (!dl) { fila("downloads.save()", "sin namespace", "botón"); return; }
+  await intentar("downloads.save()", () => dl.save({ filename: "exp8-registro.md", data: registro() }), 60000);
+});
+boton("b-errores", async () => {
+  const dl = ns.downloads;
+  if (!dl) { fila("errores esperados", "sin namespace downloads", "botón"); return; }
+  await intentar("save .exe (se espera rejected_extension)", () => dl.save({ filename: "prueba.exe", data: "x" }));
+  await intentar("save vacío (se espera bad_request)", () => dl.save({ filename: "vacio.txt", data: "" }));
+});
+boton("b-embed", async () => {
+  const em = ns.embed;
+  if (!em) { fila("embed", "sin namespace", "botón"); return; }
+  for (const [nombre, fn] of [["embed.input()", () => em.input()], ["embed.list()", () => em.list()], ["embed.fit()", () => em.fit()]]) {
+    if (typeof em[nombre.slice(6, -2)] !== "function") { fila(nombre, "no es función", "botón"); continue; }
+    await intentar(nombre, async () => {
+      const v = await fn();
+      if (Array.isArray(v)) return "lista de " + v.length + (v.length && v[0] && typeof v[0] === "object" ? "; campos del primero: " + Object.keys(v[0]).sort().join(", ") : "") + " (valores no se muestran)";
+      if (v && typeof v === "object") return "objeto con: " + Object.keys(v).sort().join(", ") + " (valores no se muestran)";
+      return v === undefined ? "undefined" : clase(v);
+    }, 15000);
+  }
+});
+boton("b-comentar", async () => {
+  const c = ns.comments;
+  if (!c || !c.openComposer) { fila("comments.openComposer()", c ? "namespace sin openComposer; " + miembros(c) : "sin namespace", "botón"); return; }
+  await intentar("comments.openComposer()", () => c.openComposer({ element: $("tabla") }));
+});
+$("b-dictar").addEventListener("click", () => {
+  const d = ns.dictation;
+  if (!d) { fila("dictation.start()", "sin namespace", "botón"); return; }
+  let largo = 0; const estados = [];
+  try { d.onFinal && d.onFinal((x) => { largo += (x && x.text || "").length; }); d.onState && d.onState((x) => estados.push(x && x.state + (x.reason ? ":" + x.reason : ""))); } catch (e) {}
+  const t1 = performance.now();
+  let p;
+  try { p = d.start(); } catch (e) { fila("dictation.start()", errorTexto(e), "botón"); return; }
+  Promise.resolve(p).then(() => {
+    setTimeout(async () => {
+      try { await d.stop(); } catch (e) {}
+      fila("dictation.start()", "arrancó; estados: " + (estados.join(" → ") || "ninguno") + "; caracteres dictados: " + largo + " (el texto no se guarda)", "botón", Math.round(performance.now() - t1));
+    }, 4000);
+  }, (e) => fila("dictation.start()", errorTexto(e), "botón", Math.round(performance.now() - t1)));
+});
+boton("b-voz", async () => {
+  const t = ns.tts;
+  if (!t) { fila("tts.speak()", "sin namespace", "botón"); return; }
+  await intentar("tts.speak()", () => t.speak("Prueba de voz del laboratorio."), 30000);
+});
+boton("b-claude", async () => {
+  const s = ns.sample;
+  if (!s) { fila("sample() quick", "sin namespace", "botón"); return; }
+  await intentar("sample() quick", async () => { const r = await s("Respondé con una sola palabra: listo", { modelTier: "quick", cache: false }); return { texto: corto(r && r.text, 40), truncated: r && r.truncated, modelTierApplied: r && r.modelTierApplied }; }, 60000);
+});
+boton("b-copiar", async () => {
+  try { await navigator.clipboard.writeText(registro()); fila("copiar registro", "copiado", "botón"); } catch (e) { fila("copiar registro", errorTexto(e) + "; seleccioná el texto a mano", "botón"); }
+});
+boton("b-guardar", async () => {
+  const db = ns.db;
+  if (!db) { fila("guardar registro", "sin namespace db", "botón"); return; }
+  await intentar("guardar registro en lab/registro", () => db.doc("lab/registro").set({ version: VERSION, guardado: new Date().toISOString(), texto: registro() }));
+});
+boton("b-nuevo", async () => {
+  filas.length = 0;
+  for (const k of Object.keys(ns)) delete ns[k];
+  fila("window.claude", wc === undefined ? "no existe" : miembros(wc), "al abrir", 0);
+  medirUse();
+});
+dibujar();
+}
+</script>
+</body>
+</html>

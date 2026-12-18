@@ -17,6 +17,8 @@ const codigo = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
 const esperar = () => new Promise((r) => setImmediate(r));
 let fallas = 0;
+// Gesto de quien mira: verdadero solo mientras corre la parte sincrónica de un clic.
+const GESTO = { on: false };
 const ok = (cond, que) => { console.log((cond ? "ok    " : "FALLA ") + que); if (!cond) fallas++; };
 
 function crearPagina(claude) {
@@ -55,7 +57,7 @@ function crearPagina(claude) {
     texto: () => porId.get("registro").textContent,
     tick,
     async dom() { for (const f of oyentes.doc.DOMContentLoaded || []) f(); await tick(); },
-    async clic(id) { for (const f of porId.get(id)._oy.click || []) await f(); await tick(); },
+    async clic(id) { for (const f of porId.get(id)._oy.click || []) { GESTO.on = true; const r = f(); GESTO.on = false; await r; } await tick(); },
     async avanzar(ms) {
       const fin = ahora + ms;
       for (;;) {
@@ -70,7 +72,7 @@ function crearPagina(claude) {
 }
 
 // window.claude falso: registra cada llamada que podría gastar uso o escribir.
-function crearClaude({ hot = false, colgado = [], lentos = false } = {}) {
+function crearClaude({ hot = false, colgado = [], lentos = false, envio = "unavailable", envioRes = { to: "pane" }, envioFalla = null } = {}) {
   const gasto = [];
   const almacen = new Map();
   const ns = (o) => Object.freeze(o);
@@ -85,7 +87,12 @@ function crearClaude({ hot = false, colgado = [], lentos = false } = {}) {
   const tablas = {
     sample: Object.freeze(sample), db, artifact, self: artifact,
     assets: ns({ list: async () => ({ assets: [{ id: "a1" }], usage: { bytes: 10 } }), upload: async () => gasto.push(["assets.upload"]) }),
-    room: ns({ emit() {}, on() {}, presence() {}, onPeers() {}, canSendToClaudeSession: async () => "unavailable" }),
+    room: ns({ emit() {}, on() {}, presence() {}, onPeers() {}, canSendToClaudeSession: async () => envio,
+      sendToClaudeSession(data, opciones) {
+        if (!GESTO.on) return Promise.reject({ code: "claude_unavailable", message: "sin gesto" });
+        gasto.push(["room.sendToClaudeSession", data, opciones]);
+        return envioFalla ? Promise.reject(envioFalla) : Promise.resolve(envioRes);
+      } }),
     downloads: ns({ save: async (r) => {
       if (!/\.(md|txt|json|csv)$/.test(r.filename)) throw { code: "rejected_extension", message: "extensión" };
       if (!r.data) throw { code: "bad_request", message: "vacío" };
@@ -135,7 +142,7 @@ function crearClaude({ hot = false, colgado = [], lentos = false } = {}) {
   await p.avanzar(20000);
   const t = p.texto();
   ok(f.usados.length >= 20, "pide use() para los 20 nombres (" + f.usados.length + " llamadas)");
-  ok(/Versión de la página: 0\.1\.2/.test(t), "registra la versión 0.1.2");
+  ok(/Versión de la página: 0\.1\.3/.test(t), "registra la versión 0.1.3");
   ok(f.gasto.length === 0, "al abrir no llama a Claude, no escribe en db, no descarga ni habla (" + JSON.stringify(f.gasto) + ")");
   ok(/use\("no-existe-lab"\) \| null/.test(t), "un nombre desconocido queda como null");
   ok(/use\("db"\) \| object, congelado/.test(t), "registra que un namespace está congelado");
@@ -175,8 +182,9 @@ function crearClaude({ hot = false, colgado = [], lentos = false } = {}) {
   ok(f.gasto.length === 1 && f.gasto[0][0] === "sample" && f.gasto[0][1] === "quick", "Probar Claude hace una sola llamada quick");
   f.gasto.length = 0;
   await p.clic("b-guardar");
-  const g = f.almacen.get("lab/registro");
-  ok(g && typeof g.texto === "string" && g.texto.includes("EXP-8") && !/user_0123/.test(g.texto), "Guardar registro escribe lab/registro sin datos privados");
+  const claves = [...f.almacen.keys()].filter((k) => k.startsWith("lab/registro"));
+  const g = f.almacen.get(claves[0]);
+  ok(claves.length === 1 && /^lab\/registro-\d{14}$/.test(claves[0]) && g && typeof g.texto === "string" && g.texto.includes("EXP-8") && !/user_0123/.test(g.texto), "Guardar registro escribe un documento nuevo por corrida, sin datos privados (" + claves.join(", ") + ")");
   await p.clic("b-copiar");
   ok(p.ctx.copiado && p.ctx.copiado.startsWith("# EXP-8"), "Copiar registro copia el Markdown");
 }
@@ -206,6 +214,59 @@ function crearClaude({ hot = false, colgado = [], lentos = false } = {}) {
   const t = p.texto();
   ok(/oráculo de tiempo del null \| rápidos \(<20 ms\): no-existe-2, no-existe-3, no-existe-lab, speech \(máx 0 ms\); lentos: dictation, files, mcp, tts, ui \(mín 100 ms\); se separan: sí/.test(t), "oráculo: separa desconocidos de conocidos no disponibles");
   ok(f.gasto.length === 0, "oráculo: no gasta");
+}
+
+// 6. EXP-14: el envío a la conversación de Claude de quien mira.
+{
+  const f = crearClaude({ envio: "no_session" });
+  const p = crearPagina(f.claude);
+  await p.dom(); await p.avanzar(1000);
+  ok(p.$("b-enviar").disabled === true, "EXP-14: el botón de envío empieza deshabilitado");
+  await p.clic("b-enviar");
+  ok(f.gasto.length === 0 && /EXP-14 sendToClaudeSession\(\) stage \| no se envió: falta comprobar/.test(p.texto()), "EXP-14: sin comprobar no envía nada");
+  await p.clic("b-comprobar");
+  ok(p.$("b-enviar").disabled === true && /EXP-14 botón de envío \| no se ofrece con no_session/.test(p.texto()), "EXP-14: con no_session el botón sigue deshabilitado");
+  ok(f.gasto.length === 0, "EXP-14: comprobar no envía ni gasta");
+}
+{
+  const f = crearClaude({ envio: "available_if_opened" });
+  const p = crearPagina(f.claude);
+  await p.dom(); await p.avanzar(1000);
+  await p.clic("b-comprobar");
+  ok(p.$("b-enviar").disabled === true, "EXP-14: con available_if_opened no se ofrece (sacaría a la persona de la página)");
+}
+{
+  const f = crearClaude({ envio: "available" });
+  const p = crearPagina(f.claude);
+  await p.dom(); await p.avanzar(1000);
+  await p.clic("b-comprobar");
+  ok(p.$("b-enviar").disabled === false, "EXP-14: con available se habilita");
+  await p.clic("b-enviar");
+  const e = f.gasto.filter((x) => x[0] === "room.sendToClaudeSession");
+  ok(e.length === 1, "EXP-14: un clic, un envío, dentro del gesto");
+  const [, datos, opciones] = e[0] || [];
+  ok(opciones && opciones.deliver === "stage" && opciones.attachPresence === false, "EXP-14: deja el envío en el compositor y sin presencia");
+  const json = JSON.stringify(datos || {});
+  ok(datos && Object.keys(datos).sort().join(",") === "experimento,label,mensaje,version" && Buffer.byteLength(json) < 4096 && !/[\u0000-\u0008\u000b-\u001f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/.test(json), "EXP-14: datos fijos, claves simples, menos de 4 KiB y sin caracteres invisibles (" + Buffer.byteLength(json) + " bytes)");
+  ok(/EXP-14 sendToClaudeSession\(\) stage \| to: pane; id: no/.test(p.texto()), "EXP-14: registra a dónde fue");
+  ok(!/Prueba inocua/.test(p.texto()), "EXP-14: el registro no copia el texto enviado");
+  ok(p.$("b-enviar").disabled === true, "EXP-14: el botón queda deshabilitado después de enviar");
+  await p.clic("b-enviar");
+  ok(f.gasto.filter((x) => x[0] === "room.sendToClaudeSession").length === 1, "EXP-14: un segundo clic no vuelve a enviar");
+}
+{
+  const f = crearClaude({ envio: "available", envioRes: { to: "session", id: "envio_secreto_123" } });
+  const p = crearPagina(f.claude);
+  await p.dom(); await p.avanzar(1000);
+  await p.clic("b-comprobar"); await p.clic("b-enviar");
+  ok(/to: session; id: sí \(no se muestra\)/.test(p.texto()) && !/envio_secreto_123/.test(p.texto()), "EXP-14: anota que hubo id sin mostrarlo");
+}
+{
+  const f = crearClaude({ envio: "available", envioFalla: { code: "claude_unavailable", message: "nada al lado" } });
+  const p = crearPagina(f.claude);
+  await p.dom(); await p.avanzar(1000);
+  await p.clic("b-comprobar"); await p.clic("b-enviar");
+  ok(/EXP-14 sendToClaudeSession\(\) stage \| rechazó: claude_unavailable/.test(p.texto()), "EXP-14: registra el código cuando la plataforma rechaza");
 }
 
 console.log(fallas ? fallas + " falla(s)" : "OK");

@@ -13,6 +13,8 @@ Fuente única de capacidades para toda la biblioteca `moa-`. Ninguna otra skill 
 
 Este archivo resume con palabras propias lo que se observó. No reproduce la documentación que devuelve el servidor.
 
+**Existe 0.2.111.** El 2026-12-18 el mismo servidor informó el contrato 0.2.111 con la misma lista de capacidades (E88). Esta tabla sigue con el título de 0.2.110 y solo corrige tres filas (`user`, `downloads` y `files`) con la consulta en vivo de esa fecha (E89, E91, E92), que confirmó lo que ya traía un documento aportado (E69, E72, E73). Pedido para un artifact que quedó en 0.2.110, el servidor da el texto de esa versión, y dice lo mismo en esas filas: eran un error del resumen anterior, no un cambio de contrato (E104). Es texto del servidor, no una prueba en una página. El resto de las filas no se amplió todavía: espera a EXP-8, el laboratorio de contrato.
+
 ## Antes de usar esta tabla
 
 1. En el servidor MCP, llama `describe_capabilities` y compara el número de contrato con el de arriba.
@@ -36,16 +38,18 @@ Este archivo resume con palabras propias lo que se observó. No reproduce la doc
 | `db` | Documentos y colecciones con reglas por ruta y rol | Sí | Cuota del artifact: 100 MB y 25.000 documentos por defecto (E6, oficial) | Ver sección `db` |
 | `artifact` | Republicar la página entera con su estado | Sí | Solo quien puede editar | Lectores reciben `not_granted` |
 | `assets` | Subir archivos | Sí | Editores; se puede abrir a `interact` | Tope en conflicto: 20 MB oficial (E7) contra 32 MiB observado (E8). Usar 20 MB |
-| `user` | Saber si quien mira es dueño o editor; con más permiso, id, nombre, email | Sí, con scopes `profile` o `email` para nombres y correos | — | Guardar solo ids |
+| `user` | Saber si quien mira es dueño o editor; con más permiso, id, nombre, email | No para `isOwner()`, `canEdit()` y `can(nombre)`. Sí, `{user:{}}`, para `id()`, `me()` y `profiles()`; con scopes `profile` o `email` para nombres y correos (E69, E89) | — | Guardar solo ids; los nombres se resuelven al dibujar, con `\|\|` y no `??`. `canEdit()` es el nivel `admin`. Que `isOwner()` responda sin declarar en una página, sin probar (EXP-8) |
 | `mcp` | Conectores de quien mira, con su propia conexión | Sí, por servidor y herramienta | Oficial: Pro en adelante, web y escritorio (E10) | `null` para quien mira desde afuera |
 | `room` | Presencia y eventos en vivo | Sí | — | No guarda nada; todo lo que llega es no confiable |
-| `files` | Leer archivos de un proyecto de Claude Code | Sí, con el id del proyecto | — | Solo lectura |
-| `downloads` | Bajar un archivo generado | Sí | Quien mira confirma cada descarga | `null` para quien mira desde afuera |
+| `files` | Leer archivos de un proyecto de Claude Code | Sí, con el id del proyecto | Solo miembros del proyecto publican un artifact que la declara (E73, E92) | No escribe en el proyecto, pero no es solo lectura: `download()` le ofrece a quien mira guardar un archivo (rechaza tipos como `.exe`, `.js`, `.bat`) y `asSampleTools()` le da a `sample` herramientas de lectura. Sin acceso, `not_found` sin aviso; fuera de la organización, `null`. Sin probar en página |
+| `downloads` | Bajar un archivo generado | Sí, con `true`, no con un objeto: `{downloads: true}` (E72, E91) | Quien mira suele confirmar; un archivo chico de tipo común guardado dentro del clic puede no pedirlo. Nunca está garantizado. Extensiones en lista cerrada y códigos de error con qué hacer en cada uno, en las definiciones de tipos (E105) | `null` para quien mira desde afuera. Que `read_declaration` lo guarde así, sin probar (EXP-8) |
 | `dictation` | Voz a texto | Sí | Solo Chromium y ventana principal de la app de escritorio | `null` para quien mira desde afuera |
 | `tts` | Texto a voz, hasta 2.000 caracteres | Sí | — | `null` para quien mira desde afuera |
 | `desktop` | Instalar la página como app de escritorio | Sí, con un manifiesto | — | Permisos de escritorio aparte |
 | `comments` | Abrir el compositor de comentarios | Sí | — | Solo escritura |
 | `ui` | Quitar la fila de compartir y comentar de la plataforma | Sí | — | Aparece en 0.2.110, no en 0.2.99 |
+
+**Fuera de la lista: `embed`.** `claude.use("embed")` muestra en vivo otro artifact de la misma organización, una parte de uno o la app de un conector, sin declarar capacidad para un artifact (para la app de un conector se declara ese servidor en `mcp`). Exige publicar con el contrato actual, no 0.0.0; no se anida y lo que emite lo embebido no es confiable (E81, E97). Lo describe el tema `embedding` de `guide`, no la lista de capacidades. Si es acceso anticipado, sin verificar; en una página, sin probar.
 
 ## `sample`
 

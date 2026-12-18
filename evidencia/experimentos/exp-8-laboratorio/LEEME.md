@@ -4,7 +4,7 @@ Estado: la versión 0.1.0 se publicó en privado en la cuenta A y corrió una ve
 
 ## Cambios de 0.1.4
 
-La 0.1.4 prepara la segunda parte de EXP-14: enviar desde Brave, donde `canSendToClaudeSession()` dio `available_if_opened` (E126). Está en `archivos/` y pasó la simulación (55 comprobaciones); la 0.1.3, que es la publicada, queda en `historial/0.1.3/`. **Sin republicar**: espera el sí del autor.
+La 0.1.4 prepara la segunda parte de EXP-14: enviar desde Brave, donde `canSendToClaudeSession()` dio `available_if_opened` (E126). Está en `archivos/` y pasó la simulación (55 comprobaciones); la 0.1.3 queda en `historial/0.1.3/`. Se republicó con el sí del autor el 2026-12-18 a las 15:51 UTC; `list_files` dio 23838 bytes y el sha256 del manifiesto.
 
 - El botón de envío se habilita con `available` o con `available_if_opened`; la fila anota con cuál.
 - Como con `available_if_opened` el envío puede sacar a la persona de la página, el resultado (comprobación, a dónde fue o el código de error, y los ms) se guarda solo en un documento nuevo `lab/envio-` y la fecha. No guarda el texto enviado.

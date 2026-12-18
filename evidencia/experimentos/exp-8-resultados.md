@@ -86,3 +86,9 @@ Todos los `use()` devolvieron una promesa. Todos los namespaces que no fueron `n
 |---|---|
 | `db_list` de `lab` como dueño | Un documento, `registro`, versión 1, guardado a las 01:50:53 UTC, con 44 filas. Coincide con lo que pegó el autor más la fila de copiar |
 | `db_list` de `lab` con `asLevel` `admin`, `interact` y `view` | Lista vacía en los tres |
+
+## Versión publicada y versión 0.1.1
+
+- El artifact privado sigue en la 0.1.0. Esa versión, la que se corrió, queda copiada tal cual en `exp-8-laboratorio/historial/0.1.0/index.html` (sha256 `7414ee049f7f79ac04c9228eb3941dfb47d5ec0c4a4adfc846f11387768d8442`).
+- La 0.1.1 (segunda vuelta: `me()` por campo, oráculo de tiempo y Explorar embed) está solo en el repo y probada en simulación. Se republica únicamente si el autor lo pide.
+- La página registró "Chromium" sin la marca de app de escritorio, que agrega cuando el navegador se presenta como Electron. Eso apunta a un navegador y no a la app de Windows, pero falta que el autor lo confirme.

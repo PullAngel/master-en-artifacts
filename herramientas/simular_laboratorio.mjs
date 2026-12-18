@@ -70,7 +70,7 @@ function crearPagina(claude) {
 }
 
 // window.claude falso: registra cada llamada que podría gastar uso o escribir.
-function crearClaude({ hot = false, colgado = [] } = {}) {
+function crearClaude({ hot = false, colgado = [], lentos = false } = {}) {
   const gasto = [];
   const almacen = new Map();
   const ns = (o) => Object.freeze(o);
@@ -95,14 +95,17 @@ function crearClaude({ hot = false, colgado = [] } = {}) {
     tts: ns({ speak: async () => gasto.push(["tts.speak"]), stop() {} }),
     desktop: ns({ install: ns({ state: async () => "unavailable" }) }),
     comments: ns({ openComposer: async () => gasto.push(["comments.openComposer"]) }),
-    user: ns({ isOwner: async () => true, canEdit: async () => true, can: async () => null, id: async () => "user_0123456789abcdef", me: async () => ({ id: "user_0123456789abcdef", name: "Persona Privada", email: "privada@example.com" }) }),
+    user: ns({ isOwner: async () => true, canEdit: async () => true, can: async () => null, id: async () => "user_0123456789abcdef", me: async () => ({ id: "user_0123456789abcdef", name: "Persona Privada", email: "privada@example.com", avatarUrl: "", isOwner: true, color: null }), name: async () => "Persona Privada", email: async () => "privada@example.com", avatarUrl: async () => null }),
+    embed: ns({ input: () => null, list: async () => [{ id: "e1", title: "Título privado" }], fit: async () => undefined, render: async () => gasto.push(["embed.render"]), picture: async () => gasto.push(["embed.picture"]) }),
   };
   const usados = [];
+  const pendientes = [];
   let snap = null;
   const claude = {
     use(n) {
       usados.push(n);
       if (colgado.includes(n)) return new Promise(() => {});
+      if (lentos && (n in tablas || ["dictation", "tts", "ui", "mcp", "files"].includes(n))) return new Promise((r) => pendientes.push(() => r(n in tablas && !["dictation", "tts"].includes(n) ? tablas[n] : null)));
       return new Promise((r) => setImmediate(() => r(n in tablas ? tablas[n] : null)));
     },
   };
@@ -113,7 +116,7 @@ function crearClaude({ hot = false, colgado = [] } = {}) {
       ready(fn) { setImmediate(() => fn({ nota: "texto que sobrevive" })); },
     });
   }
-  return { claude: Object.freeze(claude), gasto, usados, almacen, get snap() { return snap; } };
+  return { claude: Object.freeze(claude), gasto, usados, almacen, pendientes, get snap() { return snap; } };
 }
 
 // 1. Sin window.claude: la página carga y lo dice.
@@ -131,7 +134,8 @@ function crearClaude({ hot = false, colgado = [] } = {}) {
   await p.dom();
   await p.avanzar(20000);
   const t = p.texto();
-  ok(f.usados.length >= 18, "pide use() para los 18 nombres (" + f.usados.length + " llamadas)");
+  ok(f.usados.length >= 20, "pide use() para los 20 nombres (" + f.usados.length + " llamadas)");
+  ok(/Versión de la página: 0\.1\.1/.test(t), "registra la versión 0.1.1");
   ok(f.gasto.length === 0, "al abrir no llama a Claude, no escribe en db, no descarga ni habla (" + JSON.stringify(f.gasto) + ")");
   ok(/use\("no-existe-lab"\) \| null/.test(t), "un nombre desconocido queda como null");
   ok(/use\("db"\) \| object, congelado/.test(t), "registra que un namespace está congelado");
@@ -140,6 +144,8 @@ function crearClaude({ hot = false, colgado = [] } = {}) {
   ok(/user\.isOwner\(\) \| true/.test(t), "registra user.isOwner()");
   ok(/devolvió un id \(21 caracteres, no se muestra\)/.test(t), "user.id(): registra el largo, no el id");
   ok(!/user_0123|Persona Privada|privada@example/.test(t), "el registro no trae id, nombre ni correo");
+  ok(/user\.me\(\) sin declarar \| campos: avatarUrl=texto vacío, color=null, email=texto con valor, id=texto con valor, isOwner=true, name=texto con valor/.test(t), "me(): dice por campo si viene vacío o con valor");
+  ok(/user\.email\(\) sin declarar \| texto con valor/.test(t) && /user\.avatarUrl\(\) sin declarar \| null/.test(t), "name(), email() y avatarUrl(): solo la clase del valor");
   ok(/antes de DOMContentLoaded|después de DOMContentLoaded/.test(t), "registra el orden respecto de DOMContentLoaded");
   await p.avanzar(80000);
   ok(/use\("speech"\) \| esperando: sin resolver a los 90 s/.test(p.texto()), "un use() que no resuelve queda marcado a los 90 s");
@@ -160,6 +166,10 @@ function crearClaude({ hot = false, colgado = [] } = {}) {
   f.gasto.length = 0;
   await p.clic("b-errores");
   ok(f.gasto.length === 0 && /se espera rejected_extension\) \| rechazó: rejected_extension/.test(p.texto()) && /se espera bad_request\) \| rechazó: bad_request/.test(p.texto()), "Errores esperados registra los dos códigos y no guarda nada");
+  f.gasto.length = 0;
+  await p.clic("b-embed");
+  ok(f.gasto.length === 0 && /embed\.list\(\) \| lista de 1; campos del primero: id, title \(valores no se muestran\)/.test(p.texto()) && /embed\.fit\(\) \| undefined/.test(p.texto()), "Explorar embed: list, input y fit sin render ni picture, sin valores");
+  ok(!/Título privado/.test(p.texto()), "Explorar embed: no muestra títulos de la lista");
   f.gasto.length = 0;
   await p.clic("b-claude");
   ok(f.gasto.length === 1 && f.gasto[0][0] === "sample" && f.gasto[0][1] === "quick", "Probar Claude hace una sola llamada quick");
@@ -182,6 +192,20 @@ function crearClaude({ hot = false, colgado = [] } = {}) {
   ok(/hot\.snapshot \| registrado/.test(t) && typeof f.snap === "function", "con hot: registra snapshot");
   ok(/hot\.ready \| llamó; datos: nota; nota repuesta \(19 caracteres\)/.test(t) && p.$("nota").value === "texto que sobrevive", "con hot: repone la nota");
   ok(f.gasto.length === 0, "con hot: al abrir tampoco gasta");
+}
+
+// 5. Oráculo de tiempo: los nombres desconocidos resuelven al instante y los conocidos tarde.
+{
+  const f = crearClaude({ lentos: true });
+  const p = crearPagina(f.claude);
+  await p.dom();
+  ok(!/oráculo de tiempo/.test(p.texto()), "oráculo: no se escribe hasta que resuelven todos");
+  await p.avanzar(100);
+  for (const r of f.pendientes.splice(0)) r();
+  await p.tick(); await p.tick();
+  const t = p.texto();
+  ok(/oráculo de tiempo del null \| rápidos \(<20 ms\): no-existe-2, no-existe-3, no-existe-lab, speech \(máx 0 ms\); lentos: dictation, files, mcp, tts, ui \(mín 100 ms\); se separan: sí/.test(t), "oráculo: separa desconocidos de conocidos no disponibles");
+  ok(f.gasto.length === 0, "oráculo: no gasta");
 }
 
 console.log(fallas ? fallas + " falla(s)" : "OK");

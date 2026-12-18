@@ -1,6 +1,17 @@
 # EXP-8 · Laboratorio de contrato
 
-Estado: preparado el 2026-12-18 y probado solo en simulación. Sin publicar ni correr en claude.ai.
+Estado: la versión 0.1.0 se publicó en privado en la cuenta A y corrió una vez el 2026-12-18 (resultados en `../exp-8-resultados.md`, E109 y E112 a E117). La versión 0.1.1 está solo en el repo, probada en simulación; se republica únicamente si el autor lo pide.
+
+## Cambios de 0.1.1
+
+La segunda vuelta junta, en una sola republicación del mismo artifact privado, lo que quedó abierto en la primera y las partes seguras del mapa del entorno. Todo es contra el propio artifact: nada toca otra cuenta ni la infraestructura de la plataforma.
+
+- **`me()` por campo:** en lugar de los nombres de los campos, anota para cada uno si viene `null`, vacío o con valor, y de qué tipo. Nunca el valor. Lo mismo para `user.name()`, `user.email()` y `user.avatarUrl()` sin declarar (E115).
+- **Oráculo de tiempo:** suma dos nombres inventados más y una fila que separa los `null` rápidos (menos de 20 ms) de los lentos, y dice si se separan sin cruzarse. Repetido en cada carga, dice si el hallazgo de E113 se sostiene.
+- **Explorar embed:** un botón llama `input()`, `list()` y `fit()` sin argumentos y anota el tipo del resultado o el error; de una lista anota la cantidad y los nombres de los campos del primer elemento, nunca títulos ni ids. No llama a `render` ni a `picture` (E114).
+- **`claude.hot`:** la republicación misma es la prueba: la nota escrita antes tiene que volver.
+
+Quedan para otra tarea, a propósito: inyección de instrucciones contra una app propia, suplantación en `room` y todo lo que necesite otra cuenta.
 
 ## Qué es
 
@@ -14,7 +25,7 @@ El registro vuelve a Claude por `db`: el botón "Guardar registro en db" escribe
 |---|---|---|
 | Miembros propios de `window.claude` y si es un objeto congelado | Las reglas comunes dicen que solo trae `use` | E85, E99 |
 | Si existe `window.claude.hot`, sus miembros, y si `snapshot` y `ready` responden | La guía de páginas lo describe; las reglas comunes no lo prometen | E82, E98 |
-| `use()` de 18 nombres: las 14 capacidades, `self`, `embed`, `speech` y un nombre inventado. Para cada uno: `null` u objeto, si es promesa, milisegundos, antes o después de `DOMContentLoaded`, miembros y si está congelado | Lo declarado da un namespace; lo no declarado, `null`; un nombre desconocido, `null`; `embed` existe sin estar en la lista; `speech` no existe | E88, E97, E99, E108 |
+| `use()` de 20 nombres: las 14 capacidades, `self`, `embed`, `speech` y tres nombres inventados (uno en 0.1.0). Para cada uno: `null` u objeto, si es promesa, milisegundos, antes o después de `DOMContentLoaded`, miembros y si está congelado | Lo declarado da un namespace; lo no declarado, `null`; un nombre desconocido, `null`; `embed` existe sin estar en la lista; `speech` no existe | E88, E97, E99, E108 |
 | Si `use("db")` pedido dos veces da el mismo objeto, y si `self` y `artifact` dan el mismo | Memoización y alias | E68, E99 |
 | `user` sin declarar: `isOwner()`, `canEdit()`, `can("data.write")`, `id()` y `me()`, con 10 s de tope | Las tres primeras no necesitan declarar; `id()` y `me()` sí. Del id solo se anota el largo, y de `me()` solo los nombres de los campos | E69, E89 |
 | `embed.input()` si `use("embed")` da algo | Una página no embebida recibe `null` | E108 |
@@ -28,6 +39,7 @@ El registro vuelve a Claude por `db`: el botón "Guardar registro en db" escribe
 | Probar db | Escribe, lee y borra `lab/_prueba` | No | No |
 | Ofrecer descarga | `downloads.save` de un `.md` con el registro | Sí, la confirmación del navegador | No |
 | Errores esperados | `downloads.save` de un `.exe` y de un archivo vacío: se esperan `rejected_extension` y `bad_request`, sin guardar nada (E105) | No se espera | No |
+| Explorar embed (0.1.1) | `embed.input()`, `embed.list()` y `embed.fit()` sin argumentos; solo tipos, cantidades y nombres de campos | No se espera | No |
 | Abrir compositor | `comments.openComposer` sobre la tabla (forma solo-compositor, sin consentimiento) | No | No |
 | Probar dictado | `dictation.start()` 4 s; anota estados y cantidad de caracteres, no el texto | Sí, la primera vez | No se sabe |
 | Probar voz | `tts.speak` de una frase corta | Puede | Puede |
@@ -77,3 +89,13 @@ El registro vuelve a Claude por `db`: el botón "Guardar registro en db" escribe
 ## Resultado esperado y qué cambia
 
 Si `isOwner()` responde sin declarar, la fila `user` de `moa-arquitectura` pasa de "sin probar en página" a probada. Si `window.claude.hot` existe y repone la nota tras republicar, `moa-plataforma-paginas` puede recomendar el módulo estándar con evidencia. Si `use("embed")` da un namespace sin estar declarado, se confirma que es una capacidad fuera de la lista. Los tiempos de `use()` fijan cuánto esperar antes de mostrar una página sin funciones.
+
+## Segunda vuelta (0.1.1), si el autor la pide
+
+| # | Paso | Quién |
+|---|---|---|
+| 1 | Con la versión 0.1.0 abierta, escribir algo en "Nota de prueba" y dejar la página abierta | El autor |
+| 2 | Republicar el `index.html` de 0.1.1 en el mismo artifact, privado, sin cambiar la declaración, y comprobar hash con `list_files` | Claude |
+| 3 | Ver si la página se recarga sola y si la nota vuelve (fila `hot.ready`). Si no se recarga, recargar a mano: entonces la nota no tiene por qué volver | El autor |
+| 4 | Esperar "Mediciones al abrir terminadas", apretar Explorar embed y Guardar registro en db | El autor |
+| 5 | Leer `lab/registro` y anotar desde la próxima afirmación libre | Claude |

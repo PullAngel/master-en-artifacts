@@ -45,6 +45,7 @@ pre{background:var(--panel);padding:12px;border-radius:8px;overflow-x:auto;font-
 <button id="b-bajar" type="button">Ofrecer descarga del registro</button>
 <button id="b-errores" type="button">Errores esperados (descarga que no debe guardarse)</button>
 <button id="b-comentar" type="button">Abrir compositor de comentarios</button>
+<button id="b-embed" type="button">Explorar embed (sin contenido externo)</button>
 <button id="b-dictar" type="button">Probar dictado (4 s)</button>
 <button id="b-voz" type="button" class="gasta">Probar voz</button>
 <button id="b-claude" type="button" class="gasta">Probar Claude (una palabra)</button>
@@ -65,8 +66,9 @@ pre{background:var(--panel);padding:12px;border-radius:8px;overflow-x:auto;font-
 </main>
 <script>
 {
-const VERSION = "0.1.0";
-const NOMBRES = ["sample", "db", "artifact", "self", "assets", "user", "room", "downloads", "dictation", "tts", "desktop", "comments", "ui", "mcp", "files", "embed", "speech", "no-existe-lab"];
+const VERSION = "0.1.1";
+const NOMBRES = ["sample", "db", "artifact", "self", "assets", "user", "room", "downloads", "dictation", "tts", "desktop", "comments", "ui", "mcp", "files", "embed", "speech", "no-existe-lab", "no-existe-2", "no-existe-3"];
+const RAPIDO_MS = 20;
 const ESPERA_MAX = 90000;
 const $ = (id) => document.getElementById(id);
 const t0 = performance.now();
@@ -147,26 +149,46 @@ function medirUse() {
     Promise.resolve(p).then((v) => {
       listo = true; clearTimeout(tm);
       ns[n] = v;
+      if (v === null) nulos[n] = Math.round(performance.now() - t1);
       const cuando = domListo ? "después de DOMContentLoaded" : "antes de DOMContentLoaded";
       fila("use(\"" + n + "\")", (v === null ? "null" : miembros(v)) + "; promesa: " + (esPromesa ? "sí" : "no") + "; resolvió " + cuando, "al abrir", Math.round(performance.now() - t1));
       if (n === "user") medirUser(v);
       if (n === "embed" && v && typeof v.input === "function") { try { fila("embed.input()", corto(v.input()), "al abrir"); } catch (e) { fila("embed.input()", errorTexto(e), "al abrir"); } }
+      oraculo();
       if (n === "artifact" && ns.self !== undefined) memo();
       if (n === "self" && ns.artifact !== undefined) memo();
       if (n === "db") { Promise.resolve(wc.use("db")).then((v2) => fila("use(\"db\") dos veces", v2 === v ? "mismo objeto" : "objeto distinto", "al abrir")); }
     }, (e) => { listo = true; clearTimeout(tm); fila("use(\"" + n + "\")", errorTexto(e), "al abrir", Math.round(performance.now() - t1)); });
   }
 }
+const nulos = {};
+function oraculo() {
+  if (Object.keys(nulos).length === 0 || NOMBRES.some((n) => !(n in ns))) return;
+  const r = Object.entries(nulos).filter(([, t]) => t < RAPIDO_MS).sort(), l = Object.entries(nulos).filter(([, t]) => t >= RAPIDO_MS).sort();
+  const maxR = r.length ? Math.max(...r.map(([, t]) => t)) : null, minL = l.length ? Math.min(...l.map(([, t]) => t)) : null;
+  fila("oráculo de tiempo del null", "rápidos (<" + RAPIDO_MS + " ms): " + (r.map(([n]) => n).join(", ") || "ninguno") + (maxR !== null ? " (máx " + maxR + " ms)" : "") + "; lentos: " + (l.map(([n]) => n).join(", ") || "ninguno") + (minL !== null ? " (mín " + minL + " ms)" : "") + "; se separan: " + (maxR !== null && minL !== null ? (maxR < minL ? "sí" : "no") : "no se puede decir"), "al abrir");
+}
 function memo() { fila("use(\"self\") y use(\"artifact\")", ns.self === ns.artifact ? "mismo objeto" : "objetos distintos", "al abrir"); }
+
+// Clase de un valor sin mostrarlo: solo si viene vacío o con algo, y de qué tipo.
+function clase(v, k) {
+  if (v === null) return "null";
+  if (v === undefined) return "undefined";
+  if (typeof v === "string") return v === "" ? "texto vacío" : "texto con valor";
+  if (typeof v === "boolean") return (k === "isOwner" || k === "canEdit") ? String(v) : "booleano";
+  if (typeof v === "number") return "número";
+  if (Array.isArray(v)) return "lista de " + v.length;
+  return typeof v;
+}
 
 // 3. user sin declarar: lecturas que según el contrato no necesitan declaración, y las que sí.
 async function medirUser(u) {
   if (!u) return;
-  for (const [nombre, fn] of [["user.isOwner()", () => u.isOwner()], ["user.canEdit()", () => u.canEdit()], ["user.can(\"data.write\")", () => u.can("data.write")], ["user.id() sin declarar", () => u.id()], ["user.me() sin declarar", () => u.me()]]) {
+  for (const [nombre, fn] of [["user.isOwner()", () => u.isOwner()], ["user.canEdit()", () => u.canEdit()], ["user.can(\"data.write\")", () => u.can("data.write")], ["user.id() sin declarar", () => u.id()], ["user.me() sin declarar", () => u.me()], ["user.name() sin declarar", () => u.name()], ["user.email() sin declarar", () => u.email()], ["user.avatarUrl() sin declarar", () => u.avatarUrl()]]) {
     const t1 = performance.now();
     try {
       const v = await conTiempo(fn, 10000);
-      const txt = nombre.startsWith("user.id") ? (typeof v === "string" ? "devolvió un id (" + v.length + " caracteres, no se muestra)" : corto(v)) : nombre.startsWith("user.me") ? (v ? "devolvió un objeto con: " + Object.keys(v).sort().join(", ") + " (valores no se muestran)" : corto(v)) : corto(v);
+      const txt = nombre.startsWith("user.id") ? (typeof v === "string" ? "devolvió un id (" + v.length + " caracteres, no se muestra)" : corto(v)) : nombre.startsWith("user.me") ? (v && typeof v === "object" ? "campos: " + Object.keys(v).sort().map((k) => k + "=" + clase(v[k], k)).join(", ") + " (valores no se muestran)" : clase(v)) : /^user\.(name|email|avatarUrl)/.test(nombre) ? clase(v) : corto(v);
       fila(nombre, txt, "al abrir", Math.round(performance.now() - t1));
     } catch (e) { fila(nombre, errorTexto(e), "al abrir", Math.round(performance.now() - t1)); }
   }
@@ -236,6 +258,19 @@ boton("b-errores", async () => {
   if (!dl) { fila("errores esperados", "sin namespace downloads", "botón"); return; }
   await intentar("save .exe (se espera rejected_extension)", () => dl.save({ filename: "prueba.exe", data: "x" }));
   await intentar("save vacío (se espera bad_request)", () => dl.save({ filename: "vacio.txt", data: "" }));
+});
+boton("b-embed", async () => {
+  const em = ns.embed;
+  if (!em) { fila("embed", "sin namespace", "botón"); return; }
+  for (const [nombre, fn] of [["embed.input()", () => em.input()], ["embed.list()", () => em.list()], ["embed.fit()", () => em.fit()]]) {
+    if (typeof em[nombre.slice(6, -2)] !== "function") { fila(nombre, "no es función", "botón"); continue; }
+    await intentar(nombre, async () => {
+      const v = await fn();
+      if (Array.isArray(v)) return "lista de " + v.length + (v.length && v[0] && typeof v[0] === "object" ? "; campos del primero: " + Object.keys(v[0]).sort().join(", ") : "") + " (valores no se muestran)";
+      if (v && typeof v === "object") return "objeto con: " + Object.keys(v).sort().join(", ") + " (valores no se muestran)";
+      return v === undefined ? "undefined" : clase(v);
+    }, 15000);
+  }
 });
 boton("b-comentar", async () => {
   const c = ns.comments;

@@ -1,7 +1,7 @@
 {
   "formato": "moa-paquete/0.1",
   "nombre": "moa-laboratorio-contrato",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "titulo": "Laboratorio de contrato",
   "descripcion": "Página de EXP-8: al abrir mide qué devuelve cada use(), cuánto tarda, qué miembros trae window.claude y qué responde user sin declarar. No llama a Claude, no escribe en db ni pide permisos al abrir; lo que puede gastar uso o pedir permiso queda detrás de botones.",
   "licencia": "MIT",
@@ -13,8 +13,8 @@
   "archivos": [
     {
       "ruta": "index.html",
-      "sha256": "d77fe350c049d14f9d2f03d19fbc7b8e7988642b2cb6b0179868904d3096a8bb",
-      "bytes": 22693
+      "sha256": "ed01da307d9d087796a9b1403cfbd9c56baea26afb2b63590a531cad14774ab9",
+      "bytes": 23756
     }
   ],
   "capacidades": {

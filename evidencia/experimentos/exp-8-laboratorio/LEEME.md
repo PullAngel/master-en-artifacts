@@ -2,6 +2,14 @@
 
 Estado: la versión 0.1.0 se publicó en privado en la cuenta A y corrió una vez el 2026-12-18 desde el teléfono (resultados en `../exp-8-resultados.md`, E109 y E112 a E118). La 0.1.1 se republicó a pedido del autor a las 02:14 UTC y queda en `historial/0.1.1/`. La 0.1.2, republicada a las 02:19 UTC también a su pedido, es la 0.1.1 con la etiqueta "Nota de prueba" en azul: sirve de señal visible para saber si la página abierta se actualiza sola. No cambia ninguna medición ni la declaración. La segunda vuelta corrió con la 0.1.2 en el teléfono (E119 a E123) la tercera en Brave en Windows (E124 a E129) y la cuarta en la app de escritorio de Claude (E130 a E134).
 
+## Cambios de 0.1.4
+
+La 0.1.4 prepara la segunda parte de EXP-14: enviar desde Brave, donde `canSendToClaudeSession()` dio `available_if_opened` (E126). Está en `archivos/` y pasó la simulación (54 comprobaciones); la 0.1.3, que es la publicada, queda en `historial/0.1.3/`. **Sin republicar**: espera el sí del autor.
+
+- El botón de envío se habilita con `available` o con `available_if_opened`; la fila anota con cuál.
+- Como con `available_if_opened` el envío puede sacar a la persona de la página, el resultado (comprobación, a dónde fue o el código de error, y los ms) se guarda solo en un documento nuevo `lab/envio-` y la fecha. No guarda el texto enviado.
+- `VERSION` pasa a "0.1.4". La declaración no cambia.
+
 ## Cambios de 0.1.3
 
 La 0.1.3 lleva EXP-14 (`../exp-14-enviar-a-claude/LEEME.md`). Está en `archivos/` y pasó la simulación; la 0.1.2 queda en `historial/0.1.2/`. Se republicó a pedido del autor el 2026-12-18 a las 03:57 UTC, con el sha256 del manifiesto verificado en el servidor.

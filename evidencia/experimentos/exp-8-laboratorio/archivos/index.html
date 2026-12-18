@@ -51,7 +51,7 @@ pre{background:var(--panel);padding:12px;border-radius:8px;overflow-x:auto;font-
 <button id="b-claude" type="button" class="gasta">Probar Claude (una palabra)</button>
 </div>
 <h2>EXP-14 · Enviar a mi Claude</h2>
-<p class="mute">Primero comprobá si esta vista puede enviar. Solo si dice "available" se habilita el envío: deja un adjunto con un texto fijo de prueba en el compositor de la conversación de Claude abierta al lado de esta página. Nada llega a Claude hasta que vos mandes un mensaje tuyo con el adjunto; podés quitarlo.</p>
+<p class="mute">Primero comprobá si esta vista puede enviar. El envío se habilita con "available" o "available_if_opened". Con "available" deja un adjunto con un texto fijo de prueba en el compositor de la conversación de Claude abierta al lado de esta página. Con "available_if_opened" abre el chat de este artifact y puede sacarte de la página: el resultado se guarda solo en db. En los dos casos nada llega a Claude hasta que vos mandes un mensaje tuyo con el adjunto.</p>
 <div class="botones">
 <button id="b-comprobar" type="button">Comprobar si se puede enviar</button>
 <button id="b-enviar" type="button" disabled>Enviar prueba a mi Claude (queda en el compositor)</button>
@@ -72,7 +72,7 @@ pre{background:var(--panel);padding:12px;border-radius:8px;overflow-x:auto;font-
 </main>
 <script>
 {
-const VERSION = "0.1.3";
+const VERSION = "0.1.4";
 const NOMBRES = ["sample", "db", "artifact", "self", "assets", "user", "room", "downloads", "dictation", "tts", "desktop", "comments", "ui", "mcp", "files", "embed", "speech", "no-existe-lab", "no-existe-2", "no-existe-3"];
 const RAPIDO_MS = 20;
 const ESPERA_MAX = 90000;
@@ -310,29 +310,41 @@ boton("b-claude", async () => {
 });
 // 7. EXP-14: envío a la conversación de Claude de quien mira, solo en su clic.
 const ENVIO = Object.freeze({ label: "Prueba de EXP-14", experimento: "EXP-14", version: VERSION, mensaje: "Prueba inocua del laboratorio de contrato. No pide nada: se puede quitar o ignorar." });
+const ENVIABLE = ["available", "available_if_opened"];
 let puedeEnviar = null;
 $("b-enviar").disabled = true;
+// Con available_if_opened el envío puede sacar a la persona de la página, así que el resultado se guarda solo.
+function guardarEnvio(comprobacion, resultado, ms) {
+  const db = ns.db;
+  if (!db) return;
+  const marca = new Date().toISOString().replace(/[^0-9]/g, "").slice(0, 14);
+  db.doc("lab/envio-" + marca).set({ version: VERSION, guardado: new Date().toISOString(), comprobacion, resultado, ms }).then(
+    () => fila("EXP-14 guardar envío en lab/envio-" + marca, "guardado", "botón"),
+    (e) => fila("EXP-14 guardar envío", errorTexto(e), "botón"));
+}
 boton("b-comprobar", async () => {
   const r = ns.room;
   if (!r || typeof r.canSendToClaudeSession !== "function") { fila("EXP-14 canSendToClaudeSession()", "sin namespace room o sin la función", "botón"); return; }
   puedeEnviar = await intentar("EXP-14 canSendToClaudeSession()", () => r.canSendToClaudeSession(), 15000);
-  $("b-enviar").disabled = puedeEnviar !== "available";
-  fila("EXP-14 botón de envío", puedeEnviar === "available" ? "habilitado" : "no se ofrece con " + corto(puedeEnviar === undefined ? "error" : puedeEnviar), "botón");
+  const ofrece = ENVIABLE.includes(puedeEnviar);
+  $("b-enviar").disabled = !ofrece;
+  fila("EXP-14 botón de envío", ofrece ? "habilitado con " + puedeEnviar : "no se ofrece con " + corto(puedeEnviar === undefined ? "error" : puedeEnviar), "botón");
 });
 $("b-enviar").addEventListener("click", () => {
   // Nada se espera antes de la llamada: la plataforma prueba el gesto con la llamada misma.
   const r = ns.room;
-  if (puedeEnviar !== "available" || !r || typeof r.sendToClaudeSession !== "function") { fila("EXP-14 sendToClaudeSession() stage", "no se envió: falta comprobar o no está disponible", "botón"); return; }
+  if (!ENVIABLE.includes(puedeEnviar) || !r || typeof r.sendToClaudeSession !== "function") { fila("EXP-14 sendToClaudeSession() stage", "no se envió: falta comprobar o no está disponible", "botón"); return; }
+  const comprobacion = puedeEnviar;
   $("b-enviar").disabled = true;
   puedeEnviar = null; // otro envío pide comprobar de nuevo
   const t1 = performance.now();
   let p;
   try { p = r.sendToClaudeSession(ENVIO, { deliver: "stage", attachPresence: false }); }
-  catch (e) { fila("EXP-14 sendToClaudeSession() stage", "lanzó al llamar: " + errorTexto(e), "botón", Math.round(performance.now() - t1)); return; }
+  catch (e) { const ms = Math.round(performance.now() - t1); fila("EXP-14 sendToClaudeSession() stage", "lanzó al llamar: " + errorTexto(e), "botón", ms); guardarEnvio(comprobacion, "lanzó al llamar: " + errorTexto(e), ms); return; }
   fila("EXP-14 sendToClaudeSession() stage", "esperando", "botón", 0);
   Promise.resolve(p).then(
-    (v) => fila("EXP-14 sendToClaudeSession() stage", "to: " + corto(v && v.to, 20) + "; id: " + (v && v.id ? "sí (no se muestra)" : "no"), "botón", Math.round(performance.now() - t1)),
-    (e) => fila("EXP-14 sendToClaudeSession() stage", errorTexto(e), "botón", Math.round(performance.now() - t1))
+    (v) => { const ms = Math.round(performance.now() - t1), res = "to: " + corto(v && v.to, 20) + "; id: " + (v && v.id ? "sí (no se muestra)" : "no"); fila("EXP-14 sendToClaudeSession() stage", res, "botón", ms); guardarEnvio(comprobacion, res, ms); },
+    (e) => { const ms = Math.round(performance.now() - t1); fila("EXP-14 sendToClaudeSession() stage", errorTexto(e), "botón", ms); guardarEnvio(comprobacion, errorTexto(e), ms); }
   );
 });
 boton("b-copiar", async () => {

@@ -49,6 +49,13 @@ Es P7 de `investigacion/documentacion/PROPUESTAS.md`: la mitad que mide la dispo
 
 Si la llamada rechaza, el código se anota tal cual. Si no aparece nada en el compositor aunque la llamada resolvió, se anota así: es un hallazgo, no una falla del experimento.
 
+## Segunda vuelta
+
+Elegida por el autor el 2026-12-18 después de la primera corrida (E135 a E140), en este orden:
+
+1. **Repetir sin mandar.** Con la 0.1.3 ya publicada, en la app de escritorio y junto a la misma conversación de Claude Code: comprobar, enviar una vez, mirar si el adjunto aparece y si se puede quitar, quitarlo si se puede, **no mandar el mensaje**, y guardar el registro. El autor cuenta lo que vio en el chat principal, no en esa conversación.
+2. **Enviar desde Brave.** Ahí la comprobación dio `available_if_opened`, que la 0.1.3 no ofrece. Hace falta la 0.1.4 (`../exp-8-laboratorio/`, cambios en su LEEME), que solo se republica con el sí del autor. Con ese valor el envío abre el chat propio del artifact, así que el destino no puede ser la conversación de Claude Code de la vuelta 1. La 0.1.4 guarda el resultado sola, por si la página se cierra. Tampoco se manda el mensaje.
+
 ## Riesgos y límites
 
 - Todo pasa en la cuenta y la conversación del propio autor. No llega a nadie más.

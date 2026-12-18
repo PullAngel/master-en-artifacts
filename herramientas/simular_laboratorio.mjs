@@ -142,7 +142,7 @@ function crearClaude({ hot = false, colgado = [], lentos = false, envio = "unava
   await p.avanzar(20000);
   const t = p.texto();
   ok(f.usados.length >= 20, "pide use() para los 20 nombres (" + f.usados.length + " llamadas)");
-  ok(/Versión de la página: 0\.1\.3/.test(t), "registra la versión 0.1.3");
+  ok(/Versión de la página: 0\.1\.4/.test(t), "registra la versión 0.1.4");
   ok(f.gasto.length === 0, "al abrir no llama a Claude, no escribe en db, no descarga ni habla (" + JSON.stringify(f.gasto) + ")");
   ok(/use\("no-existe-lab"\) \| null/.test(t), "un nombre desconocido queda como null");
   ok(/use\("db"\) \| object, congelado/.test(t), "registra que un namespace está congelado");
@@ -233,7 +233,13 @@ function crearClaude({ hot = false, colgado = [], lentos = false, envio = "unava
   const p = crearPagina(f.claude);
   await p.dom(); await p.avanzar(1000);
   await p.clic("b-comprobar");
-  ok(p.$("b-enviar").disabled === true, "EXP-14: con available_if_opened no se ofrece (sacaría a la persona de la página)");
+  ok(p.$("b-enviar").disabled === false && /EXP-14 botón de envío \| habilitado con available_if_opened/.test(p.texto()), "EXP-14: con available_if_opened se habilita y lo anota");
+  await p.clic("b-enviar"); await p.avanzar(10);
+  const e = f.gasto.filter((x) => x[0] === "room.sendToClaudeSession");
+  ok(e.length === 1 && e[0][2] && e[0][2].deliver === "stage" && e[0][2].attachPresence === false, "EXP-14: con available_if_opened envía una vez, en stage y sin presencia");
+  const claves = [...f.almacen.keys()].filter((k) => k.startsWith("lab/envio-"));
+  const g = f.almacen.get(claves[0]);
+  ok(claves.length === 1 && /^lab\/envio-\d{14}$/.test(claves[0]) && g && g.comprobacion === "available_if_opened" && /^to: pane; id: no$/.test(g.resultado) && !/Prueba inocua/.test(JSON.stringify(g)), "EXP-14: guarda solo el resultado del envío, sin el texto enviado (" + claves.join(", ") + ")");
 }
 {
   const f = crearClaude({ envio: "available" });
@@ -267,6 +273,9 @@ function crearClaude({ hot = false, colgado = [], lentos = false, envio = "unava
   await p.dom(); await p.avanzar(1000);
   await p.clic("b-comprobar"); await p.clic("b-enviar");
   ok(/EXP-14 sendToClaudeSession\(\) stage \| rechazó: claude_unavailable/.test(p.texto()), "EXP-14: registra el código cuando la plataforma rechaza");
+  await p.avanzar(10);
+  const g = [...f.almacen.entries()].find(([k]) => k.startsWith("lab/envio-"));
+  ok(g && /claude_unavailable/.test(g[1].resultado) && g[1].comprobacion === "available", "EXP-14: el rechazo también queda guardado");
 }
 
 console.log(fallas ? fallas + " falla(s)" : "OK");

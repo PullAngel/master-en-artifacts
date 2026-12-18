@@ -1,0 +1,88 @@
+# Resultados de EXP-8: Laboratorio de contrato en la cuenta A
+
+Corrido el 2026-12-18. Procedimiento en `exp-8-laboratorio/LEEME.md`. Este archivo es el registro detallado; el registro de evidencia lo cita como E109 (etapa de servidor) y E112 a E117 (página).
+
+Son observaciones de un experimento propio, en una cuenta, una superficie y una fecha. No son afirmaciones de Anthropic ni garantías para otras cuentas, planes, superficies o fechas.
+
+## Qué se probó
+
+| Dato | Valor |
+|---|---|
+| Paquete | `evidencia/experimentos/exp-8-laboratorio/`, versión 0.1.0 |
+| `index.html` | 17249 bytes, sha256 `7414ee049f7f79ac04c9228eb3941dfb47d5ec0c4a4adfc846f11387768d8442` (el del manifiesto) |
+| Contrato | 0.2.111 |
+| Cuenta | A, la del autor, de pago. Publicado con su permiso (mensaje del 2026-12-18 a las 01:34 UTC), privado y sin compartir |
+| Superficie | La página informó Chromium. La sesión coordinadora dijo que fue la app de Windows; el autor no lo confirmó todavía |
+| Corrida | Una carga, 2026-12-18 01:50 UTC. Registro guardado en `lab/registro` (versión 1, 44 filas) y pegado por el autor (43 filas: la fila 44 es "copiar registro") |
+
+El slug, el enlace y los ids de versión no se copian a este repo.
+
+## Etapa de servidor (F-EXP8-S, real en claude.ai)
+
+| Paso del LEEME | Resultado | Detalle |
+|---|---|---|
+| 1. `probar_todo` | Aprobado | 20 de 20 antes de publicar |
+| 2. Publicar en privado | Aprobado | Una vez, sin cambios. Solo lo abre el dueño |
+| 3. Declarar | Aprobado | Capacidades del manifiesto |
+| 4. Comprobar | Aprobado con una diferencia | Hash y reglas iguales; `downloads: true` guardado como `{}` (E109) |
+
+## Página (F-EXP8-P, real en claude.ai)
+
+### Al abrir, sin gastar uso
+
+| Medición | Resultado | ms |
+|---|---|---|
+| `window.claude` | Objeto no congelado con dos miembros: `hot` y `use` | 0 |
+| `window.claude.hot` | Objeto congelado: `accept`, `data`, `from`, `gen`, `ready`, `restart`, `signal`, `snapshot`; `data` vacío | 0 |
+| `hot.ready` | Llamó con datos vacíos (primera carga, sin republicar) | 21 |
+| `DOMContentLoaded` | Llegó | 7 |
+| `use("sample")` | Una función congelada con miembros `json`, `limits`, `sample` | 114 |
+| `use("db")` | Objeto: `acquire`, `collection`, `delete`, `doc`, `get`, `query`, `set`, `subscribe`, `unsubscribe`, `update` | 112 |
+| `use("artifact")` y `use("self")` | Objetos distintos con los mismos miembros: `edit`, `metadata`, `publish`, `sync` | 109 y 110 |
+| `use("assets")` | `delete`, `list`, `upload` | 110 |
+| `use("user")`, sin declarar | Objeto: `avatarUrl`, `can`, `canEdit`, `email`, `id`, `isOwner`, `me`, `name`, `profiles`, `search` | 114 |
+| `use("room")` | `canSendToClaudeSession`, `connected`, `emit`, `followControls`, `join`, `on`, `onConnection`, `onFollow`, `onPeers`, `peers`, `presence`, `sendToClaudeSession` | 113 |
+| `use("downloads")` | `save` | 112 |
+| `use("desktop")` | `install` | 110 |
+| `use("comments")` | `anchorFor`, `canSendToClaude`, `create`, `customAnchors`, `delete`, `openComposer`, `reply`, `resolve`, `sendToClaude` | 109 |
+| `use("embed")`, sin declarar | Objeto: `emit`, `fit`, `input`, `list`, `onInput`, `picture`, `render` | 110 |
+| `use("dictation")` y `use("tts")`, declarados | `null` | 114 y 115 |
+| `use("ui")`, `use("mcp")`, `use("files")`, sin declarar | `null` | 113 a 114 |
+| `use("speech")` y `use("no-existe-lab")` | `null`, antes de `DOMContentLoaded` | 1 |
+| `use("db")` dos veces | El mismo objeto | 118 |
+| `embed.input()` | `null` (nada la embebe) | 115 |
+| `user.isOwner()`, `user.canEdit()`, `user.can("data.write")`, sin declarar | `true` los tres | 0 a 8 |
+| `user.id()`, sin declarar | `null` | 0 |
+| `user.me()`, sin declarar | Un objeto con los campos `avatarUrl`, `canEdit`, `color`, `email`, `id`, `isOwner`, `name`. La página no anota valores, así que no se sabe cuáles vinieron llenos | 0 |
+
+Todos los `use()` devolvieron una promesa. Todos los namespaces que no fueron `null` vinieron congelados.
+
+### Con botones
+
+| Botón | Resultado | ms |
+|---|---|---|
+| Lecturas: `sample.limits()` | 262144 bytes máximos de prompt, hasta 16 herramientas, niveles de modelo `default`, `complex`, `quick` e `inherit` | 1 |
+| Lecturas: `room.canSendToClaudeSession()` | `no_session` | 3086 |
+| Lecturas: `desktop.install.state()` | `unavailable` | 8 |
+| Lecturas: `assets.list()` | Ningún asset; tope de 5000 archivos y 1 GiB por cuenta | 267 |
+| Probar db | `set`, `get` (existe, versión 1, `fromCache: false`), `delete` y `get` de nuevo (no existe) | 246 a 458 |
+| Ofrecer descarga | `saved` | 4567 |
+| Errores esperados: archivo `.exe` | Rechazado con `rejected_extension`; el mensaje lista las extensiones permitidas | 10 |
+| Errores esperados: archivo vacío | Rechazado con `bad_request` | 3 |
+| Abrir compositor | `opened: true` | 24 |
+
+"Errores esperados" no descarga nada a propósito: los dos guardados están hechos para fallar.
+
+### No corrido
+
+- Dictado y voz: `use()` dio `null`, así que los botones no tenían qué probar.
+- Probar Claude: no aparece en el registro.
+- Paso 8 y 9 (`claude.hot` con una republicación): no se hizo. Republicar necesita un pedido del autor.
+- Paso 11 (otras superficies): no se hizo.
+
+## Relectura del servidor (F-RT6, solo lectura)
+
+| Lectura | Resultado |
+|---|---|
+| `db_list` de `lab` como dueño | Un documento, `registro`, versión 1, guardado a las 01:50:53 UTC, con 44 filas. Coincide con lo que pegó el autor más la fila de copiar |
+| `db_list` de `lab` con `asLevel` `admin`, `interact` y `view` | Lista vacía en los tres |

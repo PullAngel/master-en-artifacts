@@ -1,6 +1,6 @@
 # EXP-4 · Resultados en claude.ai
 
-Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18. Zips del 2026-12-18 (ocho skills, `exp-4-instalacion` del canal). Fuentes: F-EXP4-A (mensaje del autor con la copia de la conversación) y F-RT13 (lista de skills de una sesión de Claude Duet de la misma cuenta). Afirmaciones E147 a E155 (E152 sale de F-EXP4-B, E153 de F-EXP4-C, E154 de F-RT14 y E155 de F-EXP4-D). Lo que sigue es paráfrasis; la copia literal queda fuera del repo.
+Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18. Zips del 2026-12-18 (ocho skills, `exp-4-instalacion` del canal). Fuentes: F-EXP4-A (mensaje del autor con la copia de la conversación) y F-RT13 (lista de skills de una sesión de Claude Duet de la misma cuenta). Afirmaciones E147 a E157 (E152 sale de F-EXP4-B, E153 de F-EXP4-C, E154 de F-RT14, E155 de F-EXP4-D, y E156 y E157 de F-EXP4-E). Lo que sigue es paráfrasis; la copia literal queda fuera del repo.
 
 ## Respuestas a las preguntas del protocolo
 
@@ -56,10 +56,21 @@ Con los zips del commit 74f3f2a, chat nuevo, mismo pedido, sin nombrar skills.
 
 Lectura: con una descripción que nombra el pedido casi palabra por palabra y aun así no se ve cargada, el problema probablemente no es solo la descripción. Puede que en ese pedido la conversación no cargue skills a la vista, o que pese más el contexto del perfil. Hace falta más de una conversación, y un pedido distinto, para saber cuál.
 
+## Pruebas de publicación (E156, E157)
+
+| Prueba | Skills cargadas a la vista | Publicación |
+|---|---|---|
+| Mismo chat de la segunda vuelta: "armalo como artifact", sin nombrar skills | `moa-orquestador`, sola | Publicó y después declaró; sin error a la vista |
+| Chat nuevo nombrando `moa-orquestador` | `moa-orquestador` y `moa-arquitectura` | Publicó y después declaró (db, user, sample, contrato 0.2.111); sin 422 |
+
+Lectura, con cautela: con la descripción vieja, pedir el artifact no cargó ninguna skill (E149); con la nueva, sí (E156). Es compatible con que se active al construir y no al aconsejar, en una conversación por descripción. El 422 de E151 no se repitió; en la segunda prueba la línea nueva estaba cargada, en la primera no, así que la ausencia del 422 ahí no se atribuye a la skill.
+
+Las dos pruebas crearon dos artifacts privados de prueba más en la cuenta del autor. Son suyos; este repo no los toca.
+
 ## Qué queda abierto
 
 - Instalar de verdad la variante con `skill.md`.
-- Repetir el paso 5 dos o tres veces más, y con otro pedido que no use las mismas palabras de la descripción.
-- El paso 6 de la segunda vuelta: si publica sin capacidades primero.
+- Repetir "pedir consejo, después pedir el artifact" en dos o tres chats más, y con otro pedido que no use las palabras de la descripción.
+- Ver si alguna vez se carga `moa-arquitectura` sin nombrarla.
 - Claude Code: por sincronización y con archivos locales.
 - Otra cuenta (la B, Free).

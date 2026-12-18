@@ -135,7 +135,7 @@ function crearClaude({ hot = false, colgado = [], lentos = false } = {}) {
   await p.avanzar(20000);
   const t = p.texto();
   ok(f.usados.length >= 20, "pide use() para los 20 nombres (" + f.usados.length + " llamadas)");
-  ok(/Versión de la página: 0\.1\.1/.test(t), "registra la versión 0.1.1");
+  ok(/Versión de la página: 0\.1\.2/.test(t), "registra la versión 0.1.2");
   ok(f.gasto.length === 0, "al abrir no llama a Claude, no escribe en db, no descarga ni habla (" + JSON.stringify(f.gasto) + ")");
   ok(/use\("no-existe-lab"\) \| null/.test(t), "un nombre desconocido queda como null");
   ok(/use\("db"\) \| object, congelado/.test(t), "registra que un namespace está congelado");

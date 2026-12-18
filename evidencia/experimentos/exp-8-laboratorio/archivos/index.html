@@ -52,7 +52,7 @@ pre{background:var(--panel);padding:12px;border-radius:8px;overflow-x:auto;font-
 </div>
 <h2>Reposición tras republicar</h2>
 <p class="mute">Escribí algo acá y pedile a Claude que republique la página. Si se repone, el registro lo dice.</p>
-<label for="nota" class="mute">Nota de prueba</label><br>
+<label for="nota" class="mute" style="color:light-dark(#1557b0,#8ab4f8);font-weight:600">Nota de prueba</label><br>
 <input id="nota" type="text" autocomplete="off">
 <h2>Resultados</h2>
 <div class="scroll"><table id="tabla"><thead><tr><th>Prueba</th><th>Resultado</th><th>ms</th><th>Tipo</th></tr></thead><tbody id="filas"></tbody></table></div>
@@ -66,7 +66,7 @@ pre{background:var(--panel);padding:12px;border-radius:8px;overflow-x:auto;font-
 </main>
 <script>
 {
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 const NOMBRES = ["sample", "db", "artifact", "self", "assets", "user", "room", "downloads", "dictation", "tts", "desktop", "comments", "ui", "mcp", "files", "embed", "speech", "no-existe-lab", "no-existe-2", "no-existe-3"];
 const RAPIDO_MS = 20;
 const ESPERA_MAX = 90000;

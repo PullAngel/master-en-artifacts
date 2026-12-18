@@ -1,6 +1,11 @@
 # EXP-8 · Laboratorio de contrato
 
-Estado: la versión 0.1.0 se publicó en privado en la cuenta A y corrió una vez el 2026-12-18 (resultados en `../exp-8-resultados.md`, E109 y E112 a E117). La versión 0.1.1 está solo en el repo, probada en simulación; se republica únicamente si el autor lo pide.
+Estado: la versión 0.1.0 se publicó en privado en la cuenta A y corrió una vez el 2026-12-18 desde el teléfono (resultados en `../exp-8-resultados.md`, E109 y E112 a E118). La 0.1.1 se republicó a pedido del autor a las 02:14 UTC y queda en `historial/0.1.1/`. La 0.1.2, republicada a las 02:19 UTC también a su pedido, es la 0.1.1 con la etiqueta "Nota de prueba" en azul: sirve de señal visible para saber si la página abierta se actualiza sola. No cambia ninguna medición ni la declaración.
+
+## Cambios de 0.1.2
+
+- La etiqueta "Nota de prueba" pasa a azul (un tono para tema claro y otro para oscuro) y en negrita.
+- `VERSION` pasa a "0.1.2". Nada más cambia.
 
 ## Cambios de 0.1.1
 

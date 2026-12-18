@@ -1,6 +1,6 @@
 ---
 name: moa-orquestador
-description: Punto de entrada para crear, revisar, migrar o empaquetar un Claude Artifact. Ordena el pedido, identifica la superficie y dice qué skill moa- tiene el detalle.
+description: Úsala para crear una app o página que corre dentro de Claude, aunque no diga artifact: por ejemplo, una que use Claude y guarde datos. También para revisar, migrar o empaquetar un artifact.
 ---
 
 # moa-orquestador

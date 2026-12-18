@@ -20,9 +20,9 @@ Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18
 - **Primera publicación (E151):** en la conversación, `publish_files` con capacidades en una página nueva devolvió 422. En la primera publicación solo acepta `downloads`, `db`, `assets` y `user` con sus valores por defecto; el resto va después con `declare_capabilities`. Las skills ya dicen "página nueva: publicar y después declarar" (E21), pero no dicen que pasar capacidades al publicar falla, y en ese paso ninguna skill estaba cargada.
 - **Artifact de la conversación:** la sesión creó en la cuenta A un artifact privado de prueba ("Resumidor de notas"). Es del autor; este repo no lo toca.
 
-## Propuestas, sin aplicar
+## Propuestas, aplicadas el 2026-12-18
 
-Esperan el sí del autor. Ninguna cambia una afirmación.
+El autor dejó la elección a criterio de quien mantiene el repo y se aplicaron las dos. Ninguna cambia una afirmación. Falta medir la primera repitiendo el paso 5.
 
 ### 1. Descripción de `moa-orquestador`
 
@@ -47,6 +47,6 @@ Y en `capacidades-0.2.110.md`, "Reglas generales", se agregaría al final de la 
 ## Qué queda abierto
 
 - Instalar de verdad la variante con `skill.md`.
-- Repetir el paso 5 con la descripción propuesta.
+- Repetir el paso 5 con la descripción nueva, en un chat nuevo, con los zips rearmados.
 - Claude Code: por sincronización y con archivos locales.
 - Otra cuenta (la B, Free).

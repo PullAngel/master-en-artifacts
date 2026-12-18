@@ -27,7 +27,7 @@ Este archivo resume con palabras propias lo que se observó. No reproduce la doc
 - `null` puede significar que la capacidad no se sirve, que no se concedió o que falló. No se pueden distinguir, y la respuesta puede tardar más de un minuto. Toda página necesita un camino para `null`.
 - Los namespaces vienen congelados. El consentimiento, los límites de uso y los rechazos aparecen en la primera llamada, no en `use()`.
 - Las capacidades se declaran aparte. Cada declaración reemplaza entera a la anterior; una declaración vacía las borra todas. `read_declaration` muestra lo guardado.
-- Orden: página nueva, primero publicar y después declarar. Para ganar una capacidad, declarar y después publicar. Para perderla, publicar y después declarar.
+- Orden: página nueva, primero publicar y después declarar. Para ganar una capacidad, declarar y después publicar. Para perderla, publicar y después declarar. En la primera publicación no pases capacidades al publicar, salvo esas cuatro con sus valores por defecto: `downloads`, `db`, `assets` y `user` (E151).
 - `self` es el nombre viejo de `artifact`.
 
 ## Tabla

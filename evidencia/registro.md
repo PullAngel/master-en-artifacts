@@ -383,5 +383,6 @@ Conclusiones:
 | 2026-12-18 | EXP-14, segunda vuelta en escritorio: fuentes F-EXP14-C, F-EXP14-D y F-RT11, E141 a E143. El adjunto se puede quitar y, sin mensaje, nada llega a Claude. La 0.1.4 suma la versión a la vista y corrige la fila de "Guardar registro"; sigue sin republicar |
 | 2026-12-18 | EXP-8 0.1.4 republicada con el sí del autor a las 15:51 UTC, para la tercera vuelta de EXP-14 en Brave en el teléfono; `list_files` coincide con el manifiesto. Ninguna afirmación cambia |
 | 2026-12-18 | EXP-14, tercera vuelta en Brave en el teléfono: fuentes F-EXP14-E, F-EXP14-F y F-RT12, E144 a E146. `no_session`, como en la app del teléfono; dictado y voz llegan como objetos en el navegador del teléfono; `embed` sin `list` otra vez |
+| 2026-12-18 | Se aplican las dos propuestas de EXP-4: descripción nueva de `moa-orquestador` y primera publicación sin capacidades en `moa-arquitectura` (E151). Ninguna afirmación cambia |
 | 2026-12-18 | EXP-4: fuente F-EXP4-B y E152, las skills viven dentro de la sección de plugins |
 | 2026-12-18 | EXP-4 corrido en parte en claude.ai, cuenta A: fuentes F-EXP4-A y F-RT13, E147 a E151. La guía `docs/instalacion.md` pasa a decir lo comprobado. Las propuestas de ajuste de skills (descripción de `moa-orquestador` y primera publicación) quedan en `experimentos/exp-4-resultados.md`, sin aplicar |

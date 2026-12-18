@@ -24,7 +24,7 @@ Revisado: 2026-12-16. Etiquetas e ids: ver `evidencia/registro.md` del repositor
 3. Escribe un documento HTML completo.
 4. Publica con `publish_files` si la página ya está en archivos; si no, con `publish_version`. Para cambios chicos, `edit_version`: aplica las ediciones en orden y, si una falla, no publica nada (E26).
 5. Declara capacidades en el orden que pide el cambio (E21):
-   - página nueva: publicar, después declarar;
+   - página nueva: publicar sin capacidades (en la primera publicación `publish_files` solo acepta `downloads`, `db`, `assets` y `user` con sus valores por defecto y rechaza lo demás), después declarar entera con `declare_capabilities` (E21, E151);
    - sumar una capacidad: declarar, después publicar;
    - quitar una capacidad: publicar, después declarar.
    Declarar crea una versión nueva del artifact aunque la página no cambie (E48): la `base_version` de la próxima edición es la que devolvió la declaración, no la de la publicación.

@@ -1,6 +1,6 @@
 # EXP-14 · Enviar a mi Claude desde la página
 
-Estado: **preparado el 2026-12-18, sin correr.** La versión 0.1.3 del laboratorio de EXP-8 trae el botón y pasó la simulación (`herramientas/simular_laboratorio.mjs`, 51 comprobaciones). No se republicó ni se envió nada: los dos pasos esperan el sí del autor.
+Estado: **preparado el 2026-12-18, sin correr.** La versión 0.1.3 del laboratorio de EXP-8 trae el botón y pasó la simulación (`herramientas/simular_laboratorio.mjs`, 51 comprobaciones). A pedido del autor se republicó a las 03:57 UTC en el mismo artifact privado; `list_files` dio 22693 bytes y el sha256 del manifiesto. Desde la página no se envió nada todavía.
 
 Numeración: EXP-9 a EXP-13 quedan reservados para el plan de red team que se arma en otra sesión (mapa del sandbox, inyección, reglas de `db`, `room` entre dos cuentas y embed). Este experimento toca la misma capacidad que el EXP-12 de ese plan, pero es el caso benigno y de una sola persona: el dueño se manda algo a su propia conversación de Claude. No prueba suplantación ni nada entre cuentas.
 

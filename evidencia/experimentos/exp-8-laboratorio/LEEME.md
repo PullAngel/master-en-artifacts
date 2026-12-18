@@ -2,9 +2,9 @@
 
 Estado: la versión 0.1.0 se publicó en privado en la cuenta A y corrió una vez el 2026-12-18 desde el teléfono (resultados en `../exp-8-resultados.md`, E109 y E112 a E118). La 0.1.1 se republicó a pedido del autor a las 02:14 UTC y queda en `historial/0.1.1/`. La 0.1.2, republicada a las 02:19 UTC también a su pedido, es la 0.1.1 con la etiqueta "Nota de prueba" en azul: sirve de señal visible para saber si la página abierta se actualiza sola. No cambia ninguna medición ni la declaración. La segunda vuelta corrió con la 0.1.2 en el teléfono (E119 a E123) la tercera en Brave en Windows (E124 a E129) y la cuarta en la app de escritorio de Claude (E130 a E134).
 
-## Cambios de 0.1.3 (preparada, sin publicar)
+## Cambios de 0.1.3
 
-La 0.1.3 lleva EXP-14 (`../exp-14-enviar-a-claude/LEEME.md`). Está en `archivos/` y pasó la simulación; la 0.1.2 publicada queda en `historial/0.1.2/`. Republicarla espera el sí del autor.
+La 0.1.3 lleva EXP-14 (`../exp-14-enviar-a-claude/LEEME.md`). Está en `archivos/` y pasó la simulación; la 0.1.2 queda en `historial/0.1.2/`. Se republicó a pedido del autor el 2026-12-18 a las 03:57 UTC, con el sha256 del manifiesto verificado en el servidor.
 
 - Sección nueva "EXP-14 · Enviar a mi Claude": un botón comprueba `room.canSendToClaudeSession()` y otro, habilitado solo con `available`, llama `room.sendToClaudeSession` dentro del clic con un texto fijo de prueba, `deliver: "stage"` y sin presencia. Anota a dónde fue o el código de error, nunca el texto.
 - "Guardar registro" escribe un documento nuevo por corrida (`lab/registro-` y la fecha). Antes cada corrida tapaba la anterior (E123, E129, E134).

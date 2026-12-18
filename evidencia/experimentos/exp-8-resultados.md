@@ -12,7 +12,7 @@ Son observaciones de un experimento propio, en una cuenta, una superficie y una 
 | `index.html` | 17249 bytes, sha256 `7414ee049f7f79ac04c9228eb3941dfb47d5ec0c4a4adfc846f11387768d8442` (el del manifiesto) |
 | Contrato | 0.2.111 |
 | Cuenta | A, la del autor, de pago. Publicado con su permiso (mensaje del 2026-12-18 a las 01:34 UTC), privado y sin compartir |
-| Superficie | La página informó Chromium. La sesión coordinadora dijo que fue la app de Windows; el autor no lo confirmó todavía |
+| Superficie | La app de Claude en el teléfono, según el autor (mensaje del 2026-12-18 a las 02:14 UTC). La página informó Chromium sin marca de escritorio. Después el autor abrió el artifact en Brave en la PC y apretó solo los dos botones de descarga; esa corrida parcial no quedó registrada |
 | Corrida | Una carga, 2026-12-18 01:50 UTC. Registro guardado en `lab/registro` (versión 1, 44 filas) y pegado por el autor (43 filas: la fila 44 es "copiar registro") |
 
 El slug, el enlace y los ids de versión no se copian a este repo.
@@ -91,4 +91,5 @@ Todos los `use()` devolvieron una promesa. Todos los namespaces que no fueron `n
 
 - El artifact privado sigue en la 0.1.0. Esa versión, la que se corrió, queda copiada tal cual en `exp-8-laboratorio/historial/0.1.0/index.html` (sha256 `7414ee049f7f79ac04c9228eb3941dfb47d5ec0c4a4adfc846f11387768d8442`).
 - La 0.1.1 (segunda vuelta: `me()` por campo, oráculo de tiempo y Explorar embed) está solo en el repo y probada en simulación. Se republica únicamente si el autor lo pide.
-- La página registró "Chromium" sin la marca de app de escritorio, que agrega cuando el navegador se presenta como Electron. Eso apunta a un navegador y no a la app de Windows, pero falta que el autor lo confirme.
+- La página registró "Chromium" sin la marca de app de escritorio. El autor confirmó que corrió desde el teléfono (E118).
+- El 2026-12-18 a las 02:14 UTC, con la página 0.1.0 abierta en el teléfono y "segunda prueba" escrito en la nota, la sesión de Claude republicó la 0.1.1 en el mismo artifact, a pedido del autor: privado, misma declaración, contrato 0.2.111, `list_files` con 19860 bytes y el sha256 del manifiesto 0.1.1. Lo que pase en la página va en la próxima afirmación libre.

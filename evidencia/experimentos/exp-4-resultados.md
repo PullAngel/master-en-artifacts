@@ -1,0 +1,52 @@
+# EXP-4 · Resultados en claude.ai
+
+Protocolo en `exp-4-instalacion.md`. Cuenta A, desde una computadora, 2026-12-18. Zips del 2026-12-18 (ocho skills, `exp-4-instalacion` del canal). Fuentes: F-EXP4-A (mensaje del autor con la copia de la conversación) y F-RT13 (lista de skills de una sesión de Claude Duet de la misma cuenta). Afirmaciones E147 a E151. Lo que sigue es paráfrasis; la copia literal queda fuera del repo.
+
+## Respuestas a las preguntas del protocolo
+
+| # | Pregunta | Resultado | Afirmación |
+|---|---|---|---|
+| 1 | ¿Acepta un zip con `SKILL.md`? | **Sí**, por la opción de subir un plugin de la configuración. Quedó instalado como plugin, con vista previa del `name` y la `description` | E147 |
+| 2 | ¿Acepta `skill.md`? | **Sin cerrar.** El diálogo la tomó como el mismo plugin y ofreció reemplazarlo; el autor no aceptó | E148 |
+| 3 | ¿Elige `moa-orquestador` sin nombrarla? | **No, en ese pedido.** Ninguna skill aparece cargada; armó el artifact con las guías del servidor | E149 |
+| 4 | ¿La usa si se la nombra? | **Sí.** La interfaz mostró cargadas `moa-orquestador` y `moa-arquitectura` | E149 |
+| 5 | ¿Lee `capacidades-0.2.110.md` de otra skill? | **Sí, con las dos instaladas.** Citó la fila de `sample` con sus ids. Si usó la ruta relativa no se ve | E149 |
+| 6 | ¿Avisa que falta `moa-motor-claude`? | **Sí.** La nombró, dijo que no estaba habilitada y no inventó su contenido | E149 |
+
+## Lo que salió de yapa
+
+- **Sincronización (E150):** las dos skills aparecieron en una sesión de Claude Duet de la misma cuenta minutos después, con su descripción.
+- **Primera publicación (E151):** en la conversación, `publish_files` con capacidades en una página nueva devolvió 422. En la primera publicación solo acepta `downloads`, `db`, `assets` y `user` con sus valores por defecto; el resto va después con `declare_capabilities`. Las skills ya dicen "página nueva: publicar y después declarar" (E21), pero no dicen que pasar capacidades al publicar falla, y en ese paso ninguna skill estaba cargada.
+- **Artifact de la conversación:** la sesión creó en la cuenta A un artifact privado de prueba ("Resumidor de notas"). Es del autor; este repo no lo toca.
+
+## Propuestas, sin aplicar
+
+Esperan el sí del autor. Ninguna cambia una afirmación.
+
+### 1. Descripción de `moa-orquestador`
+
+Ahora (160 caracteres): "Punto de entrada para crear, revisar, migrar o empaquetar un Claude Artifact. Ordena el pedido, identifica la superficie y dice qué skill moa- tiene el detalle."
+
+Propuesta (189 caracteres, bajo el tope de 200):
+
+> Úsala para crear una app o página que corre dentro de Claude, aunque no diga artifact: por ejemplo, una que use Claude y guarde datos. También para revisar, migrar o empaquetar un artifact.
+
+Por qué: el pedido de prueba no dice "artifact" y la descripción actual habla solo de artifacts. Riesgo: que se active también cuando alguien quiere una app fuera de Claude (con la API); "corre dentro de Claude" lo acota. Para medirlo hay que repetir el paso 5 con la descripción nueva, en un chat nuevo.
+
+### 2. Primera publicación sin capacidades
+
+En `moa-arquitectura/references/superficies.md`, paso 5, la línea de página nueva pasaría a:
+
+> página nueva: publicar sin capacidades (en la primera publicación `publish_files` solo acepta `downloads`, `db`, `assets` y `user` con sus valores por defecto y rechaza lo demás), después declarar entera con `declare_capabilities` (E21, E151);
+
+Y en `capacidades-0.2.110.md`, "Reglas generales", se agregaría al final de la línea de orden: "En la primera publicación no pases capacidades al publicar, salvo esas cuatro con sus valores por defecto (E151)."
+
+`moa-empaquetado/references/reconstruir.md` ya publica y después declara, así que no cambia.
+
+## Qué queda abierto
+
+- Instalar de verdad la variante con `skill.md`.
+- Si existe una sección de skills aparte de la de plugins.
+- Repetir el paso 5 con la descripción propuesta.
+- Claude Code: por sincronización y con archivos locales.
+- Otra cuenta (la B, Free).

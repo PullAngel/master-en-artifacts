@@ -1,6 +1,6 @@
 # Instalación
 
-Estado al 2026-12-17: **ninguna skill de este repo se instaló todavía en claude.ai ni en Claude Code.** Esta guía separa lo que dice la ayuda oficial, lo que este repo comprobó y lo que falta probar. No agrega pasos que nadie haya hecho.
+Estado al 2026-12-18: **dos skills se instalaron en claude.ai en la cuenta A (EXP-4, E147 a E151); ninguna en Claude Code.** Esta guía separa lo que dice la ayuda oficial, lo que este repo comprobó y lo que falta probar. No agrega pasos que nadie haya hecho.
 
 ## Lo que dice la ayuda oficial
 
@@ -15,10 +15,13 @@ Fuentes: [How to create custom skills](https://support.claude.com/en/articles/12
 
 | Comprobación | Tipo | Resultado |
 |---|---|---|
-| Frontmatter, nombres de carpeta y largo de las descripciones de las 7 skills `moa-` | Estática (`validar_skills.py`) | Pasan. Las descripciones tienen entre 160 y 185 caracteres |
+| Frontmatter, nombres de carpeta y largo de las descripciones de las 8 skills `moa-` | Estática (`validar_skills.py`) | Pasan, bajo el tope de 200 caracteres |
 | Zips con la carpeta como raíz y `SKILL.md` adentro, reproducibles | Entorno (`empaquetar_skills.py`) | Se arman y se comprueban solos |
-| Subir un zip a claude.ai | Real en claude.ai | **Sin probar** (EXP-4) |
-| Que Claude elija o lea una skill instalada | Real en claude.ai | **Sin probar** (EXP-4) |
+| Subir un zip con `SKILL.md` a claude.ai | Real en claude.ai, cuenta A | **Funciona** por la opción de subir un plugin de la configuración; queda instalado como plugin (E147) |
+| Subir la variante con `skill.md` | Real en claude.ai | **Sin cerrar**: ofreció reemplazar el plugin ya instalado y no se aceptó (E148) |
+| Que Claude elija la skill sin nombrarla | Real en claude.ai, cuenta A | **No** en el pedido de prueba (E149) |
+| Que la use al nombrarla y lea un archivo de otra skill instalada | Real en claude.ai, cuenta A | **Sí**, con `moa-orquestador` y `moa-arquitectura` instaladas (E149) |
+| Que aparezca en Claude Duet de la misma cuenta | Real | **Sí**, minutos después (E150) |
 | Claude Code, por sincronización o con archivos locales | Real | **Sin probar** (EXP-4) |
 
 ## Armar los zips
@@ -33,11 +36,11 @@ Arma `moa-orquestador.zip`, `moa-arquitectura.zip` y uno por cada skill `moa-`, 
 
 ## Qué falta saber antes de recomendar un procedimiento
 
-1. **`SKILL.md` o `skill.md`.** La ayuda escribe `skill.md`; este repo y Claude Code usan `SKILL.md`. Si claude.ai rechaza el zip, prueba la variante: `--archivo skill.md --sufijo=-minuscula`.
-2. **Referencias entre skills.** Cinco de las siete nombran archivos de otra con rutas `../moa-…`. Instaladas por separado, esas rutas pueden no resolverse. Las skills dicen qué hacer en ese caso: nombrar la skill que falta y seguir sin inventar su contenido.
-3. **Qué instalar primero.** El plan es empezar por `moa-orquestador` y `moa-arquitectura`, y sumar las demás según el trabajo. Es un plan, no algo probado.
+1. **`SKILL.md` o `skill.md`.** La ayuda escribe `skill.md`; este repo y Claude Code usan `SKILL.md`. En claude.ai, `SKILL.md` entra (E147); la variante en minúsculas no se terminó de probar (E148).
+2. **Referencias entre skills.** Varias nombran archivos de otra con rutas `../moa-…`. Instaladas por separado, esas rutas pueden no resolverse. Las skills dicen qué hacer en ese caso: nombrar la skill que falta y seguir sin inventar su contenido.
+3. **Qué instalar primero.** `moa-orquestador` y `moa-arquitectura` juntas funcionan cuando se nombra la orquestadora en el pedido (E149). Con una sola de las demás instalada, la orquestadora avisa que falta y no inventa. Sin nombrarla, en el pedido de prueba no se activó: conviene decir "usá moa-orquestador".
 
-El procedimiento para responder estas preguntas está en [`../evidencia/experimentos/exp-4-instalacion.md`](../evidencia/experimentos/exp-4-instalacion.md). Cuando se corra, esta guía se reescribe con lo que salga.
+El procedimiento para responder estas preguntas está en [`../evidencia/experimentos/exp-4-instalacion.md`](../evidencia/experimentos/exp-4-instalacion.md). Resultados en [`../evidencia/experimentos/exp-4-resultados.md`](../evidencia/experimentos/exp-4-resultados.md); falta Claude Code y otra cuenta.
 
 ## Sin instalar
 

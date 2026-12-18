@@ -52,9 +52,30 @@ Misma carga de la página 0.1.3, sin recargar, junto a la misma conversación de
 
 El registro de esta vuelta trae la fila de "Guardar registro" de la primera, porque la página no se recargó; mostraba `undefined` (lo que devuelve `set()`). La 0.1.4 lo cambia por "guardado".
 
+## Tercera vuelta: Brave en el teléfono (F-EXP14-E, F-EXP14-F, F-RT12, E144 a E146)
+
+Página 0.1.4, 2026-12-18 a las 16:02 UTC. La página informó Chromium, sin marca de escritorio.
+
+| Medición | Resultado |
+|---|---|
+| Comprobar | `no_session` en 18 ms; el botón de envío quedó gris y no se mandó nada |
+| `dictation`, `tts` | Objetos, como en Brave en Windows; en la app del teléfono fueron `null` |
+| `DOMContentLoaded` | 9 ms |
+| Nombres conocidos | 40 a 50 ms |
+| Desconocidos y `speech` | hasta 4 ms; el oráculo separa (sexta carga) |
+| `embed` | sin `list`, como en las dos cargas de escritorio de la tarde |
+
+| Superficie | `canSendToClaudeSession()` |
+|---|---|
+| App de Claude en el teléfono | `no_session` (E116) |
+| Brave en el teléfono | `no_session` (E144) |
+| Brave en Windows | `available_if_opened` (E126) |
+| App de escritorio en Windows | `available` (E132, E135, E141) |
+
 ## Qué queda abierto
 
+
 - `deliver: "send"` y su diálogo.
-- `available_if_opened` en el navegador: qué pasa al enviar desde Brave.
+- `available_if_opened`: qué pasa al enviar desde Brave en Windows, con la 0.1.4 que ya está publicada.
 - Cómo presenta el adjunto una conversación de claude.ai, no de Claude Code.
-- Si `embed.list` vuelve a aparecer en otra carga.
+- Si `embed.list` vuelve a aparecer; desde las 15:37 UTC faltó en tres cargas y dos superficies.

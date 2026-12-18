@@ -10,7 +10,7 @@ Revisado: 2026-12-18. Los ejemplos son de EXP-8 en la cuenta A (E112 a E134). Id
 
 ## El oráculo de tiempo del `null`
 
-Un `null` de `use()` no dice por qué. El contrato lo hace indistinguible a propósito: no servido, no concedido o no cargó. Pero en EXP-8 el tiempo sí separó dos clases en cinco cargas y tres superficies (E113, E121, E125, E131, E138):
+Un `null` de `use()` no dice por qué. El contrato lo hace indistinguible a propósito: no servido, no concedido o no cargó. Pero en EXP-8 el tiempo sí separó dos clases en seis cargas y cuatro superficies (E113, E121, E125, E131, E138, E145):
 
 | Clase | Tiempo | Qué quiere decir |
 |---|---|---|
@@ -28,11 +28,11 @@ La misma página, la misma cuenta, tres lugares (E113, E116, E124 a E126, E130 a
 | `use()` de lo conocido | unos 0,1 s | unos 2,7 s | de 0,6 a 4,7 s en dos cargas |
 | `dictation` y `tts` declarados | `null` | objeto | objeto; `start()` del dictado rechazó antes de escuchar |
 | `room.canSendToClaudeSession()` | `no_session` | `available_if_opened` | `available` |
-| `room.sendToClaudeSession()` en `stage` | no probado | no probado | adjunto en el compositor de al lado (`pane`) |
+| `room.sendToClaudeSession()` en `stage` | no se ofrece | no probado | adjunto en el compositor de al lado (`pane`), que se puede quitar |
 | `downloads.save()` | `saved` | `declined` a los 14 s | `declined` a los 2,4 s |
 | `desktop.install.state()` | `unavailable` | `unavailable` | `unavailable` |
 
-Tres lecciones salen de esa tabla. Lo que se mide en una superficie no se traslada a otra. El tiempo de `use()` cambia también entre dos cargas de la misma superficie, así que no se planea con un número fijo. Y el primer dibujo no puede esperar a `use()`: hubo casi 5 s de pantalla en blanco en la app de escritorio.
+Brave en el teléfono, una cuarta superficie, dio `no_session` como la app del teléfono, pero con dictado y voz como objetos (E144, E145). Tres lecciones salen de esa tabla. Lo que se mide en una superficie no se traslada a otra. El tiempo de `use()` cambia también entre dos cargas de la misma superficie, así que no se planea con un número fijo. Y el primer dibujo no puede esperar a `use()`: hubo casi 5 s de pantalla en blanco en la app de escritorio.
 
 ## Decidir
 

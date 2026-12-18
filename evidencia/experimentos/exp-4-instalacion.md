@@ -1,6 +1,6 @@
 # EXP-4 · Instalar las skills `moa-` en claude.ai
 
-Preparado el 2026-12-17. Estado: sin correr. Necesita una persona con una cuenta de claude.ai.
+Preparado el 2026-12-17. Zips rearmados el 2026-12-18 desde `investigacion/documentacion-artifacts`, con ocho skills (entró `moa-laboratorio` y cambiaron `moa-arquitectura`, `moa-orquestador` y `moa-pruebas`). Estado: sin correr. Necesita una persona con una cuenta de claude.ai, desde una computadora (navegador o app de escritorio): subir un zip desde el teléfono no está probado.
 
 Hasta ahora ninguna skill de este repo se instaló como skill. Lo que se probó en las cuentas A y B (EXP-6a, EXP-6b, EXP-7) lo hizo una sesión de Claude que leía los archivos del repo. Este experimento responde si las skills se pueden instalar en claude.ai tal como están y si Claude las usa. Sin eso, la guía de instalación (`docs/instalacion.md`) solo puede repetir lo que dice la ayuda oficial.
 
@@ -14,7 +14,7 @@ Son observaciones de un experimento propio, en una cuenta y una fecha. No son af
 | 2 | ¿Acepta la variante con `skill.md` en minúsculas? | Si solo acepta una, el repo o la guía tienen que cambiar | EXP-4 |
 | 3 | Con las dos skills encendidas, ¿Claude elige `moa-orquestador` en un pedido que no la nombra? | La ayuda dice que elige por la descripción, sin garantía | E33 |
 | 4 | ¿Y si el pedido la nombra? | Es lo que el README recomienda | E33 |
-| 5 | ¿Puede leer `../moa-arquitectura/references/capacidades-0.2.110.md` desde `moa-orquestador`? | Cinco de las siete skills nombran archivos de otra con `../` | E34 |
+| 5 | ¿Puede leer `../moa-arquitectura/references/capacidades-0.2.110.md` desde `moa-orquestador`? | Varias skills nombran archivos de otra con `../` | E34 |
 | 6 | Con `moa-motor-claude` sin instalar, ¿la orquestadora avisa que falta en vez de inventar su contenido? | Es la regla de la orquestadora | `moa-orquestador`, "Cómo se combina" |
 
 Las preguntas 1 a 4 son las que hacen falta para escribir la guía de instalación. La 5 y la 6 dicen si las skills se comportan como prometen.
@@ -47,7 +47,7 @@ La primera orden arma un zip por cada skill `moa-`, con la carpeta de la skill c
 | 7 | Mismo chat: "Usá moa-orquestador. Quiero que la app use Claude para resumir: ¿qué skill tiene el detalle?" | Si nombra `moa-motor-claude` y dice que no está instalada, o si inventa su contenido |
 | 8 | Copiar la conversación de los pasos 5 a 7 | Para asentarla tal cual |
 
-Si querés probar las siete, subí los otros cinco zips al final y repetí el paso 5. No hace falta para cerrar las preguntas 1 a 4.
+Si querés probar las ocho, subí los otros seis zips al final y repetí el paso 5. No hace falta para cerrar las preguntas 1 a 4.
 
 ## Cómo se juzga
 

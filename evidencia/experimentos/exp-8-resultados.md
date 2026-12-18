@@ -1,6 +1,6 @@
 # Resultados de EXP-8: Laboratorio de contrato en la cuenta A
 
-Corrido el 2026-12-18. Procedimiento en `exp-8-laboratorio/LEEME.md`. Este archivo es el registro detallado; el registro de evidencia lo cita como E109 (etapa de servidor) y E112 a E117 (página).
+Corrido el 2026-12-18. Procedimiento en `exp-8-laboratorio/LEEME.md`. Este archivo es el registro detallado; el registro de evidencia lo cita como E109 (etapa de servidor), E112 a E117 (página, primera vuelta), E118 (superficie) y E119 a E123 (segunda vuelta).
 
 Son observaciones de un experimento propio, en una cuenta, una superficie y una fecha. No son afirmaciones de Anthropic ni garantías para otras cuentas, planes, superficies o fechas.
 
@@ -94,3 +94,58 @@ Todos los `use()` devolvieron una promesa. Todos los namespaces que no fueron `n
 - La página registró "Chromium" sin la marca de app de escritorio. El autor confirmó que corrió desde el teléfono (E118).
 - El 2026-12-18 a las 02:14 UTC, con la página 0.1.0 abierta en el teléfono y "segunda prueba" escrito en la nota, la sesión de Claude republicó la 0.1.1 en el mismo artifact, a pedido del autor: privado, misma declaración, contrato 0.2.111, `list_files` con 19860 bytes y el sha256 del manifiesto 0.1.1. Lo que pase en la página va en la próxima afirmación libre.
 - El 2026-12-18 a las 02:19 UTC, también a pedido del autor (en el teléfono no encontraba cómo recargar la página), la sesión de Claude republicó la 0.1.2: la 0.1.1 con la etiqueta "Nota de prueba" en azul, para ver si la página abierta se actualiza sola. Privado, misma declaración, contrato 0.2.111, `list_files` con 19918 bytes y el sha256 del manifiesto 0.1.2. La 0.1.1 publicada queda en `exp-8-laboratorio/historial/0.1.1/` (19860 bytes, sha256 0c12d14f1c7ac430065c0abe313de5e08364ab2800dffd5945885dbe19d06972).
+
+## Segunda vuelta con la 0.1.2 (F-EXP8-H, F-EXP8-B y F-RT7)
+
+La página 0.1.2 (19918 bytes, sha256 `78458ce2b6952a173cbcced398bc369d90b301331726a02c6b97f243ffb53d0b`, el del manifiesto) es la 0.1.1 con la etiqueta de la nota en azul. Corrió en la app de Claude del teléfono, el 2026-12-18. Registro guardado a las 02:22 UTC en `lab/registro` (versión 2, 39 filas).
+
+### `claude.hot` en una republicación en vivo (E119)
+
+| Paso | Qué pasó | Quién lo vio |
+|---|---|---|
+| Antes | Página abierta en el teléfono con una nota de 14 caracteres escrita por el autor | El autor |
+| Republicación de 0.1.1 (02:14 UTC) | Sin dato: el autor no dijo si la página cambió | — |
+| Republicación de 0.1.2 (02:19 UTC) | La página se reemplazó sola; la etiqueta se puso azul sin tocar nada; la nota siguió escrita | El autor (02:23 UTC) |
+| Al arrancar la 0.1.2 | `hot.data` ya trae la clave `nota` (14 caracteres) | El registro |
+| `hot.ready` | Llamó a los 12 ms con la clave `nota` | El registro |
+| `DOMContentLoaded` | A los 27 ms: documento nuevo, el código corrió de cero | El registro |
+
+Dos explicaciones posibles para que la nota siguiera: que `hot.snapshot` de la página anterior la pasara a la nueva, o que la plataforma conservara el DOM viejo. El registro apoya la primera: el valor llega por `hot.data` antes de `ready` y la página entera volvió a correr. No la cierra del todo: la página escribe en el campo solo si está vacío, pero no anota si lo estaba. Para cerrarlo, una próxima versión puede anotar el largo del campo justo antes de reponer.
+
+### `user.me()` por campo, sin declarar `user` (E120)
+
+| Campo | Clase | Comparación |
+|---|---|---|
+| `avatarUrl` | texto con valor | `user.avatarUrl()` da `null` |
+| `color` | texto con valor | — |
+| `email` | `null` | `user.email()` da `null` |
+| `id` | `null` | `user.id()` da `null` |
+| `name` | texto vacío | `user.name()` da texto vacío |
+| `canEdit` | `true` | `user.canEdit()` da `true` |
+| `isOwner` | `true` | `user.isOwner()` da `true` |
+
+Los valores no se muestran ni se guardan.
+
+### Tiempos al abrir y oráculo (E121)
+
+| Grupo | Nombres | ms |
+|---|---|---|
+| `null` rápido, antes de `DOMContentLoaded` | `speech`, `no-existe-lab`, `no-existe-2`, `no-existe-3` | 2 como máximo |
+| `null` lento, después de `DOMContentLoaded` | `dictation`, `files`, `mcp`, `tts`, `ui` | 93 a 95 |
+| Objeto | `sample`, `db`, `artifact`, `self`, `assets`, `user`, `room`, `downloads`, `desktop`, `comments`, `embed` | 86 a 93 |
+
+La fila del oráculo dice "se separan: sí".
+
+### Explorar embed (E122)
+
+| Llamada | Resultado |
+|---|---|
+| `embed.input()` | `null` |
+| `embed.list()` | lista de 0 |
+| `embed.fit()` | sin error, sin valor |
+
+El autor apretó el botón dos veces; la página guarda una fila por prueba, con el último resultado.
+
+### Relectura (E123)
+
+`lab/registro` quedó en la versión 2: el registro de 0.1.0 (E117) se reemplazó con este. Con `asLevel` `admin`, `interact` y `view`, `db_list` de `lab` da lista vacía.

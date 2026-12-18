@@ -46,10 +46,11 @@ Lo que **no** debes tocar: `main`, `v2/paso-1-base`. Sin merge, PR, tag, publica
   - Si editas una skill, corre también `validar_skills.py` y, si empaquetas, `empaquetar_skills.py` + `validar_paquete.py`.
   - `investigacion/` no lo escanean los validadores de evidencia/documentos, pero igual corre `probar_todo` antes de empujar cualquier cosa.
 - **EXP-4 (instalación de skills) sigue pendiente.** No lo marques aprobado: la documentación nueva no habla de skills.
-- **Numeración.** Próxima afirmación del registro: **E119**. Próximo experimento nuevo: **EXP-9** (EXP-1 a EXP-8 ya existen).
+- **Numeración.** Próxima afirmación del registro: **E124**. Próximo experimento nuevo: **EXP-9** (EXP-1 a EXP-8 ya existen).
 - **Actualización del 2026-12-18.** Consultas en vivo F-RT3 y F-RT4 (E88 a E108); tres filas de `moa-arquitectura` corregidas; EXP-8 (laboratorio de contrato) preparado en `evidencia/experimentos/exp-8-laboratorio/`, probado solo en simulación y sin publicar; propuestas de experimentos y skills en `PROPUESTAS.md` y el borrador `../propuestas/moa-sismografo/BORRADOR.md`.
 - **Segunda actualización del 2026-12-18.** EXP-8 publicado en privado en la cuenta A con el permiso del autor (E109: hash y declaración coinciden; `downloads: true` se guarda como `{}`); la página sigue sin correr. Matriz de roles con `asLevel` sobre la app de EXP-7 (E110). Sensor de cambios: `herramientas/huellas_contrato.py` y `evidencia/contrato/huellas.json`, con `files` igual en 0.2.110 y 0.2.111 (E111).
 - **Tercera actualización del 2026-12-18.** EXP-8 corrido en parte por el autor (una carga, Chromium): E112 a E117 y `evidencia/experimentos/exp-8-resultados.md`. Falta `claude.hot` con republicación (solo si el autor la pide), valores de `me()` sin declarar, dictado, voz, Claude y otras superficies.
+- **Cuarta actualización del 2026-12-18.** EXP-8 0.1.2 republicada a pedido del autor (etiqueta de la nota en azul) y corrida en el teléfono: `claude.hot` repone lo escrito en una republicación en vivo (E119), `me()` sin declarar trae `avatarUrl` pero no id, nombre ni email (E120), el oráculo de tiempo se repite (E121), `embed` sin nada embebido (E122) y relectura (E123). Falta escritorio.
 - **Nada privado al repo.** Sin texto literal del servidor, sin ids de tipos, proyectos ni sesiones de ninguna cuenta.
 
 ---

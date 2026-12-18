@@ -1,6 +1,6 @@
 # Resultados de EXP-8: Laboratorio de contrato en la cuenta A
 
-Corrido el 2026-12-18. Procedimiento en `exp-8-laboratorio/LEEME.md`. Este archivo es el registro detallado; el registro de evidencia lo cita como E109 (etapa de servidor), E112 a E117 (página, primera vuelta), E118 (superficie), E119 a E123 (segunda vuelta, teléfono) y E124 a E129 (tercera corrida, Brave en Windows).
+Corrido el 2026-12-18. Procedimiento en `exp-8-laboratorio/LEEME.md`. Este archivo es el registro detallado; el registro de evidencia lo cita como E109 (etapa de servidor), E112 a E117 (página, primera vuelta), E118 (superficie), E119 a E123 (segunda vuelta, teléfono) E124 a E129 (tercera corrida, Brave en Windows) y E130 a E134 (cuarta, app de escritorio).
 
 Son observaciones de un experimento propio, en una cuenta, una superficie y una fecha. No son afirmaciones de Anthropic ni garantías para otras cuentas, planes, superficies o fechas.
 
@@ -192,3 +192,31 @@ Desde el compositor que abrió `openComposer()`, el autor mandó a Claude un com
 ### Relectura (E129)
 
 `lab/registro` quedó en la versión 3; el registro del teléfono se reemplazó en `db` y su contenido está en la sección anterior. Con `asLevel` `view`, `db_list` de `lab` da lista vacía.
+
+## Cuarta corrida: app de escritorio de Claude en Windows (F-EXP8-D, F-EXP8-E y F-RT9)
+
+La misma página 0.1.2, en la app de escritorio (la página detectó la marca de escritorio), el 2026-12-18. Registro guardado a las 03:24 UTC en `lab/registro` (versión 4, 52 filas). Explorar embed no se apretó; `embed.input()` quedó con la medición al abrir.
+
+### Las tres superficies
+
+| Medición | Teléfono (02:22) | Brave en Windows (03:08) | App de escritorio (03:24) | Afirmación |
+|---|---|---|---|---|
+| Marca de la página | Chromium | Chromium | Chromium, app de escritorio | E118, E130 |
+| `dictation`, `tts` | `null` | objetos | objetos | E124, E130 |
+| `DOMContentLoaded` | 27 ms | 10 ms | 1463 ms | E131 |
+| Nombres conocidos | 86 a 95 ms | 2674 a 2683 ms | 4696 a 4707 ms | E131 |
+| Nombres desconocidos y `speech` | hasta 2 ms | hasta 2 ms | hasta 4 ms | E131 |
+| Oráculo del `null` | separa | separa | separa | E131 |
+| `hot.ready` | 12 ms, con la nota (republicación) | 276 ms, vacío | 1472 ms, vacío | E119, E131 |
+| `me()` por campo | igual en las tres | | | E120, E130 |
+| `room.canSendToClaudeSession()` | `no_session` (0.1.0) | `available_if_opened` | `available` | E132 |
+| `desktop.install.state()` | `unavailable` (0.1.0) | `unavailable` | `unavailable` | E132 |
+| `downloads.save()` | `saved`, 4,6 s (0.1.0) | `declined`, 14 s | `declined`, 2,4 s | E132 |
+| `dictation.start()` | sin namespace | 25 caracteres | rechazó `stopped` antes de escuchar, 8,9 s | E130 |
+| `tts.speak()` | sin namespace | 1900 ms sonados | 1850 ms sonados | E130 |
+| `sample()` `quick` | no se apretó | 588 ms | 575 ms | E132 |
+| `db` set, get, delete | 246 a 458 ms (0.1.0) | 229 a 565 ms | 330 a 541 ms | E132 |
+
+### Comentario y relectura (E133, E134)
+
+El comentario enviado a Claude desde la app de escritorio llegó en segundos a más de una sesión del proyecto; la segunda respuesta fue rechazada con `summon_already_answered` porque la primera ya había contestado. `lab/registro` quedó en la versión 4; con `asLevel` `view` sigue sin verse.

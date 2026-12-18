@@ -10,7 +10,7 @@ Que una skill tenga un caso real quiere decir que su procedimiento lo aplicó un
 
 ## Skills de la v2 (`moa-`)
 
-Las 7 pasan los validadores estáticos y la auditoría de citas. Sus descripciones tienen entre 160 y 185 caracteres, debajo del límite de 200 de claude.ai (E11).
+Las 8 pasan los validadores estáticos y la auditoría de citas. Sus descripciones tienen entre 160 y 185 caracteres, debajo del límite de 200 de claude.ai (E11).
 
 | Skill | Para qué | Referencias | Depende de | Caso real en claude.ai | Instalada |
 |---|---|---|---|---|---|
@@ -21,8 +21,9 @@ Las 7 pasan los validadores estáticos y la auditoría de citas. Sus descripcion
 | [`moa-legacy`](../skills/moa-legacy/SKILL.md) | Reconocer y migrar artifacts con `window.claude.complete` y `window.storage` | `migrar.md`, `reconocer.md` | `moa-arquitectura`, `moa-motor-claude`, `moa-plataforma-paginas` | No (EXP-5 sin correr) | No |
 | [`moa-empaquetado`](../skills/moa-empaquetado/SKILL.md) | Exportar un artifact a un paquete que otra cuenta reconstruye como dueña | `exportar.md`, `manifiesto.md`, `reconstruir.md`, `validar.md` | `moa-arquitectura`, `moa-motor-claude`, `moa-plataforma-paginas` | Dos paquetes reconstruidos en una cuenta Free (EXP-6a, E48 a E52; EXP-6b, E60, E61 y E63 a E67). La declaración y las reglas no se pudieron leer desde ese chat (E50, E60, E66) | No |
 | [`moa-pruebas`](../skills/moa-pruebas/SKILL.md) | Probar un artifact antes de entregarlo: estática, simulación, autoprueba en la página y lecturas del servidor | `autoprueba.md`, `comprobar-publicado.md`, `niveles.md` | Opcionales: `moa-arquitectura`, `moa-motor-claude`, `moa-plataforma-paginas` | Su procedimiento se aplicó en la app de EXP-7, en la cuenta A (E55 a E59) y en la cuenta B (E60, E61 y E63 a E67) | No |
+| [`moa-laboratorio`](../skills/moa-laboratorio/SKILL.md) | Medir con una página sonda qué da el runtime en una cuenta y superficie antes de construir | `leer-registro.md`, `sonda.md` | Opcionales: `moa-arquitectura`, `moa-pruebas`, `moa-plataforma-paginas` | La sonda de la que sale corrió en la cuenta A en el teléfono, Brave en Windows y la app de escritorio (EXP-8, E112 a E134); la plantilla genérica no corrió tal cual | No |
 
-Cinco de las siete nombran archivos de otra skill con rutas `../moa-…`. Si en claude.ai cada skill se instala por separado, esas rutas pueden no resolverse; las skills ya dicen qué hacer en ese caso, pero no está probado (EXP-4).
+Cinco de las ocho nombran archivos de otra skill con rutas `../moa-…`. Si en claude.ai cada skill se instala por separado, esas rutas pueden no resolverse; las skills ya dicen qué hacer en ese caso, pero no está probado (EXP-4).
 
 ## Skills planificadas
 

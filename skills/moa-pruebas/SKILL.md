@@ -22,7 +22,7 @@ Cómo comprobar que un artifact funciona antes de entregar el link, con la menor
 3. **Simulación**, si tienes un entorno que corre JavaScript: la página con un `window.claude` falso que imita el contrato. Prueba `null`, errores, Detener y los validadores propios. Di siempre que es una simulación.
 4. **Autoprueba en la página:** una sección que prueba sola lo que se puede probar sin gastar uso, y botones aparte para lo que sí gasta. Arma un registro para copiar (`references/autoprueba.md`).
 5. **Publica en privado y comprueba desde el servidor**, con las lecturas de `references/comprobar-publicado.md`. Escribe ahí las semillas, nunca desde la página.
-6. **Pide a la persona solo lo que solo ella puede hacer:** abrir la página, aceptar el permiso, apretar los botones de la autoprueba y usar la función principal una vez. Pide el registro.
+6. **Pide a la persona solo lo que solo ella puede hacer:** abrir la página en la superficie donde se va a usar (el teléfono, el navegador o la app de escritorio), aceptar el permiso, apretar los botones de la autoprueba y usar la función principal una vez. Pide el registro. Si la app se va a abrir en más de una superficie, una corrida por cada una.
 7. **Corrobora desde el servidor** lo que la persona vio: los documentos que escribió la página y los que tenían que borrarse.
 8. **Informa** con la tabla de `references/niveles.md`: cada resultado con su tipo de prueba, su cuenta y su fecha.
 
@@ -33,6 +33,8 @@ Cómo comprobar que un artifact funciona antes de entregar el link, con la menor
 - Que `limits()` responda no prueba que una llamada responda (E49). Prueba una llamada.
 - Detener solo se puede juzgar si otra llamada respondió en la misma corrida y la cortada seguía en curso. Aun así, `cancelled` prueba el corte en la página y nada más: si el servidor dejó de trabajar no se ve desde la página (E45, E58, E65).
 - Lo que gasta uso o escribe va detrás de un botón, nunca al cargar.
+- Prueba en la superficie destino. La misma página dio `null` en `dictation` y `tts` en la app del teléfono y objetos en Brave y en la app de escritorio, y `room.canSendToClaudeSession()` dio un valor distinto en cada una (E118, E124, E126, E132). Un resultado del teléfono no aprueba el escritorio, ni al revés.
+- La página no espera `use()` para su primer dibujo. Los namespaces tardaron unos 0,1 s en el teléfono, unos 2,7 s en Brave y casi 5 s en la app de escritorio (E113, E125, E131). En la revisión estática, busca un `await claude.use(...)` antes de pintar y márcalo como fallo.
 - La prueba de `db` usa un documento propio con un nombre de prueba y lo borra. Nunca toca datos de personas.
 - Un resultado vale para esa cuenta, ese plan y esa fecha. No digas "funciona" sin decir dónde.
 - Un registro que va a un repo o a otra persona no lleva slugs, direcciones de artifacts, ids de versión ni datos de nadie.
@@ -48,7 +50,7 @@ Cómo comprobar que un artifact funciona antes de entregar el link, con la menor
 
 ## Dependencias
 
-- **Skills:** `moa-arquitectura` para saber qué se declaró; `moa-motor-claude` para los errores de `sample`; `moa-plataforma-paginas` para publicar. Sin ellas, esta skill sigue sirviendo para revisar y probar, pero no decide qué construir.
+- **Skills:** `moa-laboratorio` para medir antes de construir qué da cada superficie; `moa-arquitectura` para saber qué se declaró; `moa-motor-claude` para los errores de `sample`; `moa-plataforma-paginas` para publicar. Sin ellas, esta skill sigue sirviendo para revisar y probar, pero no decide qué construir.
 - **Herramientas (servidor MCP):** `read_declaration`, `list_files`, `db_rules_get`, `db_list`, `db_get`, `db_write`.
 - **Paquetes:** ninguno. Un entorno con Node ayuda para la simulación.
 

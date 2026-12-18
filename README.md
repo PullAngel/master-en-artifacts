@@ -2,7 +2,7 @@
 
 Biblioteca de skills para que Claude diseñe, publique y comparta Claude Artifacts con el contrato actual de la plataforma (`claude.use()`), incluidas las apps que usan Claude como motor.
 
-**Estado (2026-12-17):** la versión 2 está en desarrollo en la rama `v2/paso-1-base`; `main` todavía muestra la versión 1. Hay siete skills `moa-` escritas, que pasan los validadores estáticos del repo. **Ninguna se instaló todavía como skill en claude.ai ni en Claude Code** (EXP-4). Lo que sí se probó en cuentas reales es el contenido de algunas, aplicado por una sesión de Claude que leía el repo: dos apps reconstruidas desde un paquete en una cuenta Free (EXP-6a y EXP-6b) y una app de prueba en la cuenta del autor (EXP-7). Cada afirmación técnica tiene su fuente y su fecha en [`evidencia/registro.md`](evidencia/registro.md).
+**Estado (2026-12-17):** la versión 2 está en desarrollo en la rama `v2/paso-1-base`; `main` todavía muestra la versión 1. Hay ocho skills `moa-` escritas, que pasan los validadores estáticos del repo. **Ninguna se instaló todavía como skill en claude.ai ni en Claude Code** (EXP-4). Lo que sí se probó en cuentas reales es el contenido de algunas, aplicado por una sesión de Claude que leía el repo: dos apps reconstruidas desde un paquete en una cuenta Free (EXP-6a y EXP-6b) y una app de prueba en la cuenta del autor (EXP-7). Cada afirmación técnica tiene su fuente y su fecha en [`evidencia/registro.md`](evidencia/registro.md).
 
 Proyecto independiente. No es de Anthropic ni está respaldado por Anthropic. Ver [Licencia](#licencia).
 
@@ -17,6 +17,7 @@ Proyecto independiente. No es de Anthropic ni está respaldado por Anthropic. Ve
 | [`moa-legacy`](skills/moa-legacy/SKILL.md) | Reconocer y migrar artifacts con `window.claude.complete` y `window.storage` | Escrita |
 | [`moa-empaquetado`](skills/moa-empaquetado/SKILL.md) | Exportar un artifact a un paquete que otra persona reconstruye en su cuenta | Escrita; dos paquetes reconstruidos en una cuenta Free (EXP-6a, EXP-6b) |
 | [`moa-pruebas`](skills/moa-pruebas/SKILL.md) | Probar un artifact antes de entregarlo: estática, simulación, autoprueba en la página y lecturas del servidor | Escrita; su procedimiento se aplicó en EXP-7 y EXP-6b |
+| [`moa-laboratorio`](skills/moa-laboratorio/SKILL.md) | Medir con una página sonda qué da el runtime en una cuenta y superficie antes de construir la app | Escrita; sale de EXP-8, corrido en el teléfono, Brave y la app de escritorio |
 
 "Escrita" quiere decir revisada con los validadores del repo, no probada en cada superficie. El detalle de cada una, con sus referencias, dependencias y casos reales, está en [`docs/catalogo.md`](docs/catalogo.md). Las skills planificadas (`moa-datos`, `moa-seguridad`, `moa-integraciones`, `moa-diseno`) todavía no existen; la orquestadora avisa cuando un pedido cae en una de ellas.
 

@@ -41,6 +41,7 @@ Ninguna se crea en `skills/` todavía. La más sólida queda como borrador en `i
 - **Por qué es poderosa:** hoy se construye y se descubre en la página que algo daba `null`. Esto invierte el orden y ahorra el uso de las pruebas fallidas.
 - **Necesita:** correr EXP-8 al menos una vez en la cuenta A, y una vez en la B o en el teléfono, para saber que la sonda mide lo que dice.
 - **Juicio: sólida si EXP-8 sale bien.** Si `use()` resultara caprichoso entre cargas, la sonda daría falsa seguridad.
+- **Hecho el 2026-12-18:** pasó a `skills/moa-laboratorio/` después de EXP-8 en tres superficies (E112 a E134). `use()` no fue caprichoso entre cargas: el oráculo de tiempo se sostuvo en cuatro cargas (E131). Dos ajustes salieron de la corrida y quedaron también en `moa-pruebas` y `moa-orquestador`: probar en la superficie destino y no esperar `use()` para el primer dibujo. La plantilla genérica de la sonda todavía no corrió tal cual.
 
 ### 3. `moa-espejo`: simulaciones derivadas del contrato
 
@@ -67,4 +68,4 @@ Ninguna se crea en `skills/` todavía. La más sólida queda como borrador en `i
 
 1. Correr EXP-8 en la cuenta A (P4, P5, P6, P7 y P9 salen de la misma corrida).
 2. P1 y P2 en paralelo, porque no gastan uso.
-3. Con EXP-8 corrido, decidir si `moa-laboratorio` y `moa-sismografo` pasan a `skills/`.
+3. Con EXP-8 corrido, decidir si `moa-laboratorio` y `moa-sismografo` pasan a `skills/`. `moa-laboratorio` pasó el 2026-12-18; `moa-sismografo` sigue en borrador.

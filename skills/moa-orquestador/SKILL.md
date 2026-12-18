@@ -33,8 +33,9 @@ Cómo actuar:
 3. **Haz como mucho dos preguntas de arranque**, solo si el pedido no las responde:
    - ¿Quién la va a usar: solo tú, tu equipo o gente de afuera?
    - ¿Tiene que recordar algo entre visitas, y de quién es ese dato?
-4. **Deriva** a la skill de la tabla y sigue su procedimiento.
-5. **Antes de entregar un link**, sigue `moa-pruebas` si está habilitada. Si no, repasa la lista mínima de abajo.
+4. **Si la app depende de una capacidad que no se probó en la superficie donde se va a usar** (voz, dictado, `room`, descargas, escritorio, `sample` en una cuenta con límites), corre antes la sonda de `moa-laboratorio` en esa superficie y decide con su registro. En EXP-8 la misma página dio respuestas distintas en el teléfono, en Brave y en la app de escritorio (E118, E124, E132).
+5. **Deriva** a la skill de la tabla y sigue su procedimiento.
+6. **Antes de entregar un link**, sigue `moa-pruebas` si está habilitada. Si no, repasa la lista mínima de abajo.
 
 ## Tabla de ruteo
 
@@ -46,6 +47,7 @@ Cómo actuar:
 | Código con `window.claude.complete` o `window.storage` | `moa-legacy` | Disponible | No escribas código nuevo con esas APIs |
 | Guardar, compartir, roles, subidas | `moa-datos` | Planificada | Usa `donde-vive-el-estado.md` de `moa-arquitectura` |
 | Revisar seguridad o endurecer | `moa-seguridad` | Planificada | Revisa solo artifacts propios; avisa que la skill no existe todavía |
+| Medir qué da el runtime en una cuenta y superficie antes de construir | `moa-laboratorio` | Disponible, sale de EXP-8 en tres superficies (E112 a E134) | Declara solo lo que vas a usar, prueba en la superficie destino y deja los `null` con su camino |
 | Verificar antes de entregar | `moa-pruebas` | Disponible, aplicada en EXP-7 y EXP-6b | Lista mínima de abajo |
 | Conectores, tiempo real, voz, descargas, escritorio | `moa-integraciones` | Planificada | Declara con `moa-arquitectura` y avisa que el patrón no está documentado |
 | Interfaz, design system, diagramas | `moa-diseno` | Planificada | Avisa que la skill no existe todavía |
@@ -55,11 +57,12 @@ Si la persona nombra una skill de la v1 (por ejemplo `csp-form-handling`), busca
 
 ## Lista mínima antes de entregar un link
 
-1. La declaración guardada coincide con lo que la página pide (en el servidor MCP, `read_declaration`). Si no se puede leer, dilo como "declaración enviada, no leída" y sigue con el punto 5.
+1. La declaración guardada coincide con lo que la página pide (en el servidor MCP, `read_declaration`). Si no se puede leer, dilo como "declaración enviada, no leída" y sigue con el punto 6.
 2. Nada de `db`, conectores, Claude u otras personas se inserta como HTML.
 3. La página tiene un mensaje para cuando una capacidad devuelve `null`.
-4. Si usa `sample`, la persona sabe que el uso cuenta en el plan de quien lo usa y que, según la ayuda oficial, esa parte no funciona por enlace público ni por invitación externa (E27, E29).
-5. Cada capacidad que la página pide respondió al menos una vez en la copia del dueño: abre la página y usa cada función. Informa por separado declaración enviada, declaración leída y capacidad que respondió (ejemplo real: EXP-6a, E48 a E51). Lo que no pudiste abrir, dilo como sin probar.
+4. La página dibuja algo antes de que resuelva `claude.use()`; no espera los namespaces para mostrarse (E131).
+5. Si usa `sample`, la persona sabe que el uso cuenta en el plan de quien lo usa y que, según la ayuda oficial, esa parte no funciona por enlace público ni por invitación externa (E27, E29).
+6. Cada capacidad que la página pide respondió al menos una vez en la copia del dueño, en la superficie donde se va a usar: abre la página y usa cada función. Informa por separado declaración enviada, declaración leída y capacidad que respondió (ejemplo real: EXP-6a, E48 a E51). Lo que no pudiste abrir, dilo como sin probar.
 
 ## Reglas
 

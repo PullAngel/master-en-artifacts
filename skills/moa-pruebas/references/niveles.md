@@ -23,6 +23,7 @@ Una sesión de Claude no es una cuenta independiente: lo que corre con el servid
 - Nada de `alert`, `confirm`, `prompt` ni `print`.
 - Lo que llega de `db`, Claude u otras personas se pone con `textContent`, nunca con `innerHTML`.
 - Cada `claude.use()` tiene su camino para `null`.
+- La página dibuja antes de que resuelva ningún `claude.use()`: nada de `await` de un namespace antes del primer dibujo. En la app de escritorio resolvieron a los 4,7 s (E131).
 - Ninguna escritura en `db` ni llamada a Claude al cargar.
 - Cada llamada a `sample` lleva un `AbortController` nuevo y ningún reintento automático.
 - Los datos iniciales están en archivos aparte para escribir después de publicar, no en el código.

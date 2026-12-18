@@ -10,28 +10,29 @@ Revisado: 2026-12-18. Los ejemplos son de EXP-8 en la cuenta A (E112 a E134). Id
 
 ## El oráculo de tiempo del `null`
 
-Un `null` de `use()` no dice por qué. El contrato lo hace indistinguible a propósito: no servido, no concedido o no cargó. Pero en EXP-8 el tiempo sí separó dos clases en cuatro cargas y tres superficies (E113, E121, E125, E131):
+Un `null` de `use()` no dice por qué. El contrato lo hace indistinguible a propósito: no servido, no concedido o no cargó. Pero en EXP-8 el tiempo sí separó dos clases en cinco cargas y tres superficies (E113, E121, E125, E131, E138):
 
 | Clase | Tiempo | Qué quiere decir |
 |---|---|---|
-| Nombre que la plataforma no conoce (`speech`, inventados) | 4 ms o menos, antes de `DOMContentLoaded` | El runtime lo descarta sin preguntar |
+| Nombre que la plataforma no conoce (`speech`, inventados) | 5 ms o menos, antes de `DOMContentLoaded` | El runtime lo descarta sin preguntar |
 | Capacidad conocida que da `null` (no declarada, o declarada sin soporte en esa superficie) | Igual que los namespaces que sí llegan | La plataforma preguntó y no la dio |
 
 Úsalo para diagnosticar, no como contrato: es un comportamiento observado, no prometido. Si tus testigos inventados no dan `null` rápido, el oráculo no vale en esa carga.
 
 ## Qué dio cada superficie en EXP-8
 
-La misma página, la misma cuenta, tres lugares (E113, E116, E124 a E126, E130 a E132):
+La misma página, la misma cuenta, tres lugares (E113, E116, E124 a E126, E130 a E132, E135, E138):
 
 | Medición | App del teléfono | Brave en Windows | App de escritorio en Windows |
 |---|---|---|---|
-| `use()` de lo conocido | unos 0,1 s | unos 2,7 s | unos 4,7 s |
+| `use()` de lo conocido | unos 0,1 s | unos 2,7 s | de 0,6 a 4,7 s en dos cargas |
 | `dictation` y `tts` declarados | `null` | objeto | objeto; `start()` del dictado rechazó antes de escuchar |
 | `room.canSendToClaudeSession()` | `no_session` | `available_if_opened` | `available` |
+| `room.sendToClaudeSession()` en `stage` | no probado | no probado | adjunto en el compositor de al lado (`pane`) |
 | `downloads.save()` | `saved` | `declined` a los 14 s | `declined` a los 2,4 s |
 | `desktop.install.state()` | `unavailable` | `unavailable` | `unavailable` |
 
-Dos lecciones salen de esa tabla. Lo que se mide en una superficie no se traslada a otra. Y el primer dibujo no puede esperar a `use()`: casi 5 s de pantalla en blanco en la app de escritorio.
+Tres lecciones salen de esa tabla. Lo que se mide en una superficie no se traslada a otra. El tiempo de `use()` cambia también entre dos cargas de la misma superficie, así que no se planea con un número fijo. Y el primer dibujo no puede esperar a `use()`: hubo casi 5 s de pantalla en blanco en la app de escritorio.
 
 ## Decidir
 

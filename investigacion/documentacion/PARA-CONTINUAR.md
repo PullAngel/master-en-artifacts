@@ -46,7 +46,8 @@ Lo que **no** debes tocar: `main`, `v2/paso-1-base`. Sin merge, PR, tag, publica
   - Si editas una skill, corre también `validar_skills.py` y, si empaquetas, `empaquetar_skills.py` + `validar_paquete.py`.
   - `investigacion/` no lo escanean los validadores de evidencia/documentos, pero igual corre `probar_todo` antes de empujar cualquier cosa.
 - **EXP-4 (instalación de skills) sigue pendiente.** No lo marques aprobado: la documentación nueva no habla de skills.
-- **Numeración.** Próxima afirmación del registro: **E88**. Próximo experimento nuevo: **EXP-8** (EXP-1 a EXP-7 ya existen).
+- **Numeración.** Próxima afirmación del registro: **E109**. Próximo experimento nuevo: **EXP-9** (EXP-1 a EXP-8 ya existen).
+- **Actualización del 2026-12-18.** Consultas en vivo F-RT3 y F-RT4 (E88 a E108); tres filas de `moa-arquitectura` corregidas; EXP-8 (laboratorio de contrato) preparado en `evidencia/experimentos/exp-8-laboratorio/`, probado solo en simulación y sin publicar; propuestas de experimentos y skills en `PROPUESTAS.md` y el borrador `../propuestas/moa-sismografo/BORRADOR.md`.
 - **Nada privado al repo.** Sin texto literal del servidor, sin ids de tipos, proyectos ni sesiones de ninguna cuenta.
 
 ---
@@ -130,7 +131,7 @@ Criterio para crear una skill nueva: cubrir algo que ninguna `moa-` cubre, con u
 
 ## 5. Tarea B: crear los experimentos (rondas 1 y 2)
 
-Dos fuentes de hipótesis. Regla de oro del repo: **ningún experimento se marca con resultado sin haberlo corrido**; un caso que no se pudo correr se anota "no probado" con el motivo. Los experimentos nuevos se numeran **EXP-8** en adelante y se escriben como protocolo (igual que `experimentos/exp-7-tarjetas/LEEME.md` y las sondas de `evidencia/experimentos/`), no como resultado.
+Dos fuentes de hipótesis. Regla de oro del repo: **ningún experimento se marca con resultado sin haberlo corrido**; un caso que no se pudo correr se anota "no probado" con el motivo. Los experimentos nuevos se numeran **EXP-9** en adelante y se escriben como protocolo (igual que `experimentos/exp-7-tarjetas/LEEME.md` y las sondas de `evidencia/experimentos/`), no como resultado.
 
 ### Ronda 1: experimentos que pide el material (de `HALLAZGOS.md`)
 

@@ -27,6 +27,7 @@ El registro vuelve a Claude por `db`: el botón "Guardar registro en db" escribe
 | Lecturas | `sample.limits()`, `room.canSendToClaudeSession()`, `desktop.install.state()`, `assets.list()` (solo la cantidad) | Puede | No se espera |
 | Probar db | Escribe, lee y borra `lab/_prueba` | No | No |
 | Ofrecer descarga | `downloads.save` de un `.md` con el registro | Sí, la confirmación del navegador | No |
+| Errores esperados | `downloads.save` de un `.exe` y de un archivo vacío: se esperan `rejected_extension` y `bad_request`, sin guardar nada (E105) | No se espera | No |
 | Abrir compositor | `comments.openComposer` sobre la tabla (forma solo-compositor, sin consentimiento) | No | No |
 | Probar dictado | `dictation.start()` 4 s; anota estados y cantidad de caracteres, no el texto | Sí, la primera vez | No se sabe |
 | Probar voz | `tts.speak` de una frase corta | Puede | Puede |

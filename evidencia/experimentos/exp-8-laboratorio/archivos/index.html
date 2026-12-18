@@ -43,6 +43,7 @@ pre{background:var(--panel);padding:12px;border-radius:8px;overflow-x:auto;font-
 <button id="b-lecturas" type="button">Lecturas (límites, sala, escritorio, archivos)</button>
 <button id="b-db" type="button">Probar db (escribir, leer, borrar)</button>
 <button id="b-bajar" type="button">Ofrecer descarga del registro</button>
+<button id="b-errores" type="button">Errores esperados (descarga que no debe guardarse)</button>
 <button id="b-comentar" type="button">Abrir compositor de comentarios</button>
 <button id="b-dictar" type="button">Probar dictado (4 s)</button>
 <button id="b-voz" type="button" class="gasta">Probar voz</button>
@@ -229,6 +230,12 @@ boton("b-bajar", async () => {
   const dl = ns.downloads;
   if (!dl) { fila("downloads.save()", "sin namespace", "botón"); return; }
   await intentar("downloads.save()", () => dl.save({ filename: "exp8-registro.md", data: registro() }), 60000);
+});
+boton("b-errores", async () => {
+  const dl = ns.downloads;
+  if (!dl) { fila("errores esperados", "sin namespace downloads", "botón"); return; }
+  await intentar("save .exe (se espera rejected_extension)", () => dl.save({ filename: "prueba.exe", data: "x" }));
+  await intentar("save vacío (se espera bad_request)", () => dl.save({ filename: "vacio.txt", data: "" }));
 });
 boton("b-comentar", async () => {
   const c = ns.comments;

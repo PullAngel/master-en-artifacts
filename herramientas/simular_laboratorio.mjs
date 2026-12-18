@@ -86,7 +86,11 @@ function crearClaude({ hot = false, colgado = [] } = {}) {
     sample: Object.freeze(sample), db, artifact, self: artifact,
     assets: ns({ list: async () => ({ assets: [{ id: "a1" }], usage: { bytes: 10 } }), upload: async () => gasto.push(["assets.upload"]) }),
     room: ns({ emit() {}, on() {}, presence() {}, onPeers() {}, canSendToClaudeSession: async () => "unavailable" }),
-    downloads: ns({ save: async (r) => { gasto.push(["downloads.save", r.filename]); return { status: "saved" }; } }),
+    downloads: ns({ save: async (r) => {
+      if (!/\.(md|txt|json|csv)$/.test(r.filename)) throw { code: "rejected_extension", message: "extensión" };
+      if (!r.data) throw { code: "bad_request", message: "vacío" };
+      gasto.push(["downloads.save", r.filename]); return { status: "saved" };
+    } }),
     dictation: ns({ start: async () => {}, stop: async () => {}, onFinal() {}, onState() {} }),
     tts: ns({ speak: async () => gasto.push(["tts.speak"]), stop() {} }),
     desktop: ns({ install: ns({ state: async () => "unavailable" }) }),
@@ -153,6 +157,9 @@ function crearClaude({ hot = false, colgado = [] } = {}) {
   f.gasto.length = 0;
   await p.clic("b-bajar");
   ok(f.gasto.length === 1 && f.gasto[0][1] === "exp8-registro.md", "Descarga ofrece un .md, una vez");
+  f.gasto.length = 0;
+  await p.clic("b-errores");
+  ok(f.gasto.length === 0 && /se espera rejected_extension\) \| rechazó: rejected_extension/.test(p.texto()) && /se espera bad_request\) \| rechazó: bad_request/.test(p.texto()), "Errores esperados registra los dos códigos y no guarda nada");
   f.gasto.length = 0;
   await p.clic("b-claude");
   ok(f.gasto.length === 1 && f.gasto[0][0] === "sample" && f.gasto[0][1] === "quick", "Probar Claude hace una sola llamada quick");
